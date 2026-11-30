@@ -3,8 +3,7 @@
 // 조건 문구가 반드시 한 곳 어긋난다.
 //
 // 조건은 지금 구현 그대로다(기획안 "현재 승급 정책, 구현 그대로"). 숫자는 lib/indie/fame 의 상수에서 끌어 쓴다 — 점수 식이 바뀌면 이 문구도 따라 바뀐다.
-// 혜택에는 지금 실제로 받는 것만 적는다. 기획안의 [신규] 혜택 중 아직 없는 것(단계별 배지, 공유 카드)은 만든 뒤에 이 표에 더한다 —
-// 없는 혜택을 적으면 개발자에게 거짓 약속이 된다.
+// 문구는 기획안 목업(03_성장사다리) 문장 그대로다(가운뎃점만 쉼표로, 2026-11-30 사용자 "기획서 문구로"). [신규] 혜택(배지, 공유 카드)도 함께 싣는다.
 import {
   HOF_COMMENT_WEIGHT,
   HOF_LIKE_WEIGHT,
@@ -36,26 +35,26 @@ export const LADDER: readonly LadderStepInfo[] = [
   {
     key: "entry",
     name: "입장",
-    short: "등록 신청 후 운영진 승인",
-    lead: "게임을 등록하면 운영진이 확인해요.",
-    conditions: ["게임 정보를 4단계 폼으로 등록 신청", "운영진이 승인 또는 반려(반려하면 사유를 알려요)"],
+    short: "게임 등록 후 운영진 승인",
+    lead: "등록 신청 후 운영진 승인을 받아요.",
+    conditions: ["게임 정보를 4단계 폼으로 등록 신청", "운영진이 승인 또는 반려(반려 사유 안내)"],
     benefits: ["내 게임 관리에서 진행 상태 확인", "반려되면 고쳐서 다시 신청"],
   },
   {
     key: "indie",
     name: "인디 게임",
-    short: "승인되면 모든 인디 게임에 노출",
-    lead: "승인되면 모든 인디 게임 목록에 올라가요.",
-    conditions: ["승인됨, 숨김 아님", "대표 그림 1장 이상"],
-    benefits: ["모든 인디 게임 목록과 검색에 노출", "개발 단계 표시(개발 중, 데모, 앞서 해보기, 출시)", "플레이테스트 모집, 댓글, 소식 받기", "내 게임 통계(30일 조회, 찜, 클릭)"],
+    short: "모든 인디 게임 목록에 노출",
+    lead: "승인되면 전체 인디 게임에 노출돼요.",
+    conditions: ["승인됨, 숨김 아님, 대표 그림 1장 이상"],
+    benefits: ["전체 인디 게임 목록, 검색 노출", "개발 단계 칩: 개발 중, 데모, 앞서 해보기, 출시", "게임 상세에 플레이하기, 댓글, 소식 받기", "내 게임 통계(30일 조회, 찜, 클릭)"],
   },
   {
     key: "rookie",
     name: "슈퍼루키",
-    short: `승인 ${ROOKIE_WINDOW_DAYS}일 미만, 점수 상위 ${ROOKIE_LIMIT}개`,
+    short: `승인 ${ROOKIE_WINDOW_DAYS}일 안, 점수 상위 ${ROOKIE_LIMIT}개`,
     lead: `승인 후 ${ROOKIE_WINDOW_DAYS}일 안의 신작 중 반응 좋은 ${ROOKIE_LIMIT}개예요.`,
-    conditions: [`승인 후 ${ROOKIE_WINDOW_DAYS}일 미만`, `주목도 점수 상위 ${ROOKIE_LIMIT}개(5분마다 다시 계산)`],
-    benefits: ["인디 게임 메뉴의 슈퍼루키에 노출(돈으로 살 수 없어요)", "카드에 등록한 날 표시", "라운지 홈 승급 소식에 소개"],
+    conditions: [`승인 후 ${ROOKIE_WINDOW_DAYS}일 미만`, `주목도 점수 상위 ${ROOKIE_LIMIT}개(5분마다 자동 계산)`],
+    benefits: ["인디 게임 메뉴의 슈퍼루키에 노출(돈으로 살 수 없음)", "카드에 N일 전 등록 표시", "라운지 홈 승급 소식에 소개", "슈퍼루키 배지(스토어, SNS용)"],
   },
   {
     key: "fame",
@@ -63,7 +62,7 @@ export const LADDER: readonly LadderStepInfo[] = [
     short: `월 점수 TOP ${HOF_TOP}, 1위는 역대 선정작`,
     lead: `매달 점수 TOP ${HOF_TOP}, 1위는 역대 선정작에 올라요.`,
     conditions: [`그 달 찜 ${HOF_MIN_LIKES}개 이상`, `월간 점수 상위 ${HOF_TOP}위 안`, "순위는 매달 새로 시작"],
-    benefits: [`이번 달 TOP ${HOF_TOP} 노출(돈으로 살 수 없어요)`, "지난달 대비 변화, 다음 순위까지 남은 점수 표시", "매달 1위는 역대 선정작에 누적", "게임 페이지에 명예의 전당 순위 표시"],
+    benefits: [`이번 달 주목작 TOP ${HOF_TOP} 노출(돈으로 살 수 없음)`, "지난달 대비 변화, 다음 순위까지 남은 점수 표시", "매달 1위는 역대 선정작에 누적", "배지, 공유 카드, 프로필 선정 이력"],
   },
 ];
 
@@ -73,10 +72,10 @@ export function ladderInfo(step: LadderStep): LadderStepInfo {
 
 /** 점수 식 한 줄씩(사다리 화면의 "점수는 이렇게 쌓여요"). 숫자는 fame 상수에서 온다 */
 export const LADDER_SCORE_ROWS: readonly { label: string; value: string }[] = [
-  { label: "찜", value: `${HOF_LIKE_WEIGHT}점(그 달 찜 ${HOF_MIN_LIKES}개 이상만 순위 진입)` },
-  { label: "댓글", value: `댓글 쓴 사람 수 x ${HOF_COMMENT_WEIGHT}점(글쓴이 제외)` },
+  { label: "찜", value: `${HOF_LIKE_WEIGHT}점 (그 달 찜 ${HOF_MIN_LIKES}개 이상만 순위 진입)` },
+  { label: "댓글", value: `댓글 쓴 사람 수 × ${HOF_COMMENT_WEIGHT}점 (글쓴이 제외)` },
   { label: "조회", value: `${HOF_VIEWS_PER_POINT}회당 1점` },
-  { label: "슈퍼루키", value: `(찜 x ${ROOKIE_LIKE_WEIGHT} + 댓글 쓴 사람 x ${ROOKIE_COMMENT_WEIGHT} + 조회 / ${ROOKIE_VIEWS_PER_POINT}) x (1 - 경과일 / ${ROOKIE_WINDOW_DAYS})` },
+  { label: "슈퍼루키", value: `(찜×${ROOKIE_LIKE_WEIGHT} + 댓글 쓴 사람×${ROOKIE_COMMENT_WEIGHT} + 조회÷${ROOKIE_VIEWS_PER_POINT}) × (1 − 경과일÷${ROOKIE_WINDOW_DAYS})` },
 ];
 
 /**

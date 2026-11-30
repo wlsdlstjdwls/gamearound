@@ -52,7 +52,6 @@ export default async function IndieNewPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-[12.5px] leading-[1.6] text-dim">{LM.regStageNote}</p>
             <Link href={ROUTES.loungeLadder} className="text-[13px] font-semibold text-acc underline-offset-[3px] hover:underline">
               {LM.stripMore}
             </Link>

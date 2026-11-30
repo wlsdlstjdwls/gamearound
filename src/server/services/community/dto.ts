@@ -13,6 +13,8 @@ export type PostRowDto = {
   authorIsDeveloper: boolean;
   /** 글쓴이가 메이커 멤버십 회원인지(메이커 꼬리표). 근거는 services/community/columns */
   authorIsMaker: boolean;
+  /** 남의 질문 셋 이상에 답한 사람인지(도움왕, 2026-11-30). 근거는 services/community/columns */
+  authorIsHelper: boolean;
   createdAt: Date;
   commentCount: number;
   likeCount: number;
@@ -20,7 +22,11 @@ export type PostRowDto = {
   href: string;
   /** 관련 게임(리뷰, 공략은 글쓰기에서 필수). 칸이 생기기 전 글, 라운지 글, 게임 행이 지워진 글은 null */
   game: PostGameDto | null;
+  /** 라운지 글이 묶인 공개 인디 게임(2026-11-30). 급상승 줄이 그 게임 그림과 사다리 단계 딱지를 단다 */
+  indie: PostIndieDto | null;
 };
+
+export type PostIndieDto = { title: string; slug: string; href: string; coverUrl: string | null };
 
 /** 글에 붙은 게임 — 이름과 게임 상세 주소만 싣는다(id, slug 같은 저장 모양은 화면에 흘리지 않는다) */
 export type PostGameDto = { title: string; href: string; coverUrl: string | null };

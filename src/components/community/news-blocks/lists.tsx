@@ -41,6 +41,17 @@ export function RisingBlock({ posts, allHref, now }: { posts: PostRowDto[]; allH
   return (
     <section aria-labelledby="rising-heading" className="flex flex-col gap-2.5">
       <NewsHead id="rising-heading" title={M.rising} note={M.risingNote} action={<HeadLink href={allHref}>{M.allPostsLink}</HeadLink>} />
+      <RisingRows posts={posts} now={now} />
+    </section>
+  );
+}
+
+/**
+ * 급상승 줄 판(흰 판 안의 줄 넷). 라운지 홈은 갈래 탭마다 이 판을 하나씩 그려 탭이 갈아 끼운다(2026-11-30 기획안 v0.3 화면 1).
+ * stepOf: 묶인 인디 게임 slug 로 사다리 단계 딱지를 돌려준다(라운지 홈이 이번 달 순위, 슈퍼루키로 정한다)
+ */
+export function RisingRows({ posts, now, stepOf }: { posts: PostRowDto[]; now: number; stepOf?: (slug: string) => React.ReactNode }) {
+  return (
       <div className={NEWS_BOX}>
         {posts.length === 0 ? (
           <EmptyRow title={M.risingEmpty} lead={M.newsEmptyLead} />
@@ -62,11 +73,11 @@ export function RisingBlock({ posts, allHref, now }: { posts: PostRowDto[]; allH
                   {/* 글에 붙은 게임 그림(2026-11-18 사용자 "포인트가 없으니 눈에 안 들어온다"). 색을 더하지 않고 그림이 눈길을 잡는다.
                       좁은 화면에서는 그림을 뺀다. 게임 없는 글은 빈 회색 칸으로 줄을 맞춘다 */}
                   <span aria-hidden className="relative hidden aspect-[460/215] w-[88px] overflow-hidden rounded-[var(--radius-xs)] bg-surface-3 sm:block">
-                    {p.game?.coverUrl && <FadeImage src={p.game.coverUrl} alt="" fill sizes="88px" className="cover-zoom-img object-cover" />}
+                    {(p.game?.coverUrl ?? p.indie?.coverUrl) && <FadeImage src={(p.game?.coverUrl ?? p.indie?.coverUrl)!} alt="" fill sizes="88px" className="cover-zoom-img object-cover" />}
                   </span>
                   <span className="flex min-w-0 flex-col gap-1">
                     {/* "급상승" 딱지는 걷었다 — 블록 제목이 이미 말하고, 줄마다 빨간 딱지가 서니 줄이 알록달록했다(10-28 사용자) */}
-                    <MetaLine post={p} now={now} phoneQuiet />
+                    <MetaLine post={p} now={now} phoneQuiet step={p.indie && stepOf ? stepOf(p.indie.slug) : undefined} />
                     <span className="max-sm:order-first max-sm:mb-0.5">
                       <TitleLine post={p} />
                     </span>
@@ -83,7 +94,6 @@ export function RisingBlock({ posts, allHref, now }: { posts: PostRowDto[]; allH
           </ol>
         )}
       </div>
-    </section>
   );
 }
 

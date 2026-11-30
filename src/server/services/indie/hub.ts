@@ -2,12 +2,16 @@
 // 새 점수를 세지 않는다. 순위는 fame.ts 의 getMonthRanking, listRookies 를 그대로 다시 쓴다 — 식이 두 벌이면 화면마다 순위가 달라진다.
 //
 // "승급 소식" 은 따로 쌓아 둔 사건 기록이 없다. 지금 상태에서 사실만 뽑는다:
-//   최근 7일에 승인된 게임(인디 게임 입장, 그중 슈퍼루키에 든 것은 슈퍼루키 진입), 이번 달 명예의 전당 윗자리.
+//   최근 7일에 승인된 게임(인디 게임 입장, 그중 슈퍼루키에 든 것은 슈퍼루키 승급), 이번 달 명예의 전당 윗자리,
+//   최근 7일에 처음 개발일지를 쓴 개발자(첫 개발일지 작성, 목업 01).
 // 언제 슈퍼루키에 들었는지는 기록이 없어 "N일 전 진입" 처럼 적지 않는다 — 승인된 날만 적는다.
 import "server-only";
 import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
-import { indiePostLikes, indiePosts } from "@/server/db/schema";
+import { hallOfFameMonths, indiePostLikes, indiePosts, posts, users } from "@/server/db/schema";
+import { postPath } from "@/lib/community/constants";
+import { indiePath } from "@/lib/routes";
+import { authorNameSql } from "@/server/services/community/columns";
 import { HOF_MIN_LIKES, HOF_PODIUM, kstYm, prevYm } from "@/lib/indie/fame";
 import { daysToMonthConfirm, ladderStepOf, rookieDaysLeft, type LadderStep } from "@/lib/indie/ladder";
 import type { IndieCardDto } from "@/lib/indie/dto";
@@ -36,6 +40,8 @@ export type IndieHub = {
   ranking: RankedIndie[];
   /** 지난달 1위(확정됐으면 저장한 순위, 아니면 지난달 실시간) */
   lastTop: RankedIndie | null;
+  /** 지난달 순위(slug -> 1부터). 목업 "▲ 2, NEW" 의 재료 — 없으면 새로 진입 */
+  prevRanks: Record<string, number>;
   rookies: RookieIndie[];
   challengers: ChallengerIndie[];
   challengerCount: number;
@@ -95,6 +101,7 @@ export async function getIndieHub(): Promise<IndieHub> {
     daysToConfirm: daysToMonthConfirm(new Date()),
     ranking: now.items,
     lastTop: last.items[0] ?? null,
+    prevRanks: Object.fromEntries(last.items.map((r, i) => [r.card.slug, i + 1])),
     rookies,
     challengers: challengers.items,
     challengerCount: challengers.count,
@@ -104,7 +111,7 @@ export async function getIndieHub(): Promise<IndieHub> {
   };
 }
 
-export type LadderNewsItem = { kind: "fame" | "rookie" | "indie"; slug: string; title: string; rank: number | null; at: string | null };
+export type LadderNewsItem = { kind: "fame" | "rookie" | "indie" | "log"; key: string; href: string; title: string; rank: number | null; at: string | null };
 
 /**
  * 승급 소식(머리 주석). 명예의 전당 윗자리가 먼저, 그다음 최근 7일 승인 게임(최신부터).
@@ -112,7 +119,7 @@ export type LadderNewsItem = { kind: "fame" | "rookie" | "indie"; slug: string; 
  */
 export async function listLadderNews(): Promise<LadderNewsItem[]> {
   const ym = kstYm(new Date());
-  const [ranking, rookies, recent] = await Promise.all([
+  const [ranking, rookies, recent, firstLogs] = await Promise.all([
     getMonthRanking(ym),
     listRookies(),
     getDb()
@@ -121,14 +128,34 @@ export async function listLadderNews(): Promise<LadderNewsItem[]> {
       .where(and(isPublic, gte(indiePosts.reviewedAt, sql`now() - make_interval(days => ${WEEK_DAYS}::int)`)))
       .orderBy(desc(indiePosts.reviewedAt))
       .limit(NEWS_LIMIT),
+    // 사람마다 첫 개발일지(distinct on 글쓴이, 가장 이른 글). 그 첫 글이 최근 7일 안인 사람만 쓴다
+    getDb()
+      .selectDistinctOn([posts.authorUserId], { id: posts.id, name: authorNameSql, at: posts.createdAt })
+      .from(posts)
+      .innerJoin(users, eq(users.id, posts.authorUserId))
+      .where(and(eq(posts.status, "published"), sql`${posts.category}::text = 'devlog'`))
+      .orderBy(posts.authorUserId, posts.createdAt)
+      .then((rows) => rows.filter((r) => new Date(r.at).getTime() >= Date.now() - WEEK_DAYS * 86_400_000)),
   ]);
-  const fame: LadderNewsItem[] = ranking.items.slice(0, HOF_PODIUM).map((r, i) => ({ kind: "fame", slug: r.card.slug, title: r.card.title, rank: i + 1, at: null }));
-  const famed = new Set(fame.map((f) => f.slug));
+  const fame: LadderNewsItem[] = ranking.items
+    .slice(0, HOF_PODIUM)
+    .map((r, i) => ({ kind: "fame", key: `fame-${r.card.slug}`, href: indiePath(r.card.slug), title: r.card.title, rank: i + 1, at: null }));
+  const famed = new Set(ranking.items.slice(0, HOF_PODIUM).map((r) => r.card.slug));
   const rookieRank = new Map(rookies.map((r, i) => [r.card.slug, i + 1]));
   const fresh: LadderNewsItem[] = recent
     .filter((r) => !famed.has(r.slug))
-    .map((r) => ({ kind: rookieRank.has(r.slug) ? "rookie" : "indie", slug: r.slug, title: r.title, rank: rookieRank.get(r.slug) ?? null, at: r.at ? new Date(r.at).toISOString() : null }));
-  return [...fame, ...fresh].slice(0, NEWS_LIMIT);
+    .map((r) => ({
+      kind: rookieRank.has(r.slug) ? "rookie" : "indie",
+      key: `new-${r.slug}`,
+      href: indiePath(r.slug),
+      title: r.title,
+      rank: rookieRank.get(r.slug) ?? null,
+      at: r.at ? new Date(r.at).toISOString() : null,
+    }));
+  const logs: LadderNewsItem[] = firstLogs.map((l) => ({ kind: "log", key: `log-${l.id}`, href: postPath(l.id, "devlog"), title: l.name, rank: null, at: new Date(l.at).toISOString() }));
+  // 시각이 있는 소식은 최신부터, 명예의 전당 윗자리는 맨 앞(이번 달 내내 유효한 소식이라 시각이 없다)
+  const dated = [...fresh, ...logs].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
+  return [...fame, ...dated].slice(0, NEWS_LIMIT);
 }
 
 /** 내 게임 하나의 사다리 위치(라운지 홈 "내 게임 현황", 내 게임 관리 머리 판) */
@@ -194,4 +221,20 @@ export async function getMyLadderStatus(userId: string): Promise<MyLadderStatus 
     rookieDaysLeft: since !== null ? rookieDaysLeft(since) : null,
     daysSince: since,
   };
+}
+
+/** 사다리 칸마다 한 줄 수치(기획안 v0.3 화면 1 "이번 달 신청 12건, 등록 게임 31개, 12자리 중 6개, 역대 선정작 12개") */
+export type LadderCounts = { appliedThisMonth: number; liveTotal: number; rookies: number; famed: number };
+
+export async function getLadderCounts(): Promise<LadderCounts> {
+  const ym = kstYm(new Date());
+  const db = getDb();
+  const monthStart = sql`(${`${ym}-01`}::date at time zone 'Asia/Seoul')`;
+  const [[applied], counts, rookies, [famed]] = await Promise.all([
+    db.select({ n: count() }).from(indiePosts).where(gte(indiePosts.createdAt, monthStart)),
+    countIndie(),
+    listRookies(),
+    db.select({ n: count() }).from(hallOfFameMonths).where(eq(hallOfFameMonths.rank, 1)),
+  ]);
+  return { appliedThisMonth: applied?.n ?? 0, liveTotal: counts.total, rookies: rookies.length, famed: famed?.n ?? 0 };
 }

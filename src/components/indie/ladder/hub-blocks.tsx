@@ -48,14 +48,14 @@ export function ChallengerRows({ items }: { items: ChallengerIndie[] }) {
               <Thumb card={card} />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-[14.5px] font-bold text-ink">{card.title}</span>
-                {/* 남은 찜 수는 넓은 화면에서만 — 오른쪽 "찜 3 / 5" 막대가 같은 말을 해서 좁은 폭에서는 개발자 이름이 잘리지 않게 뺀다 */}
+                {/* 목업 "개발자 | 찜 3/5 | 문턱까지 2개". 좁은 폭은 개발자 이름만(오른쪽 막대가 같은 말) */}
                 <span className="truncate text-[12px] text-dim">
                   {card.developerName}
-                  <span className="max-sm:hidden">{` | ${M.challengeLeft(HOF_MIN_LIKES - monthLikes)}`}</span>
+                  <span className="max-sm:hidden">{` | ${M.challengeLikes(monthLikes)} | ${M.challengeLeft(HOF_MIN_LIKES - monthLikes)}`}</span>
                 </span>
               </span>
               <span className="flex w-[92px] shrink-0 flex-col items-end gap-1.5">
-                <span className="text-[12px] font-semibold tabular-nums text-ink-2">{M.challengeLikes(monthLikes)}</span>
+                <span className="text-[12px] font-semibold tabular-nums text-ink-2">{M.challengePct(pct)}</span>
                 <span className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={HOF_MIN_LIKES} aria-valuenow={monthLikes} aria-label={M.challengeLikes(monthLikes)}>
                   <span className="block h-full rounded-full bg-acc" style={{ width: `${pct}%` }} />
                 </span>
@@ -93,5 +93,38 @@ export function RecentRows({ items, now }: { items: IndieCardDto[]; now: number 
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * 이번 달 명예의 전당 한 줄(목업 06 "1 빛의 조각 / 등불 공방 / 점수 64 / ▲ 2"). 명예의 전당 화면의 줄(fame-rows)보다 가볍다 —
+ * 허브는 요약이라 장르, 플랫폼, 조회는 걷고 지난달 대비 계단 변화만 단다. ▲▼ 는 목업과 라운지 홈 증감 표기 그대로다(사용자가 고른 기호)
+ */
+export function HubFameRow({ rank, card, score, prevRank, href, i }: { rank: number; card: IndieCardDto; score: number; prevRank: number | undefined; href: string; i: number }) {
+  const move = prevRank === undefined ? null : prevRank - rank;
+  return (
+    <li className="enter-item" style={stagger(i)}>
+      <Link href={href} className={ROW}>
+        <span className="w-6 shrink-0 text-center text-[18px] font-black tabular-nums text-ink">{rank}</span>
+        <Thumb card={card} />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-[14.5px] font-bold text-ink">{card.title}</span>
+          <span className="truncate text-[12px] text-dim">{card.developerName}</span>
+        </span>
+        <span className="shrink-0 text-[12.5px] font-semibold tabular-nums text-ink-2">{M.fameScore(score)}</span>
+        <span className="w-10 shrink-0 text-right text-[12px] font-bold tabular-nums">
+          {move === null ? (
+            <span className="text-acc">{M.rankNew}</span>
+          ) : move === 0 ? (
+            <span className="text-dim">-</span>
+          ) : (
+            <span className={move > 0 ? "text-danger" : "text-acc"}>
+              <span aria-hidden>{`${move > 0 ? "▲" : "▼"} ${Math.abs(move)}`}</span>
+              <span className="sr-only">{move > 0 ? M.rankUp(move) : M.rankDown(-move)}</span>
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
   );
 }

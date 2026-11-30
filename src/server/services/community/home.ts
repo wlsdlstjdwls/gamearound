@@ -5,7 +5,7 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { posts, users, type PostCategory } from "@/server/db/schema";
-import { LATEST_PROMO_LIMIT, RISING_LIMIT, RISING_WINDOW_DAYS, WAITING_LIMIT, WAITING_WINDOW_DAYS } from "@/lib/community/constants";
+import { AWAITING_ANSWER_MAX_COMMENTS, LATEST_PROMO_LIMIT, RISING_LIMIT, RISING_WINDOW_DAYS, WAITING_LIMIT, WAITING_WINDOW_DAYS } from "@/lib/community/constants";
 import type { BoardHomeDto, PostRowDto } from "./dto";
 import { categoryIn, popularScoreSql, rowColumns, toRow } from "./columns";
 
@@ -80,4 +80,45 @@ export async function getLatestByCategory<C extends PostCategory>(categories: re
     ),
   );
   return Object.fromEntries(categories.map((c, i) => [c, lists[i].map(toRow)])) as Record<C, PostRowDto[]>;
+}
+
+/**
+ * 급상승 줄만(라운지 홈의 갈래 탭, 2026-11-30 기획안 v0.3 화면 1). getBoardHome 과 같은 식, 같은 채움 규칙이다 —
+ * 탭마다 홈 전체를 다시 묻지 않으려고 따로 둔다. 질의 둘(오르는 글, 채움 후보)을 나란히 보낸다
+ */
+export async function listRising(categories: readonly PostCategory[]): Promise<PostRowDto[]> {
+  const db = getDb();
+  const live = and(eq(posts.status, "published"), categoryIn(categories));
+  const base = () => db.select(rowColumns).from(posts).innerJoin(users, eq(users.id, posts.authorUserId));
+  const [rising, fill] = await Promise.all([
+    base()
+      .where(and(live, sql`${posts.createdAt} >= now() - make_interval(days => ${RISING_WINDOW_DAYS}::int)`, sql`${popularScoreSql} > 0`))
+      .orderBy(desc(sql`${popularScoreSql} / (${ageDaysSql} + 1)`), desc(posts.createdAt))
+      .limit(RISING_LIMIT),
+    base().where(live).orderBy(desc(popularScoreSql), desc(posts.createdAt)).limit(RISING_LIMIT * 2),
+  ]);
+  const picked = new Set(rising.map((r) => r.id));
+  return [...rising, ...fill.filter((r) => !picked.has(r.id))].slice(0, RISING_LIMIT).map(toRow);
+}
+
+/**
+ * 라운지 홈 "답변을 기다리는 글"(2026-11-30 기획안 v0.3 화면 1). 목업은 댓글 1개짜리 질문도 세운다("댓글 1 | 어제") —
+ * 질문 딱지 "답변 기다리는 중" 과 같은 문턱(AWAITING_ANSWER_MAX_COMMENTS)이다. 최근 14일, 댓글 적은 글 먼저, 같으면 최신
+ */
+export async function listAwaitingAnswers(limit: number): Promise<PostRowDto[]> {
+  const rows = await getDb()
+    .select(rowColumns)
+    .from(posts)
+    .innerJoin(users, eq(users.id, posts.authorUserId))
+    .where(
+      and(
+        eq(posts.status, "published"),
+        categoryIn(["qna"]),
+        sql`${posts.commentCount} <= ${AWAITING_ANSWER_MAX_COMMENTS}::int`,
+        sql`${posts.createdAt} >= now() - make_interval(days => ${WAITING_WINDOW_DAYS}::int)`,
+      ),
+    )
+    .orderBy(posts.commentCount, desc(posts.createdAt))
+    .limit(limit);
+  return rows.map(toRow);
 }

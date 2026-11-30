@@ -11,13 +11,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NEWS_BOX, NewsHead } from "@/components/community/news-blocks";
 import { DbUnavailable } from "@/components/db-unavailable";
-import { EmptyState } from "@/components/empty-state";
+import { EmptyNote, EmptyState } from "@/components/empty-state";
 import { IndieCard } from "@/components/indie/indie-card";
 import { PlaytestFilterScope } from "@/components/indie/playtest-filter";
 import { AdLabel } from "@/components/ui/ad-label";
 import { TicketIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
-import { Page, PageHead, PageLead, SectionHead } from "@/components/ui/page";
+import { Page, PageHead, SectionHead } from "@/components/ui/page";
+import { ScreenIntro } from "@/components/ui/screen-intro";
 import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/cn";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
@@ -117,18 +118,17 @@ export default async function PlaytestsPage() {
   const now = new Date();
   return (
     <Page gap={22}>
-      <PageHead
-        menuScreen
-        leadRow
-        title={M.listTitle}
+      <PageHead menuScreen hideTitle title={M.listTitle} />
+      <ScreenIntro
+        eyebrow={M.listTitle}
+        headline={M.listHeadline}
+        lead={M.listLead}
         action={
           <Link href={ROUTES.indieMine} className={buttonClass({ size: "sm" })}>
             {M.headAction}
           </Link>
         }
-      >
-        <PageLead>{M.listLead}</PageLead>
-      </PageHead>
+      />
       {!loaded ? (
         <DbUnavailable retryHref={ROUTES.playtests} />
       ) : (
@@ -176,14 +176,19 @@ export default async function PlaytestsPage() {
             <section aria-labelledby="pt-feedback-heading" className="flex flex-col gap-2.5">
               <NewsHead id="pt-feedback-heading" title={M.feedbackTitle} />
               <div className={NEWS_BOX}>
-                {loaded[1].length === 0 ? <p className="px-4 py-4 text-[13px] text-dim">{M.feedbackEmpty}</p> : <FeedbackRows items={loaded[1]} />}
+                {loaded[1].length === 0 ? (
+                  // 빈 자리도 아이콘 줄로 선다(2026-11-30 사용자 "아이콘도 없고") — 판 안 빈 자리 공용 부품(empty-state 의 EmptyNote)
+                  <div className="p-3">
+                    <EmptyNote>{M.feedbackEmpty}</EmptyNote>
+                  </div>
+                ) : (
+                  <FeedbackRows items={loaded[1]} />
+                )}
               </div>
-              <p className="text-[12px] text-dim">{M.feedbackNote}</p>
             </section>
           </aside>
         </div>
       )}
-      <p className="text-[12px] text-dim">{M.footnote}</p>
     </Page>
   );
 }

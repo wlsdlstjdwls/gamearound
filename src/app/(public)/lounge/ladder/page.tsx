@@ -1,13 +1,18 @@
-// 성장 사다리(/lounge/ladder, 2026-11-30 라운지 고도화 기획안 v0.3 화면 3) — 어떻게 올라가고 무엇을 받는지 한 장으로.
-//   네 단계 카드(번호, 이름, 설명 | 올라가는 조건 | 받는 혜택), 한 달 흐름 세 칸, 점수 식, 등록 권유.
+// 성장 사다리(/lounge/ladder, 2026-11-30 라운지 고도화 기획안 v0.3 화면 3, 목업 03_성장사다리) — 어떻게 올라가고 무엇을 받는지 한 장으로.
+//   머리: 이름표 "성장 사다리" + "등록한 게임이 올라가는 길" + 설명(목업 문장 그대로)
+//   네 단계: 세로로 잇는 길(타임라인). 칸마다 단계 그림(오를수록 짙어진다), 단계 이름과 설명,
+//     "올라가는 조건"(회색 상자, 동그라미), "받는 혜택"(옅은 파랑 상자, 체크). 2026-11-30 사용자 "잘 눈에 안 띈다, 시각화"
+//   한 달 흐름 세 칸 | 점수 식 — 두 판 높이를 같게 맞춘다(같은 날 "서로 높이가 달라 안 예쁘다")
+//   등록 권유.
 // 조건과 혜택, 점수 식은 lib/indie/ladder 표 하나에서 온다 — 라운지 홈 사다리 줄, 허브와 같은 말을 한다.
-// DB 를 읽지 않는 정적 화면이다. 그래서 라운지 홈의 loading 뼈대가 대신 뜰 틈이 없다(미리 그린 HTML 이 바로 온다).
-// 내 단계는 이 화면에서 짚지 않는다 — 짚으려면 쿠키를 읽어 정적 화면이 요청마다 다시 그려진다. 내 위치는 라운지 홈과 내 게임 관리가 말한다.
+// DB 를 읽지 않는 정적 화면이다. 내 단계는 여기서 짚지 않는다 — 짚으려면 쿠키를 읽어 정적 화면이 요청마다 다시 그려진다.
 import type { Metadata } from "next";
 import { NEWS_BOX } from "@/components/community/news-blocks";
-import { Page, PageHead, PageLead } from "@/components/ui/page";
+import { StepIcon } from "@/components/indie/ladder/step-icon";
+import { Page, PageHead } from "@/components/ui/page";
+import { ScreenIntro } from "@/components/ui/screen-intro";
 import { InvitePanel } from "@/components/ui/invite-panel";
-import { SproutIcon } from "@/components/ui/icons";
+import { CheckIcon, SproutIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { LADDER, LADDER_SCORE_ROWS } from "@/lib/indie/ladder";
 import { LADDER_MESSAGES as M } from "@/lib/indie/ladder-messages";
@@ -16,14 +21,19 @@ import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = { title: M.title, description: M.lead };
 
-function Bullets({ label, items }: { label: string; items: readonly string[] }) {
+/** 조건 상자(회색 면, 빈 동그라미)와 혜택 상자(옅은 파랑 면, 체크). 상자 면이 둘의 성격을 먼저 가른다 */
+function Box({ label, items, tone }: { label: string; items: readonly string[]; tone: "cond" | "gain" }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-[12px] font-bold text-dim">{label}</span>
-      <ul className="flex flex-col gap-1 text-[13.5px] leading-snug text-ink-2">
+    <div className={cn("flex min-w-0 flex-col gap-2 rounded-[var(--radius-md)] px-3.5 py-3", tone === "gain" ? "bg-acc-soft" : "bg-surface-2/70")}>
+      <span className={cn("text-[12px] font-bold", tone === "gain" ? "text-acc" : "text-ink-2")}>{label}</span>
+      <ul className="flex flex-col gap-1.5 text-[13.5px] leading-snug text-ink">
         {items.map((t) => (
           <li key={t} className="flex gap-2">
-            <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-dim" />
+            {tone === "gain" ? (
+              <CheckIcon size={14} className="mt-[3px] shrink-0 text-acc" aria-hidden />
+            ) : (
+              <span aria-hidden className="mt-[5px] size-2 shrink-0 rounded-full border-[1.5px] border-dim" />
+            )}
             <span className="min-w-0">{t}</span>
           </li>
         ))}
@@ -35,39 +45,49 @@ function Bullets({ label, items }: { label: string; items: readonly string[] }) 
 export default function LadderPage() {
   return (
     <Page gap={24}>
-      <PageHead menuScreen title={M.title}>
-        <PageLead>{M.lead}</PageLead>
-      </PageHead>
+      <PageHead menuScreen hideTitle title={M.title} />
+      {/* 목업 머리 문장과 설명 그대로(2026-11-30 사용자 "타이틀이랑 설명이 빠졌다", "작은 글자 왜 빼니") */}
+      <ScreenIntro eyebrow={M.title} headline={M.headTitle} lead={M.lead} />
 
-      <ol className="flex flex-col gap-2.5" aria-label={M.headTitle}>
+      <ol className="relative flex flex-col gap-3" aria-label={M.headTitle}>
+        {/* 네 칸을 세로로 잇는 길 — 그림 가운데를 지난다. 칸이 그 위에 얹혀 칸 사이에서만 보인다 */}
+        <span aria-hidden className="absolute bottom-10 left-[39px] top-10 w-0.5 rounded-full bg-line-strong sm:left-[47px]" />
         {LADDER.map((s, i) => (
-          <li key={s.key} className={cn(NEWS_BOX, "enter-item grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[240px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-8")} style={stagger(i)}>
-            <div className="flex items-start gap-3">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-[15px] font-black tabular-nums text-ink">
-                {i + 1}
-              </span>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[11.5px] font-bold text-dim">{M.step(i + 1)}</span>
-                <h2 className="text-[17px] font-extrabold tracking-[-0.03em] text-ink">{s.name}</h2>
+          <li
+            key={s.key}
+            className={cn(
+              NEWS_BOX,
+              "enter-item relative grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-5",
+              s.key === "fame" && "shadow-[inset_0_0_0_1.5px_var(--acc)]",
+            )}
+            style={stagger(i)}
+          >
+            <div className="flex items-start gap-3.5">
+              <StepIcon step={s.key} size="lg" />
+              <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+                <span className="text-[11.5px] font-bold tracking-[0.04em] text-dim">{M.stepEn(i + 1)}</span>
+                <h2 className="text-[19px] font-extrabold tracking-[-0.03em] text-ink">{s.name}</h2>
                 <p className="text-[13px] leading-snug text-mut">{s.lead}</p>
               </div>
             </div>
-            <Bullets label={M.conditions} items={s.conditions} />
-            <Bullets label={M.benefits} items={s.benefits} />
+            <Box label={M.conditions} items={s.conditions} tone="cond" />
+            <Box label={M.benefits} items={s.benefits} tone="gain" />
           </li>
         ))}
       </ol>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      {/* 두 판의 높이를 맞춘다 — 격자 칸을 늘이고(stretch) 판이 칸을 채운다 */}
+      <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="ladder-flow-heading" className="flex flex-col gap-2.5">
           <h2 id="ladder-flow-heading" className="text-[17px] font-extrabold tracking-[-0.03em] text-ink">
             {M.flowTitle}
           </h2>
-          <ol className="grid gap-2 sm:grid-cols-3">
+          <ol className={cn(NEWS_BOX, "grid flex-1 divide-y divide-line-soft sm:grid-cols-3 sm:divide-x sm:divide-y-0")}>
             {M.flow.map((f, i) => (
-              <li key={f.title} className={cn(NEWS_BOX, "enter-item flex flex-col gap-1 px-4 py-3.5")} style={stagger(i)}>
+              <li key={f.title} className="enter-item flex flex-col gap-1.5 px-4 py-4" style={stagger(i)}>
+                <span className="grid size-7 place-items-center rounded-full bg-acc-soft text-[12.5px] font-black tabular-nums text-acc">{i + 1}</span>
                 <span className="text-[11.5px] font-bold text-acc">{f.when}</span>
-                <span className="text-[14.5px] font-extrabold tracking-[-0.02em] text-ink">{f.title}</span>
+                <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">{f.title}</span>
                 <span className="text-[12.5px] leading-snug text-mut">{f.body}</span>
               </li>
             ))}
@@ -78,7 +98,7 @@ export default function LadderPage() {
           <h2 id="ladder-score-heading" className="text-[17px] font-extrabold tracking-[-0.03em] text-ink">
             {M.scoreTitle}
           </h2>
-          <div className={cn(NEWS_BOX, "flex flex-col gap-3 px-4 py-4 sm:px-5")}>
+          <div className={cn(NEWS_BOX, "flex flex-1 flex-col justify-between gap-3 px-4 py-4 sm:px-5")}>
             <dl className="divide-y divide-line-soft">
               {LADDER_SCORE_ROWS.map((r) => (
                 <div key={r.label} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 py-2 first:pt-0 last:pb-0">
@@ -87,13 +107,12 @@ export default function LadderPage() {
                 </div>
               ))}
             </dl>
-            <p className="text-[12px] leading-snug text-dim">{M.scoreNote}</p>
+            <p className="whitespace-pre-line rounded-[var(--radius-sm)] bg-surface-2/70 px-3 py-2.5 text-[12.5px] leading-[1.6] text-ink-2">{M.scoreNote}</p>
           </div>
         </section>
       </div>
 
       <InvitePanel icon={<SproutIcon size={26} />} title={M.ctaTitle} body={M.ctaBody} primary={{ href: ROUTES.indieNew, label: M.ctaAction }} />
-      <p className="text-[12px] text-dim">{M.footnote}</p>
     </Page>
   );
 }

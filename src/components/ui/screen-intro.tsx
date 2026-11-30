@@ -1,0 +1,19 @@
+// 화면 머리 문장 — 기획서 목업이 화면 맨 위에 세우는 큰 한 문장, 설명, 오른쪽 단추(2026-11-30 라운지 고도화 기획안 v0.3).
+// 메뉴 이름 제목(PageHead menuScreen 이 감추는 h1)과 다르다: "출시 전 게임, 먼저 해보고 의견을 남겨요" 처럼 화면이 무엇을 하는 곳인지 말하는 문장이라
+// 메뉴 띠와 같은 말을 되풀이하지 않는다. 문구는 기획서 문장을 그대로 받는다(부르는 쪽 messages).
+// h1 은 PageHead 가 sr-only 로 이미 세우므로 여기는 h2 다.
+import { cn } from "@/lib/cn";
+
+/** eyebrow: 제목 위 작은 이름표(목업의 "성장 사다리" 처럼 화면 이름, 2026-11-30 사용자 "작은 글자 왜 빼니") */
+export function ScreenIntro({ eyebrow, headline, lead, action, className }: { eyebrow?: string; headline: string; lead?: string; action?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6", className)}>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        {eyebrow && <span className="text-[12.5px] font-bold text-acc">{eyebrow}</span>}
+        <h2 className="break-keep text-[21px] font-extrabold leading-[1.25] tracking-[-0.04em] text-ink sm:text-[26px]">{headline}</h2>
+        {lead && <p className="max-w-[720px] break-keep text-[14px] leading-[1.6] text-mut">{lead}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}

@@ -1,11 +1,11 @@
 // 목록 한 줄을 뽑는 열과 식 — 글 목록(posts), 반응(reactions), 홈(home)이 같이 쓴다.
 // 따로 둔 이유: posts 와 reactions 가 서로를 부르면 순환 import 가 되어, 모듈이 덜 만들어진 순간 값을 집을 수 있다.
 import { sql } from "drizzle-orm";
-import { games, indiePosts, posts, users, type PostCategory, type PromoType } from "@/server/db/schema";
+import { games, indiePostImages, indiePosts, postComments, posts, users, type PostCategory, type PromoType } from "@/server/db/schema";
 import { isPublic as indieIsPublic } from "@/server/services/indie/read";
 import { makerActiveSql } from "@/server/services/membership/read";
-import { POPULAR_COMMENT_WEIGHT, postPath } from "@/lib/community/constants";
-import { gamePath } from "@/lib/routes";
+import { HELPER_MIN_ANSWERED, POPULAR_COMMENT_WEIGHT, postPath } from "@/lib/community/constants";
+import { gamePath, indiePath } from "@/lib/routes";
 import type { PostRowDto } from "./dto";
 
 /** 작성자 이름. 닉네임이 없는 계정(옛 가입)은 이메일 앞부분을 가려서 쓴다 — 이메일을 그대로 내면 주소가 공개된다 */
@@ -36,12 +36,26 @@ const gameSlugSql = sql<string | null>`(select ${games.slug} from ${games} where
 const gameCoverSql = sql<string | null>`(select ${games.coverUrl} from ${games} where ${games.id} = ${posts.gameId})`;
 
 /**
+ * 라운지 글이 묶인 인디 게임(posts.indie_post_id, 2026-10-29)의 이름, slug, 첫 그림(2026-11-30 라운지 고도화 기획안 v0.3 화면 1 "급상승 인기글").
+ * 공개 중인 인디 게임만 싣는다 — 숨김, 심사 중인 게임 이름이 라운지 목록에 새면 숨김이 노출을 못 막는다. 관련 게임과 같은 이유로 하위 질의다
+ */
+const indieTitleSql = sql<string | null>`(select ${indiePosts.title} from ${indiePosts} where ${indiePosts.id} = ${posts.indiePostId} and ${indieIsPublic})`;
+const indieSlugSql = sql<string | null>`(select ${indiePosts.slug} from ${indiePosts} where ${indiePosts.id} = ${posts.indiePostId} and ${indieIsPublic})`;
+const indieCoverSql = sql<string | null>`(select ${indiePostImages.url} from ${indiePostImages} where ${indiePostImages.postId} = ${posts.indiePostId} order by ${indiePostImages.sort}, ${indiePostImages.createdAt} limit 1)`;
+
+/**
  * "개발자" 배지의 근거(목업 brow, postv 의 p.dev): 글쓴이가 공개 화면(내가 만든 게임)에 선 인디 게임을 하나라도 가졌는가.
  * 문턱은 인디 목록과 같은 isPublic(승인, 공개, 표지 있음)이다 — 목록에 없는 게임의 주인에게 배지가 서면 "어느 게임?" 에 답이 없다.
  * 신청만 한 사람(pending), 반려된 사람, 숨겨진 게임만 남은 사람은 아니다 — 배지는 "확인된 개발자" 라는 말이라 확인 안 된 것을 세지 않는다.
  * 관련 게임과 같은 이유로 join 이 아니라 줄마다 exists 하위 질의다. indie_posts_author_idx 를 타서 한 쪽 20줄이 질의 한 번 안에서 끝난다.
  */
 const authorIsDeveloperSql = sql<boolean>`exists(select 1 from ${indiePosts} where ${indiePosts.authorUserId} = ${posts.authorUserId} and ${indieIsPublic})`;
+
+/**
+ * 도움왕의 근거(lib/community/constants 의 HELPER_MIN_ANSWERED). 글쓴이가 남의 질문/피드백 글 몇 개에 공개 댓글을 달았나.
+ * 줄마다 하위 질의 하나라 한 쪽 20줄이 질의 한 번 안에서 끝난다(개발자 배지와 같은 이유). 질문 글끼리 같은 별칭을 쓰지 않게 q, c 로 부른다
+ */
+const authorIsHelperSql = sql<boolean>`((select count(distinct c.post_id) from ${postComments} c join ${posts} q on q.id = c.post_id where c.author_user_id = ${posts.authorUserId} and c.status = 'published' and q.category::text = 'qna' and q.author_user_id <> c.author_user_id) >= ${HELPER_MIN_ANSWERED}::int)`;
 
 /** 메이커 꼬리표의 근거 — 글쓴이가 지금 멤버십 혜택을 받는가(services/membership 의 makerActiveSql). 개발자 배지와 같은 줄마다 exists 다 */
 const authorIsMakerSql = makerActiveSql(posts.authorUserId);
@@ -55,6 +69,7 @@ export const rowColumns = {
   authorName: authorNameSql,
   authorIsDeveloper: authorIsDeveloperSql,
   authorIsMaker: authorIsMakerSql,
+  authorIsHelper: authorIsHelperSql,
   createdAt: posts.createdAt,
   commentCount: posts.commentCount,
   likeCount: posts.likeCount,
@@ -62,6 +77,9 @@ export const rowColumns = {
   gameTitle: gameTitleSql,
   gameSlug: gameSlugSql,
   gameCover: gameCoverSql,
+  indieTitle: indieTitleSql,
+  indieSlug: indieSlugSql,
+  indieCover: indieCoverSql,
 };
 
 type Row = {
@@ -73,6 +91,7 @@ type Row = {
   authorName: string;
   authorIsDeveloper: boolean;
   authorIsMaker: boolean;
+  authorIsHelper: boolean;
   createdAt: Date;
   commentCount: number;
   likeCount: number;
@@ -80,8 +99,16 @@ type Row = {
   gameTitle: string | null;
   gameSlug: string | null;
   gameCover: string | null;
+  indieTitle: string | null;
+  indieSlug: string | null;
+  indieCover: string | null;
 };
 
-export function toRow({ gameTitle, gameSlug, gameCover, ...r }: Row): PostRowDto {
-  return { ...r, href: postPath(r.id, r.category), game: gameTitle && gameSlug ? { title: gameTitle, href: gamePath(gameSlug), coverUrl: gameCover } : null };
+export function toRow({ gameTitle, gameSlug, gameCover, indieTitle, indieSlug, indieCover, ...r }: Row): PostRowDto {
+  return {
+    ...r,
+    href: postPath(r.id, r.category),
+    game: gameTitle && gameSlug ? { title: gameTitle, href: gamePath(gameSlug), coverUrl: gameCover } : null,
+    indie: indieTitle && indieSlug ? { title: indieTitle, slug: indieSlug, href: indiePath(indieSlug), coverUrl: indieCover } : null,
+  };
 }

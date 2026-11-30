@@ -41,13 +41,15 @@ export function GameChip({ title }: { title: string }) {
  * 면을 채운 초록 딱지를 걷고 체크 + 글자만 둔다(2026-10-28 사용자 "개발자 표시 뱃지도"). 색은 파랑에서 먹색으로 내렸다(2026-11-18 라운지 시안 C). 줄의 말머리 딱지와 겹쳐 보이지 않게
  * 인증 표시처럼 이름 옆에 붙는 글자로 읽힌다.
  */
-export function AuthorName({ post, className }: { post: Pick<PostRowDto, "authorName" | "authorIsDeveloper" | "authorIsMaker">; className?: string }) {
+export function AuthorName({ post, className }: { post: Pick<PostRowDto, "authorName" | "authorIsDeveloper" | "authorIsMaker"> & { authorIsHelper?: boolean }; className?: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <span className={className ?? "truncate"}>{post.authorName}</span>
       {/* 2026-11-18 체크, 알약, 도트 DEV 를 거쳐 게임패드 + 개발자 글자(community/dev-mark) */}
       {post.authorIsDeveloper && <DevMark />}
       {post.authorIsMaker && <MakerBadge />}
+      {/* 도움왕(2026-11-30 기획안 v0.3) — 남의 질문에 답해 온 사람. 개발자 표시와 같이 색 없는 글자다 */}
+      {post.authorIsHelper && <span className="inline-flex shrink-0 items-center rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold leading-none text-ink-2">{M.helperBadge}</span>}
     </span>
   );
 }

@@ -5,9 +5,11 @@ export const PLAYTEST_MESSAGES = {
   /** 모집 목록이 한 줄을 못 채울 때 남은 칸의 글(playtests 의 OpenSlot) */
   openSlot: "내 게임 테스트 열기",
   listTitle: "플레이테스트",
-  listLead: "개발 중인 인디 게임을 먼저 해 보고 의견을 보내 주세요. 신청하면 개발자가 직접 연락해요.",
-  // 빈 자리 문구는 습니다체(2026-11-30 사용자 지정)
-  listEmpty: "지금 모집 중인 플레이테스트가 없습니다",
+  // 머리 문장과 설명은 목업(02_플레이테스트) 그대로(2026-11-30 사용자 "기획서 문구로")
+  listHeadline: "출시 전 게임, 먼저 해보고 의견을 남겨요",
+  listLead: "개발자는 테스터를 모으고, 게이머는 먼저 해보며 피드백을 남겨요. 쌓인 반응은 게임의 찜, 댓글이 됩니다.",
+  // 빈 자리 문구는 습니다체, 문장 끝 마침표(2026-11-30 사용자 지정)
+  listEmpty: "지금 모집 중인 플레이테스트가 없습니다.",
   listEmptyLead: "새 모집이 열리면 이곳에 표시됩니다.",
   toIndie: "인디 게임 보기",
 
@@ -68,7 +70,7 @@ export const PLAYTEST_MESSAGES = {
   filterAll: "전체",
   filterOpen: "모집 중",
   filterSoon: "마감 임박",
-  filterNone: "조건에 맞는 모집이 없습니다",
+  filterNone: "조건에 맞는 모집이 없습니다.",
   dDay: (d: number) => (d <= 0 ? "오늘 마감" : `D-${d}`),
   progress: "모집 현황",
   progressValue: (n: number, slots: number) => `${n.toLocaleString("ko-KR")} / ${slots.toLocaleString("ko-KR")}명`,
@@ -76,15 +78,13 @@ export const PLAYTEST_MESSAGES = {
   join: "테스트 참여하기",
   hostTitle: "내 게임 테스트 모집하기",
   hostSteps: [
-    { title: "게임과 개발 단계 선택", body: "내 게임 관리에서 테스트할 게임을 골라요." },
-    { title: "모집 이름, 인원, 기간 입력", body: "모집 인원과 7일, 14일, 30일 중 기간을 정해요." },
-    { title: "모집 글 등록", body: "게임 페이지와 이 화면에 \"모집 중\" 으로 표시돼요." },
+    { title: "게임과 개발 단계 선택", body: "내 게임 중 테스트할 게임을 골라요." },
+    { title: "테스트 링크, 기간 입력", body: "모집 인원과 마감일을 정해요." },
+    { title: "모집 글 등록", body: "게임 페이지에 \"모집 중\"이 표시돼요." },
   ],
   hostAction: "모집 글 쓰기",
   feedbackTitle: "방금 올라온 피드백",
-  feedbackNote: "남긴 피드백은 게임 페이지 댓글로 쌓여요.",
-  feedbackEmpty: "아직 올라온 피드백이 없습니다",
-  footnote: "피드백은 게임 페이지 댓글로 남고, 찜과 댓글은 그 게임의 월 점수에 더해져요.",
+  feedbackEmpty: "아직 올라온 피드백이 없습니다.",
 } as const;
 
 export const PLAYTEST_PHASE_LABEL: Record<PlaytestPhase, string> = {

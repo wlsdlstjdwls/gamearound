@@ -52,12 +52,15 @@ export function EmptyRow({ title, lead }: { title: string; lead: string }) {
  * 게임 이름이 길면 그것만 잘린다 — 카테고리와 시간은 짧고 늘 읽혀야 한다.
  */
 /** phoneQuiet: 좁은 화면에서 게임 이름도 회색 한 톤으로 내린다 — 급상승 줄은 그 폭에서 제목이 주인공이라 굵은 게임 이름이 제목과 다퉜다(lists 의 RisingBlock) */
-export function MetaLine({ flag, post, now, phoneQuiet = false }: { flag?: React.ReactNode; post: PostRowDto; now: number; phoneQuiet?: boolean }) {
+/** step: 게임 이름 바로 뒤에 붙는 사다리 단계 딱지(라운지 급상승, 2026-11-30). 라운지 글은 관련 게임 대신 묶인 인디 게임 이름이 선다 */
+export function MetaLine({ flag, post, now, phoneQuiet = false, step }: { flag?: React.ReactNode; post: PostRowDto; now: number; phoneQuiet?: boolean; step?: React.ReactNode }) {
+  const game = post.game?.title ?? post.indie?.title ?? null;
   return (
     <span className="flex min-w-0 items-center gap-2 text-[12px] text-dim">
       {flag}
-      {post.game && <span className={cn("min-w-0 truncate font-semibold text-ink-2", phoneQuiet && "max-sm:font-normal max-sm:text-dim")}>{post.game.title}</span>}
-      <span className={post.game ? "shrink-0" : "truncate"}>{CATEGORY_LABEL[post.category]}</span>
+      {game && <span className={cn("min-w-0 truncate font-semibold text-ink-2", phoneQuiet && "max-sm:font-normal max-sm:text-dim")}>{game}</span>}
+      {step}
+      <span className={game ? "shrink-0" : "truncate"}>{CATEGORY_LABEL[post.category]}</span>
       <span className="shrink-0">{formatAgo(post.createdAt, now)}</span>
     </span>
   );

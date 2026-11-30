@@ -80,6 +80,8 @@ export const COMMUNITY_MESSAGES = {
   unsaved: "스크랩을 풀었어요",
   /** 작성자 옆 배지(목업 brow, postv 의 "개발자"). 승인된 인디 게임을 공개 중인 글쓴이에게만 선다(services/community/columns) */
   developerBadge: "개발자",
+  /** 남의 질문 셋 이상에 답한 사람(2026-11-30 라운지 고도화 기획안 v0.3) */
+  helperBadge: "도움왕",
   backToList: "목록으로",
   prev: "이전 글",
   next: "다음 글",

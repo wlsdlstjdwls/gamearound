@@ -143,3 +143,10 @@ export const POST_BODY_MAX = 20_000;
  */
 export const POST_HTML_MAX = 120_000;
 export const COMMENT_BODY_MAX = 2_000;
+
+/**
+ * 도움왕(2026-11-30 라운지 고도화 기획안 v0.3 화면 1 "먼저 도와주면 '도움왕' 배지가 쌓여요").
+ * 남의 질문/피드백 글 이만큼에 댓글을 단 사람의 이름 옆에 선다. 셋인 이유: 한두 번은 우연이고, 셋부터 "답해 주는 사람" 으로 읽힌다.
+ * 같은 글에 여러 번 달아도 한 번이다 — 한 글에서 대화를 길게 이어 간 것으로 배지를 받지 않게
+ */
+export const HELPER_MIN_ANSWERED = 3;
