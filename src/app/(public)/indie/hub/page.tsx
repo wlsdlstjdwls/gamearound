@@ -87,8 +87,9 @@ export default async function IndieHubPage() {
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {hub.rookies.slice(0, HUB_ROOKIE_CARDS).map((r, i) => (
+                  // 딱지는 "N일 전 등록" 하나다 — 순위까지 붙이면 휴대폰 한 줄 카드에서 제목이 잘렸다(2026-11-30 390px 점검). 순서가 곧 순위다
                   <li key={r.card.slug} className="enter-item" style={stagger(i)}>
-                    <IndieCard post={r.card} from={INDIE_FROM.rookies} phoneRow badge={<Tag>{`${M.rookieRank(i + 1)} | ${F.daysAgo(r.daysSince)}`}</Tag>} />
+                    <IndieCard post={r.card} from={INDIE_FROM.rookies} phoneRow badge={<Tag>{F.daysAgo(r.daysSince)}</Tag>} />
                   </li>
                 ))}
               </ul>

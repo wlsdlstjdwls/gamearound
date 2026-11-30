@@ -48,7 +48,11 @@ export function ChallengerRows({ items }: { items: ChallengerIndie[] }) {
               <Thumb card={card} />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-[14.5px] font-bold text-ink">{card.title}</span>
-                <span className="truncate text-[12px] text-dim">{`${card.developerName} | ${M.challengeLeft(HOF_MIN_LIKES - monthLikes)}`}</span>
+                {/* 남은 찜 수는 넓은 화면에서만 — 오른쪽 "찜 3 / 5" 막대가 같은 말을 해서 좁은 폭에서는 개발자 이름이 잘리지 않게 뺀다 */}
+                <span className="truncate text-[12px] text-dim">
+                  {card.developerName}
+                  <span className="max-sm:hidden">{` | ${M.challengeLeft(HOF_MIN_LIKES - monthLikes)}`}</span>
+                </span>
               </span>
               <span className="flex w-[92px] shrink-0 flex-col items-end gap-1.5">
                 <span className="text-[12px] font-semibold tabular-nums text-ink-2">{M.challengeLikes(monthLikes)}</span>
