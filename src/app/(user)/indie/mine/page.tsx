@@ -8,6 +8,8 @@
 // 공개 중인 게임 줄에는 "광고 걸기", 목록 위에는 광고 안내 판(payments/plan-nudge)을 둔다 — 광고, 멤버십 메뉴 칸 대신(10-28).
 // 반려된 글은 "고쳐서 다시 신청" 으로 고치기 화면에 간다 — 저장하면 다시 승인 대기다(services/indie/write).
 // 게임 한 줄은 indie/mine-row 가 그린다(2026-11-20 뺐다).
+// 2026-11-30 라운지 고도화 기획안 v0.3 화면 5: 집계 아래에 성장 사다리 한 줄(내 게임 위치)과, 공개 중인 게임이 있으면 "다음에 할 일" 을 세운다.
+//   단계와 점수는 명예의 전당 도전 판(FameChallenge)이 이미 말해서, 사다리 줄은 "지금 어느 칸인가" 만 짚는다.
 import { PlanNudge } from "@/components/payments/plan-nudge";
 import type { Metadata } from "next";
 import { WriteLink } from "@/components/community/write-link";
@@ -24,7 +26,9 @@ import { INDIE_POSTS_PER_USER_MAX } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M, INDIE_MESSAGES, INDIE_REVIEW_LABEL, INDIE_REVIEW_MESSAGES as RV } from "@/lib/indie/messages";
 import { ROUTES } from "@/lib/routes";
 import { requireUserOrRedirect } from "@/server/auth/guards";
-import { getMyFameStanding, getMyMonthRanks, listMyIndiePosts } from "@/server/services/indie";
+import { getMyFameStanding, getMyLadderStatus, getMyMonthRanks, listMyIndiePosts } from "@/server/services/indie";
+import { LadderStrip } from "@/components/indie/ladder/strip";
+import { NextActions } from "@/components/indie/ladder/next-actions";
 import { PAID_PRODUCTS_ON } from "@/lib/payments/flags";
 
 export const metadata: Metadata = { title: RV.title, robots: { index: false } };
@@ -48,7 +52,13 @@ function Tile({ label, value, i }: { label: string; value: number; i: number }) 
 export default async function IndieMinePage({ searchParams }: Props) {
   const user = await requireUserOrRedirect();
   // 명예의 전당 도전 판은 덤이다 — 못 세면 판만 빠지고 화면은 선다. 목록과 기다릴 일이 없어 나란히 묻는다
-  const [posts, sp, standing] = await Promise.all([listMyIndiePosts(user.id), searchParams, getMyFameStanding().catch(() => null)]);
+  // 사다리 위치도 덤이다 — 못 세면 줄에서 "내 게임 위치" 표시만 빠진다
+  const [posts, sp, standing, ladder] = await Promise.all([
+    listMyIndiePosts(user.id),
+    searchParams,
+    getMyFameStanding().catch(() => null),
+    getMyLadderStatus(user.id).catch(() => null),
+  ]);
   // 순위는 덤이다 — 못 세면 순위 칸만 빠지고 화면은 선다
   const ranks = await getMyMonthRanks(posts.filter((p) => p.review === "approved").map((p) => p.id)).catch(() => new Map<string, number>());
   const full = posts.length >= INDIE_POSTS_PER_USER_MAX;
@@ -72,7 +82,12 @@ export default async function IndieMinePage({ searchParams }: Props) {
 
       {/* 명예의 전당 도전(2026-10-30) — 명예의 전당 화면에 떠 있던 "내 게임은 지금" 의 오르는 법을 작업실로 옮겼다(indie/fame-challenge).
           공개 게임이 없으면 standing 이 null 이라 안 선다 */}
+      {posts.length > 0 && <LadderStrip current={ladder?.step ?? null} />}
       {standing && <FameChallenge standing={standing} />}
+      {(() => {
+        const live = posts.find((p) => p.review === "approved" && p.status === "published");
+        return live ? <NextActions post={live} /> : null;
+      })()}
 
       {/* 공개 중인 게임이 있을 때만 광고 안내 판 — 걸 게임이 없는 사람에게 값부터 내밀지 않는다(10-28, 메뉴 대신 화면 안 입구) */}
       {PAID_PRODUCTS_ON && posts.some((p) => p.review === "approved" && p.status === "published") && <PlanNudge />}

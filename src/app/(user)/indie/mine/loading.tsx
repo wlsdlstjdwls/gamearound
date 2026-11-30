@@ -2,8 +2,10 @@
 // 2026-11-20 실물에 다시 맞췄다: 예전 뼈대는 좁은 폭(tight)에 탭, 집계 칸 없이 헤어라인 줄만 그려 실물이 올 때 화면이 통째로 바뀌었다.
 // 머리는 좁은 폭에서 설명(세 줄로 꺾인다, 실측 73px) + "내 게임 등록"(36px) 이 나란히 선다(PageHead menuScreen leadRow).
 // 집계는 좁은 폭에서 판 한 장 네 칸(실측 74px), 넓은 폭은 칸마다 판(실측 90px)이다.
+// 2026-11-30 집계 아래에 성장 사다리 한 줄이 선다(게임이 있는 사람만 — 이 화면에 오는 사람 대부분이라 그 모양으로 그린다).
 // 게임 줄 수는 사람마다 0~몇 개라 둘로 잡는다. 줄 높이는 그림(좁은 폭 96px 폭 16:9) + 글 세 줄 + 단계 줄이다.
 import { Bone, PageHeadSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { LadderStripSkeleton } from "@/components/indie/ladder/skeletons";
 
 const SKELETON_ROWS = 2; // 한 사람이 올리는 글은 몇 개 안 된다(INDIE_POSTS_PER_USER_MAX)
 const TILES = 4;
@@ -21,6 +23,7 @@ export default function IndieMineLoading() {
           </div>
         ))}
       </div>
+      <LadderStripSkeleton />
       <div className="flex flex-col gap-3">
         {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
           <div key={i} className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-3.5 gap-y-3 rounded-[var(--radius-panel)] bg-surface p-3.5 shadow-hair sm:grid-cols-[176px_minmax(0,1fr)_260px] sm:gap-x-5 sm:p-4">
