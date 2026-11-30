@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPlaytestSchema, createPlaytestSchema, playtestPhase } from "./playtest";
+import { applyPlaytestSchema, createPlaytestSchema, playtestDaysLeft, playtestPhase } from "./playtest";
 
 const now = new Date("2026-10-27T00:00:00Z");
 const later = new Date("2026-11-01T00:00:00Z");
@@ -29,5 +29,14 @@ describe("schemas", () => {
   });
   it("신청 한마디는 비울 수 없다", () => {
     expect(applyPlaytestSchema.safeParse({ playtestId: base.postId, message: "  " }).success).toBe(false);
+  });
+});
+
+describe("마감까지 남은 날", () => {
+  const now = new Date("2026-11-30T03:00:00Z");
+  it("하루 안이면 0, 이틀 뒤면 1", () => {
+    expect(playtestDaysLeft(new Date("2026-11-30T20:00:00Z"), now)).toBe(0);
+    expect(playtestDaysLeft(new Date("2026-12-01T20:00:00Z"), now)).toBe(1);
+    expect(playtestDaysLeft(new Date("2026-11-29T20:00:00Z"), now)).toBe(0);
   });
 });

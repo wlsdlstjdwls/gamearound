@@ -2247,3 +2247,17 @@ body:has([data-onboarding]) > [data-site-tabbar] {
 body:has([data-fame-page="1"]) { --bg: var(--medal-1-tint); background: var(--medal-1-tint); }
 body:has([data-fame-page="2"]) { --bg: var(--medal-2-tint); background: var(--medal-2-tint); }
 body:has([data-fame-page="3"]) { --bg: var(--medal-3-tint); background: var(--medal-3-tint); }
+
+/* 플레이테스트 거르기(components/indie/playtest-filter, 2026-11-30). 칩이 바꾼 data-pt-filter 를 보고 카드를 숨긴다 — 서버를 다시 부르지 않는다.
+   거른 뒤 남는 카드가 없으면 빈 줄 안내(data-pt-none)를 편다 */
+[data-pt-filter="open"] [data-pt-phase]:not([data-pt-phase="open"]),
+[data-pt-filter="soon"] [data-pt-soon="0"] {
+  display: none;
+}
+[data-pt-none] {
+  display: none;
+}
+[data-pt-filter="open"]:not(:has([data-pt-phase="open"])) [data-pt-none],
+[data-pt-filter="soon"]:not(:has([data-pt-soon="1"])) [data-pt-none] {
+  display: block;
+}

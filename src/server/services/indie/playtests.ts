@@ -9,7 +9,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { createdBy, updatedBy } from "@/server/db/audit";
-import { indiePlaytestApplications, indiePlaytests, indiePosts, users } from "@/server/db/schema";
+import { indiePlaytestApplications, indiePlaytests, indiePostComments, indiePosts, users } from "@/server/db/schema";
 import { boostEnd, rotateForWindow } from "@/lib/promo/boost";
 import { ADS_ON } from "@/lib/promo/flags";
 import { PLAYTEST_PIN_CAPACITY, playtestPhase, type ApplyPlaytestInput, type CreatePlaytestInput, type PlaytestPhase, type UpdatePlaytestInput } from "@/lib/indie/playtest";
@@ -178,13 +178,41 @@ export async function withdrawPlaytest(playtestId: string): Promise<{ slug: stri
   return { slug: row?.slug ?? null };
 }
 
-export type PlaytestCardDto = { card: IndieCardDto; playtest: PlaytestDto };
+/** feedback: 그 게임에 남이 단 공개 댓글 수(2026-11-30 기획안 v0.3 화면 2 "피드백 수"). 남긴 피드백은 게임 페이지 댓글로 쌓인다 */
+/** 글쓴이가 아닌 사람의 공개 댓글 수 — 플레이테스트 카드의 "피드백" */
+const feedbackCount = sql<number>`(select count(*) from ${indiePostComments} where ${indiePostComments.postId} = ${indiePosts.id} and ${indiePostComments.status} = 'published' and ${indiePostComments.authorUserId} <> ${indiePosts.authorUserId})::int`;
+
+export type PlaytestFeedbackDto = { id: string; body: string; gameTitle: string; slug: string; at: string };
+
+/**
+ * 방금 올라온 피드백(기획안 v0.3 화면 2 의 5번) — 열린 모집이 있는 공개 게임에 남이 단 최근 댓글.
+ * 댓글 본문은 첫 줄 앞부분만 화면이 자른다. 숨긴 댓글, 글쓴이 자신의 답글은 뺀다
+ */
+export async function listPlaytestFeedback(limit: number): Promise<PlaytestFeedbackDto[]> {
+  const rows = await getDb()
+    .select({ id: indiePostComments.id, body: indiePostComments.body, gameTitle: indiePosts.title, slug: indiePosts.slug, at: indiePostComments.createdAt })
+    .from(indiePostComments)
+    .innerJoin(indiePosts, eq(indiePosts.id, indiePostComments.postId))
+    .where(
+      and(
+        isPublic,
+        eq(indiePostComments.status, "published"),
+        sql`${indiePostComments.authorUserId} <> ${indiePosts.authorUserId}`,
+        sql`exists (select 1 from ${indiePlaytests} where ${indiePlaytests.postId} = ${indiePosts.id} and ${indiePlaytests.closedAt} is null and ${indiePlaytests.closesAt} > now())`,
+      ),
+    )
+    .orderBy(desc(indiePostComments.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({ ...r, at: new Date(r.at).toISOString() }));
+}
+
+export type PlaytestCardDto = { card: IndieCardDto; playtest: PlaytestDto; feedback: number };
 export type PlaytestBoardDto = { pinned: PlaytestCardDto[]; rest: PlaytestCardDto[] };
 
 /** 모아 보기. 공개 글의 열린 모집 전부(글마다 하나), 메이커 모집 몇 칸은 맨 위 고정 */
 export async function listOpenPlaytests(): Promise<PlaytestBoardDto> {
   const rows = await getDb()
-    .select({ card: cardColumns, pt: playtestColumns, maker: makerActiveSql(indiePosts.authorUserId) })
+    .select({ card: cardColumns, pt: playtestColumns, maker: makerActiveSql(indiePosts.authorUserId), feedback: feedbackCount })
     .from(indiePlaytests)
     .innerJoin(indiePosts, eq(indiePosts.id, indiePlaytests.postId))
     .where(and(openNow, isPublic))
@@ -194,7 +222,7 @@ export async function listOpenPlaytests(): Promise<PlaytestBoardDto> {
   const bySlug = new Map(rows.map((r) => [r.card.slug, r]));
   const all = cards.flatMap((card) => {
     const r = bySlug.get(card.slug);
-    return r ? [{ card, playtest: toDto(r.pt, now), maker: r.maker }] : [];
+    return r ? [{ card, playtest: toDto(r.pt, now), maker: r.maker, feedback: r.feedback }] : [];
   });
   // 맨 위 고정은 "광고" 표시가 붙는 유료 자리다. 광고가 꺼져 있으면 모두 아래 목록에 선다(lib/promo/flags)
   const pinned = rotateForWindow(
@@ -203,7 +231,7 @@ export async function listOpenPlaytests(): Promise<PlaytestBoardDto> {
     now,
   );
   const pinnedIds = new Set(pinned.map((x) => x.playtest.id));
-  const strip = ({ card, playtest }: (typeof all)[number]) => ({ card, playtest });
+  const strip = ({ card, playtest, feedback }: (typeof all)[number]) => ({ card, playtest, feedback });
   return { pinned: pinned.map(strip), rest: all.filter((x) => !pinnedIds.has(x.playtest.id)).map(strip) };
 }
 

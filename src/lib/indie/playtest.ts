@@ -49,3 +49,15 @@ export function playtestPhase(p: { closesAt: Date; closedAt: Date | null; slots:
   if (!isPlaytestOpen(p, now)) return "closed";
   return p.applicants >= p.slots ? "full" : "open";
 }
+
+/** "마감 임박" 거르기의 문턱(일). 사흘이면 주말을 끼고도 신청할 틈이 있다(2026-11-30 기획안 v0.3 화면 2 의 필터) */
+export const PLAYTEST_SOON_DAYS = 3;
+
+/** 마감까지 남은 날(D-n). 오늘 안에 끝나면 0 이다 */
+export function playtestDaysLeft(closesAt: Date, now: Date): number {
+  return Math.max(Math.ceil((closesAt.getTime() - now.getTime()) / 86_400_000) - 1, 0);
+}
+
+/** 거르기 칩 셋. all 은 거르지 않는다 */
+export const PLAYTEST_FILTERS = ["all", "open", "soon"] as const;
+export type PlaytestFilter = (typeof PLAYTEST_FILTERS)[number];

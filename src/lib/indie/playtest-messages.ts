@@ -60,6 +60,30 @@ export const PLAYTEST_MESSAGES = {
   full: "모집 인원이 다 찼어요",
   ownGame: "내 게임에는 신청할 수 없어요",
   notFound: "모집을 찾지 못했어요",
+
+  // 모아 보기 개편(2026-11-30 라운지 고도화 기획안 v0.3 화면 2)
+  headAction: "테스트 모집하기",
+  filterLabel: "모집 거르기",
+  filterAll: "전체",
+  filterOpen: "모집 중",
+  filterSoon: "마감 임박",
+  filterNone: "조건에 맞는 모집이 없어요",
+  dDay: (d: number) => (d <= 0 ? "오늘 마감" : `D-${d}`),
+  progress: "모집 현황",
+  progressValue: (n: number, slots: number) => `${n.toLocaleString("ko-KR")} / ${slots.toLocaleString("ko-KR")}명`,
+  feedback: (n: number) => `피드백 ${n.toLocaleString("ko-KR")}`,
+  join: "테스트 참여하기",
+  hostTitle: "내 게임 테스트 모집하기",
+  hostSteps: [
+    { title: "게임과 개발 단계 선택", body: "내 게임 관리에서 테스트할 게임을 골라요." },
+    { title: "모집 이름, 인원, 기간 입력", body: "모집 인원과 7일, 14일, 30일 중 기간을 정해요." },
+    { title: "모집 글 등록", body: "게임 페이지와 이 화면에 \"모집 중\" 으로 표시돼요." },
+  ],
+  hostAction: "모집 글 쓰기",
+  feedbackTitle: "방금 올라온 피드백",
+  feedbackNote: "남긴 피드백은 게임 페이지 댓글로 쌓여요.",
+  feedbackEmpty: "아직 올라온 피드백이 없어요",
+  footnote: "피드백은 게임 페이지 댓글로 남고, 찜과 댓글은 그 게임의 월 점수에 더해져요.",
 } as const;
 
 export const PLAYTEST_PHASE_LABEL: Record<PlaytestPhase, string> = {
