@@ -913,6 +913,26 @@ html {
    */
   scrollbar-gutter: stable;
 }
+/*
+ * 넓은 화면(노트북, 모니터)은 화면 전체를 한 단계 키운다(2026-11-30, 사용자 "맥북에서 글자, 내용이 작아 보인다, 커맨드 + 한 번만큼").
+ * 글자 크기 대부분이 px 라(text-[13px] 등 1,400여 곳) 루트 font-size 로는 안 커진다 — 브라우저 확대와 같은 zoom 을 쓴다.
+ * 1.1 은 브라우저 확대 단계 100 -> 110% 와 같다. 1280px 미만(태블릿, 좁은 창)과 터치 기기는 지금 비율 그대로 둔다.
+ * 관리자 화면은 빽빽한 그리드라 키우지 않는다(html[data-admin-area], lib/admin/area).
+ */
+:root {
+  --page-zoom: 1;
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  html:not([data-admin-area]) {
+    --page-zoom: 1.1;
+    zoom: var(--page-zoom);
+  }
+}
+/* zoom 은 vh, svh 같은 화면 단위도 함께 키운다(실측: 1440x900 에서 100dvh 가 990px). 화면을 꼭 채우는 자리는 그만큼 덜어 낸다.
+   max-height 로 쓰는 자리(시트 80vh 등)는 넘치지 않아 그대로 둔다 */
+[data-onboarding] {
+  min-height: calc(100svh / var(--page-zoom));
+}
 body {
   /* 화면 끝까지 꽉 차는 띠(.full-bleed, 2026-11-18 인디 상세 머리 시안 D)는 100vw 라 스크롤바 자리(위 scrollbar-gutter)만큼 오른쪽으로 넘친다.
      clip 은 스크롤 상자를 만들지 않아 sticky 머리와 기둥을 깨지 않는다 — 그 넘침만 잘라 가로 스크롤이 생기지 않게 한다 */
