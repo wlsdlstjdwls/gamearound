@@ -9,7 +9,8 @@ export function ScreenIntro({ eyebrow, headline, lead, action, className }: { ey
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6", className)}>
       <div className="flex min-w-0 flex-col gap-1.5">
-        {eyebrow && <span className="text-[12.5px] font-bold text-mut">{eyebrow}</span>}
+        {/* 이름표는 파랑(2026-11-30 사용자 "성장 사다리는 다시 색상 넣어줘") */}
+        {eyebrow && <span className="text-[12.5px] font-bold text-acc">{eyebrow}</span>}
         <h2 className="break-keep text-[21px] font-extrabold leading-[1.25] tracking-[-0.04em] text-ink sm:text-[26px]">{headline}</h2>
         {lead && <p className="max-w-[720px] break-keep text-[14px] leading-[1.6] text-mut">{lead}</p>}
       </div>

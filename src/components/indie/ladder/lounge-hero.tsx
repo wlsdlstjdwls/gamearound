@@ -19,7 +19,7 @@ export function LoungeHero({ ranking, daysToConfirm, month }: { ranking: RankedI
     <section aria-labelledby="lounge-hero-heading" className={cn(NEWS_BOX, "grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-10")}>
       <div className="flex min-w-0 flex-col items-start gap-4">
         <div className="flex flex-col gap-2">
-          <span className="text-[12.5px] font-bold text-mut">{M.heroEyebrow}</span>
+          <span className="text-[12.5px] font-bold text-acc">{M.heroEyebrow}</span>
           <h2 id="lounge-hero-heading" className="whitespace-pre-line break-keep text-[24px] font-extrabold leading-[1.25] tracking-[-0.04em] text-ink sm:text-[30px]">
             {M.heroTitle}
           </h2>
