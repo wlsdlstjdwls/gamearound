@@ -55,7 +55,8 @@ export const PLAYTEST_SOON_DAYS = 3;
 
 /** 마감까지 남은 날(D-n). 오늘 안에 끝나면 0 이다 */
 export function playtestDaysLeft(closesAt: Date, now: Date): number {
-  return Math.max(Math.ceil((closesAt.getTime() - now.getTime()) / 86_400_000) - 1, 0);
+  // 내림이다 — 48시간 남으면 D-2, 하루가 안 남으면 0(오늘 마감). 올림에서 1을 빼던 식은 이틀 남은 모집을 D-1 로 적었다(2026-11-30 테스트 데이터로 확인)
+  return Math.max(Math.floor((closesAt.getTime() - now.getTime()) / 86_400_000), 0);
 }
 
 /** 거르기 칩 셋. all 은 거르지 않는다 */

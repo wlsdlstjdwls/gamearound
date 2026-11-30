@@ -7,13 +7,10 @@
 import { useState } from "react";
 import { NEWS_BOX, NewsHead } from "@/components/community/news-blocks";
 import { Button, buttonClass } from "@/components/ui/button";
-import { StepIcon } from "@/components/indie/ladder/step-icon";
 import { cn } from "@/lib/cn";
 import { BADGE_MESSAGES as B, type BadgeKind, type BadgeState } from "@/lib/indie/badge";
 import { INDIE_FROM, INDIE_FROM_PARAM } from "@/lib/indie/query";
 import { indiePath } from "@/lib/routes";
-
-const STEP_OF: Record<BadgeKind, "indie" | "rookie" | "fame"> = { indie: "indie", rookie: "rookie", fame: "fame" };
 
 export function MyBadges({ slug, title, badges, visits }: { slug: string; title: string; badges: BadgeState[]; visits: number }) {
   const firstEarned = badges.find((b) => b.earned)?.kind ?? null;
@@ -42,14 +39,16 @@ export function MyBadges({ slug, title, badges, visits }: { slug: string; title:
                 disabled={!b.earned}
                 aria-pressed={picked === b.kind}
                 onClick={() => setPicked(b.kind)}
+                // 칸마다 실제 배지 그림(기획안 8쪽 모양). 잠긴 배지는 회색 그림이다(api 의 locked=1). 고른 칸은 먹색 테두리(파랑 줄이기, 2026-11-30)
                 className={cn(
-                  "press flex w-full flex-col items-center gap-1.5 rounded-[var(--radius-md)] px-2 py-3 transition-colors",
-                  b.earned ? (picked === b.kind ? "bg-acc-soft shadow-[inset_0_0_0_1.5px_var(--acc)]" : "bg-surface-2/70 hover:bg-surface-2") : "cursor-default bg-surface-2/40 opacity-60",
+                  "press flex w-full flex-col items-center gap-1 rounded-[var(--radius-md)] px-2 pb-2.5 pt-2 transition-colors",
+                  b.earned ? (picked === b.kind ? "bg-surface shadow-[inset_0_0_0_1.5px_var(--ink)]" : "bg-surface-2/70 hover:bg-surface-2") : "cursor-default bg-surface-2/40",
                 )}
               >
-                <StepIcon step={STEP_OF[b.kind]} className={cn(!b.earned && "grayscale")} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- 우리 API 가 그리는 PNG 라 next/image 최적화를 거치지 않는다 */}
+                <img src={b.earned ? badgeSrc(b.kind) : `${badgeSrc(b.kind)}&locked=1`} alt="" width={72} height={80} className={cn(!b.earned && "opacity-70")} />
                 <span className="text-[13px] font-bold text-ink">{B.name[b.kind]}</span>
-                <span className={cn("text-[11.5px] font-semibold", b.earned ? "text-acc" : "text-dim")}>{b.earned ? B.earned : B.locked}</span>
+                <span className={cn("text-[11.5px] font-semibold", b.earned ? "text-ink-2" : "text-dim")}>{b.earned ? B.earned : B.locked}</span>
               </button>
             </li>
           ))}

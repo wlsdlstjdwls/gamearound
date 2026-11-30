@@ -9,6 +9,11 @@ import { AuthorName, CategoryTag, PostTags } from "@/components/community/badges
 import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { formatPostDate } from "@/lib/format";
 import { stagger } from "@/lib/motion";
+import { GamepadIcon } from "@/components/ui/icons";
+import { AWAITING_ANSWER_MAX_COMMENTS } from "@/lib/community/constants";
+
+/** 질문 글이 아직 답을 기다리나(답변 대기 문턱, lib/community/constants) */
+const awaitingAnswer = (p: PostRowDto) => p.category === "qna" && p.commentCount <= AWAITING_ANSWER_MAX_COMMENTS;
 import type { PostRowDto } from "@/server/services/community";
 
 /**
@@ -35,12 +40,23 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
                 {quiet ? (
                   showCategory && <CategoryTag category={p.category} quiet />
                 ) : (
-                  // 게임 이름은 딱지가 아니라 제목 위 작은 줄이다(아래, 2026-11-30 사용자 "게임 이름을 글 타이틀 위에")
-                  <PostTags post={p} showCategory={showCategory} />
+                  // 게임 이름과 "답변 기다리는 중" 은 딱지가 아니라 제목 위 줄이다(아래, 2026-11-30 사용자 "게임 이름을 글 타이틀 위에", "답변 기다리는 중이 제목 앞이라 불편")
+                  <PostTags post={p} showCategory={showCategory} awaiting={false} />
                 )}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-              {!quiet && (p.game ?? p.indie) && <span className="truncate text-[12px] font-semibold text-mut">{(p.game ?? p.indie)!.title}</span>}
+              {!quiet && ((p.game ?? p.indie) || awaitingAnswer(p)) && (
+                // 게임 이름은 게임패드 그림과 진한 글자로 제목과 가른다(같은 날 "구분이 안 된다")
+                <span className="flex min-w-0 items-center gap-2 text-[12px]">
+                  {(p.game ?? p.indie) && (
+                    <span className="inline-flex min-w-0 items-center gap-1 font-bold text-ink-2">
+                      <GamepadIcon size={13} className="shrink-0 text-dim" aria-hidden />
+                      <span className="truncate">{(p.game ?? p.indie)!.title}</span>
+                    </span>
+                  )}
+                  {awaitingAnswer(p) && <span className="shrink-0 rounded-md border border-line px-1.5 py-[1px] font-semibold text-mut">{M.awaitingAnswer}</span>}
+                </span>
+              )}
               <span className="flex min-w-0 items-baseline gap-1.5">
                 {/* 제목은 보통 굵기(2026-11-30 사용자 "글제목은 굵기 빼주고"). 내 활동(quiet)은 11-23 모양 그대로 */}
                 <span className={cn("line-clamp-2 min-w-0 text-[15px] leading-[1.4] text-ink sm:line-clamp-1 sm:text-[14.5px]", quiet ? "font-semibold underline-offset-4 group-hover:underline" : "font-normal group-hover:text-acc")}>{p.title}</span>

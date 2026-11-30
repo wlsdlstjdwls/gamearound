@@ -6,7 +6,7 @@ import Link from "next/link";
 import { NewsHead, NEWS_BOX } from "@/components/community/news-blocks";
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
-import { ChevronDownIcon } from "@/components/ui/icons";
+import { TrendUpIcon } from "@/components/ui/icons";
 import { indieWritePath } from "@/lib/community/constants";
 import { stagger } from "@/lib/motion";
 import { NEXT_ACTION_MESSAGES as M } from "@/lib/indie/ladder-messages";
@@ -32,9 +32,10 @@ export function NextActions({ post }: { post: { id: string; slug: string } }) {
                   <span className="text-[14px] font-bold text-ink">{r.title}</span>
                   <span className="text-[12.5px] leading-snug text-mut">{r.body}</span>
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-acc-soft px-2.5 py-1 text-[11.5px] font-bold text-acc">
+                {/* 목업 "찜, 댓글 ↑" — 화살표 글자 대신 오르는 꺾은선 그림(2026-11-30 사용자 "상승한다는 느낌") */}
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11.5px] font-bold text-ink-2">
                   {r.tag}
-                  {r.up && <ChevronDownIcon size={12} className="rotate-180" aria-hidden />}
+                  {r.up && <TrendUpIcon size={13} className="text-danger" aria-hidden />}
                 </span>
               </Link>
             </li>

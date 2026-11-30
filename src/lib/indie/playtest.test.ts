@@ -34,7 +34,8 @@ describe("schemas", () => {
 
 describe("마감까지 남은 날", () => {
   const now = new Date("2026-11-30T03:00:00Z");
-  it("하루 안이면 0, 이틀 뒤면 1", () => {
+  it("하루 안이면 0, 하루 넘게 남으면 그 날 수(내림)", () => {
+    expect(playtestDaysLeft(new Date("2026-12-02T03:00:00Z"), now)).toBe(2);
     expect(playtestDaysLeft(new Date("2026-11-30T20:00:00Z"), now)).toBe(0);
     expect(playtestDaysLeft(new Date("2026-12-01T20:00:00Z"), now)).toBe(1);
     expect(playtestDaysLeft(new Date("2026-11-29T20:00:00Z"), now)).toBe(0);

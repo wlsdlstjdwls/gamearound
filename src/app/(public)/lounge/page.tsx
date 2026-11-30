@@ -18,7 +18,6 @@ import { LadderStrip } from "@/components/indie/ladder/strip";
 import { MyLadderCard } from "@/components/indie/ladder/my-status";
 import { Page, PageHead } from "@/components/ui/page";
 import { Tag } from "@/components/ui/tag";
-import { cn } from "@/lib/cn";
 import { LOUNGE_CATEGORIES } from "@/lib/community/constants";
 import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
@@ -51,17 +50,14 @@ export const metadata: Metadata = { title: M.loungeTitle, description: L.lead };
 const WAITING_ROWS = 3;
 
 /**
- * 승급 소식 한 줄(목업 01 "빛의 조각 슈퍼루키 승급 / 어제"). 앞 점은 걷고 갈래 딱지(명예의 전당, 슈퍼루키, 입장, 개발일지)로 무슨 소식인지 먼저 말한다
- * (2026-11-30 사용자 "동그라미 표현은 없애고 다르게"). 오른쪽은 날짜 단위(오늘, 어제, N일 전), 명예의 전당 윗자리는 "이번 달"
+ * 승급 소식 한 줄(목업 01 "빛의 조각 슈퍼루키 승급 / 어제") — 게임 이름(굵게), 무슨 일, 오른쪽 날짜 단위(오늘, 어제, N일 전, 명예의 전당 윗자리는 "이번 달").
+ * 앞 점(11-30 "동그라미 없애고")과 갈래 딱지(같은 날 "뒤에 명예의 전당 1위가 있는데 중복")를 다 걷었다 — 무슨 일인지는 글이 말한다
  */
 function NewsRow({ n, now, i }: { n: LadderNewsItem; now: number; i: number }) {
   const what = n.kind === "fame" && n.rank ? LM.newsFameUp(n.rank) : n.kind === "rookie" ? LM.newsRookieUp : n.kind === "log" ? LM.newsFirstLog : LM.newsIndie;
   return (
     <li className="enter-item" style={stagger(i)}>
-      <Link href={n.href} className="press grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-surface-2">
-        <span className={cn("justify-self-start rounded-md px-1.5 py-1 text-[11px] font-bold leading-none", n.kind === "fame" ? "bg-ink text-on-ink" : n.kind === "rookie" ? "bg-surface-3 text-ink" : "bg-surface-2 text-mut")}>
-          {LM.newsKind[n.kind]}
-        </span>
+      <Link href={n.href} className="press grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-surface-2">
         <span className="min-w-0 truncate text-[13.5px] text-ink">
           <b className="font-bold">{n.title}</b> <span className="text-ink-2">{what}</span>
         </span>

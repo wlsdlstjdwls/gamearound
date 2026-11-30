@@ -533,3 +533,13 @@ export function DownloadIcon(p: IconProps) {
     </svg>
   );
 }
+
+/** 위로 오르는 꺾은선 — "늘어나요" 를 화살표 글자 없이 말한다(내 게임 관리 다음에 할 일 꼬리표, 2026-11-30) */
+export function TrendUpIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <path d="M3 17l6-6 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </svg>
+  );
+}

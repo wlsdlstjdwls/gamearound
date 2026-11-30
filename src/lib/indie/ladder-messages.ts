@@ -222,4 +222,10 @@ export const MINE_MESSAGES = {
   lockAction: "멤버십 보기",
   openStats: "날짜별 통계 보기",
   listTitle: "내가 올린 게임",
+  // 멤버십 보기 준비 중 팝업(2026-11-30 사용자)
+  soonTitle: "준비 중이에요",
+  soonBody: "메이커 멤버십은 곧 열려요. 열리면 날짜별 통계와 유입 경로를 볼 수 있어요.",
+  soonOk: "확인",
+  reviewPending: "운영진이 확인하고 있어요. 승인되면 인디 게임 목록에 올라가요.",
+  reviewRejected: "반려됐어요. 아래에서 사유를 보고 고쳐서 다시 신청해 주세요.",
 } as const;

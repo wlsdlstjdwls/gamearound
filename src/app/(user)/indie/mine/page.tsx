@@ -3,7 +3,7 @@
 //   게임 고르기 칩: "구름 위 미니골프 | 인디", "새벽 강 | 승인 대기" — 고른 게임은 주소(?game=slug)에 실린다
 //   왼쪽: 현재 단계 판(단계, 순위 | 슈퍼루키 | 명예의 전당, 이번 달 점수, 네 칸 막대), 이번 주 조회 막대 그림, 잠긴 통계(메이커 멤버십이 아니면)
 //   오른쪽: 다음에 할 일(+ 개발일지 쓰러 가기), 내 배지(배지 셋, 저장, 링크, 소개글용 코드, 배지 방문, 공유 카드)
-//   아래: 내가 올린 게임 줄 목록 — 목업에는 없지만 승인 상태, 반려 사유, 고치기, 지우기가 이 줄에만 있어 남긴다
+//   아래: 고른 게임 한 줄(MineRow) — 승인 상태, 반려 사유, 고치기, 지우기가 이 줄에만 있어 고른 게임 것만 세운다(목록은 탭이 대신한다)
 // 예전 맨 위 집계 넷, 탭(등록현황 | 통계), 명예의 전당 도전 판, 사다리 한 줄은 목업에 없어 걷었다. 통계 화면 길은 잠긴 통계 판이 낸다.
 // 반려된 글은 줄의 "고쳐서 다시 신청" 으로 고치기 화면에 간다 — 저장하면 다시 승인 대기다(services/indie/write).
 import { PlanNudge } from "@/components/payments/plan-nudge";
@@ -20,12 +20,12 @@ import { MineRow } from "@/components/indie/mine-row";
 import { buttonClass } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
-import { Page, PageHead, SectionHead } from "@/components/ui/page";
+import { Page, PageHead } from "@/components/ui/page";
+import { ComingSoonButton } from "@/components/ui/coming-soon-button";
 import { ScreenIntro } from "@/components/ui/screen-intro";
 import { cn } from "@/lib/cn";
 import { firstParam } from "@/lib/games-query";
 import { INDIE_POSTS_PER_USER_MAX } from "@/lib/indie/constants";
-import { ladderInfo } from "@/lib/indie/ladder";
 import { MINE_MESSAGES as MM } from "@/lib/indie/ladder-messages";
 import { INDIE_FORM_MESSAGES as M, INDIE_MESSAGES, INDIE_REVIEW_MESSAGES as RV } from "@/lib/indie/messages";
 import { PAID_PRODUCTS_ON } from "@/lib/payments/flags";
@@ -72,21 +72,26 @@ export default async function IndieMinePage({ searchParams }: Props) {
         <EmptyState title={M.mineEmpty} description={RV.emptyLead} action={{ href: ROUTES.indieNew, label: INDIE_MESSAGES.register }} />
       ) : (
         <NavPendingScope>
-          {/* 게임 고르기(목업 "구름 위 미니골프 | 인디"). 누른 순간 켜지고 아래는 흐려진다(AGENTS 6장, ui/nav-pending) */}
+          {/* 게임 고르기 — 게임 이름만 단 탭(2026-11-30 사용자 "구분이 안 되고 | 구분자도 그렇다"). 상태(승인 대기, 반려, 단계)는 아래 현재 단계 판이 말한다.
+              고른 탭은 검은 알약(라운지 급상승 탭과 같은 꼴). 누른 순간 켜지고 아래는 흐려진다(AGENTS 6장, ui/nav-pending) */}
           <nav aria-label={MM.pickLabel} className="flex flex-wrap gap-1.5">
-            {posts.map((p) => {
-              const state = p.review === "pending" ? MM.pending : p.review === "rejected" ? MM.rejected : ladderInfo(p.slug === status?.slug ? status.step : "indie").name;
-              return (
-                <NavChip key={p.id} group="mine-game" href={`${ROUTES.indieMine}?${GAME_PARAM}=${encodeURIComponent(p.slug)}`} active={p.slug === status?.slug} ink>
-                  {MM.chip(p.title, state)}
-                </NavChip>
-              );
-            })}
+            {posts.map((p) => (
+              <NavChip
+                key={p.id}
+                group="mine-game"
+                href={`${ROUTES.indieMine}?${GAME_PARAM}=${encodeURIComponent(p.slug)}`}
+                active={p.slug === status?.slug}
+                outline
+                ink
+              >
+                {p.title}
+              </NavChip>
+            ))}
           </nav>
           <PendingRegion className="flex flex-col gap-5">
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
               <div className="flex min-w-0 flex-col gap-5">
-                {status && <StageCard status={status} />}
+                {status && picked && <StageCard status={status} review={picked.review} />}
                 {week && (
                   <div className={cn(NEWS_BOX, "flex flex-col gap-2 p-4 sm:p-5")}>
                     <DailyBars title={MM.weekTitle} totalLabel={MM.weekTotal} points={week} />
@@ -105,9 +110,8 @@ export default async function IndieMinePage({ searchParams }: Props) {
                         <span className="text-[14px] font-bold text-ink">{MM.lockTitle}</span>
                         <span className="text-[12.5px] text-mut">{MM.lockBody}</span>
                       </span>
-                      <Link href={ROUTES.membership} className={buttonClass({ variant: "secondary", size: "sm", className: "shrink-0" })}>
-                        {MM.lockAction}
-                      </Link>
+                      {/* 멤버십은 아직 열지 않았다 — 누르면 준비 중 팝업(2026-11-30 사용자) */}
+                      <ComingSoonButton label={MM.lockAction} title={MM.soonTitle} body={MM.soonBody} ok={MM.soonOk} className="shrink-0" />
                     </div>
                   ))}
               </div>
@@ -119,14 +123,9 @@ export default async function IndieMinePage({ searchParams }: Props) {
 
             {/* 공개 중인 게임이 있을 때만 광고 안내 판 — 걸 게임이 없는 사람에게 값부터 내밀지 않는다(10-28) */}
             {PAID_PRODUCTS_ON && posts.some((p) => p.review === "approved" && p.status === "published") && <PlanNudge />}
-            <section aria-labelledby="mine-list-heading" className="flex flex-col gap-3">
-              <SectionHead id="mine-list-heading" title={MM.listTitle} size="sub" />
-              <ul className="flex flex-col gap-3 sm:gap-3.5">
-                {posts.map((p, i) => (
-                  <MineRow key={p.id} post={p} rank={ranks.get(p.id)} i={i} />
-                ))}
-              </ul>
-            </section>
+            {/* 내가 올린 게임 줄 목록은 숨겼다(2026-11-30 사용자 "탭별로 분리해 뒀잖아"). 고치기, 지우기, 반려 사유는 현재 단계 판 아래 줄이 맡는다.
+                되살리려면 MineRow 줄을 여기 다시 세운다(git 기록 참고) */}
+            {picked && <MineRow post={picked} rank={ranks.get(picked.id)} i={0} />}
           </PendingRegion>
         </NavPendingScope>
       )}
