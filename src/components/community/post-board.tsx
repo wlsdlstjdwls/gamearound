@@ -142,9 +142,14 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
   const head = single ? `${CATEGORY_LABEL[single]} ${M.boardHeadSuffix}` : M.allPostsHead;
   return (
     <Page gap={20}>
-      <PageHead menuScreen={menuScreen} leadRow title={title} action={<WriteLink href={writePath(single)} size={menuScreen ? "head" : "md"}>{copy.write}</WriteLink>}>
-        <PageLead>{copy.lead}</PageLead>
-      </PageHead>
+      {/* 메뉴 화면(라운지 게시판)은 머리 설명과 단추를 걷는다(2026-11-30 사용자 "문구 지우고 그 옆 버튼도 아래로") — 글쓰기 단추는 목록 판 첫 줄(글 수 옆)로 내렸다 */}
+      {menuScreen ? (
+        <PageHead menuScreen hideTitle title={title} />
+      ) : (
+        <PageHead leadRow title={title} action={<WriteLink href={writePath(single)} size="md">{copy.write}</WriteLink>}>
+          <PageLead>{copy.lead}</PageLead>
+        </PageHead>
+      )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[176px_minmax(0,1fr)] lg:gap-5">
         {/* 메뉴 화면(라운지)의 좁은 폭은 판 두 겹을 걷는다(2026-11-20 사용자 "각 게시판도 UI/UX 개선"). 보조 메뉴 판과 목록 판이 흰 판 두 장으로 쌓이고
             판 안에 판 이름, 검색, 탭이 또 서서 목록이 첫 화면 아래로 밀렸다. 보조 메뉴는 판 없는 칩 한 줄(위 띠에 없는 "전체 글" 과 글 수를 쥔다),
@@ -176,9 +181,18 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
               phoneLight={menuScreen}
               popularLead={query.tab === "popular" ? M.popularLead(POPULAR_PERIOD_LABEL[query.period]) : null}
               head={
-                <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<span className="text-[15px] font-extrabold text-ink">{head}</span>}>
-                  <BoardCount categories={categories} query={query} head={head} base={base} />
-                </Hold>
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<span className="text-[15px] font-extrabold text-ink">{head}</span>}>
+                    <BoardCount categories={categories} query={query} head={head} base={base} />
+                  </Hold>
+                  {menuScreen && (
+                    <span className="ml-auto shrink-0">
+                      <WriteLink href={writePath(single)} size="md">
+                        {copy.write}
+                      </WriteLink>
+                    </span>
+                  )}
+                </span>
               }
             />
             <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<Bone className="h-[480px] w-full" />}>

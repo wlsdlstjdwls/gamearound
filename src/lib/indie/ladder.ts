@@ -35,7 +35,7 @@ export const LADDER: readonly LadderStepInfo[] = [
   {
     key: "entry",
     name: "입장",
-    short: "게임 등록 후 운영진 승인",
+    short: "게임 등록 후 승인",
     lead: "등록 신청 후 운영진 승인을 받아요.",
     conditions: ["게임 정보를 4단계 폼으로 등록 신청", "운영진이 승인 또는 반려(반려 사유 안내)"],
     benefits: ["내 게임 관리에서 진행 상태 확인", "반려되면 고쳐서 다시 신청"],

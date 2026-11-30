@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 
 export function InvitePanel({
   icon,
+  eyebrow,
   title,
   body,
   primary,
@@ -19,6 +20,8 @@ export function InvitePanel({
   className,
 }: {
   icon: React.ReactNode;
+  /** 제목 위 작은 이름표(인디게임 허브 "개발자이신가요?", 2026-11-30 목업 06) */
+  eyebrow?: string;
   title: string;
   body: string;
   primary: { href: string; label: string };
@@ -37,6 +40,7 @@ export function InvitePanel({
           {icon}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+          {eyebrow && <span className="text-[12.5px] font-bold text-acc">{eyebrow}</span>}
           <h2 className="break-keep text-[16px] font-extrabold tracking-[-0.02em] text-ink sm:text-[18px]">{title}</h2>
           <p className="break-keep text-[13.5px] leading-[1.5] text-mut sm:text-[14px]">{body}</p>
         </div>

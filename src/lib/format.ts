@@ -248,6 +248,15 @@ const AGO_HOURS_MAX = 60 * 24;
  * now 를 인자로 받는 순수 함수다(saleRemaining 과 같은 이유) — 서버 컴포넌트 안에서 Date.now() 를
  * 부르면 렌더가 순수하지 않다.
  */
+/** 날짜 단위 지난 때(오늘, 어제, N일 전) — 한국 날짜로 센다. 승급 소식처럼 하루 단위 소식에 쓴다(2026-11-30 목업 01) */
+export function formatDayAgo(d: Date | string, now: number): string {
+  const day = (t: number) => Math.floor((t + 9 * 3_600_000) / 86_400_000);
+  const diff = day(now) - day(new Date(d).getTime());
+  if (diff <= 0) return "오늘";
+  if (diff === 1) return "어제";
+  return `${diff}일 전`;
+}
+
 export function formatAgo(d: Date | string | null | undefined, now: number): string {
   const date = toDate(d);
   if (!date) return "-";

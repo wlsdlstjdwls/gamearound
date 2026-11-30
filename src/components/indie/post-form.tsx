@@ -4,6 +4,11 @@
 // 새 글은 그림을 이 폼에서 고른다(기획서 v2.0 S-23 "대표 이미지", 목업 indreg). 다만 그림은 Blob 경로에 글 id 를 박아야
 // 올릴 수 있어서(lib/indie/schemas 주석) 글부터 저장하고, 받은 id 로 고른 그림을 이어 올린 뒤 등록현황(S-22)으로 간다.
 // 올리다 실패하면 고치기 화면으로 보내 그 그림 칸에서 다시 올리게 한다. 고치기는 그림 칸(image-manager)이 따로 선다.
+//
+// 2026-11-30 라운지 고도화 기획안 v0.3 화면 4: 새 글은 등록 흐름(indie/register-flow)이 이 폼을 "3. 소개 보완하고 제출" 로 품는다.
+//   흐름이 넘기는 outer 값 — 스토어에서 불러온 값(seed, 바뀔 때마다 칸을 다시 채운다), 개발 단계, 연결한 카탈로그 게임, 소유 확인 증표,
+//   불러온 대표 그림 — 을 숨은 칸과 기본값으로 싣는다. 입력이 바뀌면 미리보기 값을 흐름에 알린다(onPreview).
+//   고치기 화면은 outer 없이 쓴다 — 개발 단계 칩과 게임 연결 칸이 폼 안에 선다.
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createIndiePostAction, updateIndiePostAction, type IndieFormState } from "@/app/(user)/indie/actions";
@@ -35,11 +40,25 @@ import { INDIE_FORM_MESSAGES as M, INDIE_GENRE_LABEL, INDIE_LINK_LABEL, INDIE_PL
 import { INDIE_STAGES } from "@/lib/indie/constants";
 import type { IndieDetailDto } from "@/lib/indie/dto";
 import { FormStep } from "@/components/indie/form-step";
+import { StageChips } from "@/components/indie/stage-chips";
+import type { IndieStage } from "@/server/db/schema";
+
+/** 스토어에서 불러온 값(services/indie/store-import 의 StoreImportDto 에서 폼이 쓰는 것만) */
+export type IndieFormSeed = { title: string | null; tagline: string | null; body: string | null; developer: string | null; platform: IndiePlatform; storeUrl: string };
+export type IndieFormPreview = { title: string; developer: string; genres: string[]; platforms: string[] };
+export type IndieFormOuter = {
+  seed: IndieFormSeed | null;
+  /** 불러올 때마다 올린다 — 칸을 이 값으로 다시 세운다 */
+  seedKey: number;
+  stage: IndieStage;
+  gameId: string | null;
+  ownerProof: string | null;
+  seedImage: File | null;
+  onPreview: (v: IndieFormPreview) => void;
+};
 
 const LINK_OPTIONS = INDIE_LINK_KINDS.map((k) => ({ value: k, label: INDIE_LINK_LABEL[k] }));
 const LABEL = FIELD_LABEL_CLASS;
-/** 등록하는 인디 게임의 단계 — 정식 출시 하나다(2026-11-16 사용자) */
-const RELEASED_STAGE: (typeof INDIE_STAGES)[number] = "released";
 const HINT = FIELD_HINT_CLASS;
 
 /** 폭을 꽉 채운다(목업 indreg 의 .pri2) — 긴 폼 끝에서 손가락이 어디를 눌러도 닿게 */
@@ -52,11 +71,14 @@ function SubmitButton({ label, sending }: { label: string; sending: string | nul
   );
 }
 
-export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
+export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: IndieFormOuter }) {
   const router = useRouter();
   const action = post ? updateIndiePostAction.bind(null, post.id) : createIndiePostAction;
   const [state, formAction, submitting] = useActionState<IndieFormState, FormData>(action, null);
   const [platforms, setPlatforms] = useState<Set<string>>(new Set(post?.platforms ?? []));
+  // 고치기 화면의 개발 단계(등록 화면은 outer.stage). 저장된 값이 없으면 출시
+  const [stage, setStage] = useState<IndieStage>(post?.stage ?? INDIE_STAGES[INDIE_STAGES.length - 1]);
+  const seed = outer?.seed ?? null;
   const [genres, setGenres] = useState<Set<string>>(new Set(post?.genres ?? []));
   // 저장된 링크를 둘로 가른다 — "store:<플랫폼>" 은 플랫폼별 칸으로, 나머지는 그 밖의 링크 칸으로(lib/indie/constants)
   const storeLinks = new Map<IndiePlatform, string>();
@@ -70,6 +92,28 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
 
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState<string | null>(null);
+
+  // 불러온 값이 오면 그 플랫폼을 켜고 대표 그림을 맨 앞에 넣는다. 효과(useEffect)가 아니라 그리는 중에 한 번 맞춘다 —
+  // 효과 안에서 상태를 바꾸면 한 번 더 그려진다(react-hooks 규칙). 같은 불러오기를 두 번 넣지 않게 본 번호를 쥔다
+  const [seenSeed, setSeenSeed] = useState(0);
+  if (outer && outer.seedKey !== seenSeed) {
+    setSeenSeed(outer.seedKey);
+    if (seed) setPlatforms((cur) => new Set(cur).add(seed.platform));
+    const img = outer.seedImage;
+    if (img) setFiles((cur) => (cur.some((x) => x.name === img.name && x.size === img.size) ? cur : [img, ...cur]));
+  }
+
+  /** 미리보기 값 알리기 — 칸 이름으로 읽는다(제어하지 않는 칸이라 값은 폼이 든다) */
+  function emitPreview(form: HTMLFormElement) {
+    if (!outer) return;
+    const fd = new FormData(form);
+    outer.onPreview({
+      title: String(fd.get("title") ?? ""),
+      developer: String(fd.get("developerName") ?? ""),
+      genres: fd.getAll("genres").map(String),
+      platforms: fd.getAll("platforms").map(String),
+    });
+  }
 
   useEffect(() => {
     if (!state?.ok || !state.redirectTo) return;
@@ -110,7 +154,21 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
 
   return (
     // 고치기는 성공해도 값을 남긴다 — 저장한 값이 곧 화면에 있어야 할 값이다
-    <ActionForm action={formAction} state={state} pending={submitting} resetOnSuccess={false} className="flex flex-col gap-5">
+    <ActionForm
+      action={formAction}
+      state={state}
+      pending={submitting}
+      resetOnSuccess={false}
+      className="flex flex-col gap-5"
+      onInput={(e) => emitPreview(e.currentTarget)}
+      onChange={(e) => emitPreview(e.currentTarget)}
+    >
+      {outer && (
+        <>
+          <input type="hidden" name="gameId" value={outer.gameId ?? ""} />
+          <input type="hidden" name="ownerProof" value={outer.ownerProof ?? ""} />
+        </>
+      )}
       {state && !state.ok && (
         <FormMessage tone="error" replayKey={state.error}>
           {state.error}
@@ -124,15 +182,24 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
 
       {/* 넷으로 묶는다(indie/form-step 머리 주석). 짧은 칸 둘은 넓은 화면에서 한 줄에 나란히 — 세로 길이가 반으로 준다 */}
       <FormStep n={1} title={M.stepBasic} hint={M.stepBasicHint}>
+      {/* key 가 바뀌면(스토어 불러오기) 칸을 불러온 값으로 다시 세운다 — 제어하지 않는 칸의 기본값은 처음 한 번만 먹는다 */}
+      <div key={`basic-${outer?.seedKey ?? 0}`} className="flex flex-col gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField name="title" label={M.titleLabel} defaultValue={post?.title} maxLength={INDIE_TITLE_MAX} required />
-        <TextField name="developerName" label={M.developerLabel} defaultValue={post?.developerName} maxLength={INDIE_DEVELOPER_MAX} required autoComplete="organization" />
+        <TextField name="title" label={M.titleLabel} defaultValue={seed?.title ?? post?.title} maxLength={INDIE_TITLE_MAX} required />
+        <TextField name="developerName" label={M.developerLabel} defaultValue={seed?.developer ?? post?.developerName} maxLength={INDIE_DEVELOPER_MAX} required autoComplete="organization" />
       </div>
-      <TextField name="tagline" label={M.taglineLabel} hint={M.taglineHint} defaultValue={post?.tagline} maxLength={INDIE_TAGLINE_MAX} required />
+      <TextField name="tagline" label={M.taglineLabel} hint={M.taglineHint} defaultValue={seed?.tagline ?? post?.tagline} maxLength={INDIE_TAGLINE_MAX} required />
+      </div>
 
-      {/* 개발 단계 고르기는 걷었다(2026-11-16 사용자 "이제는 사실상 정식 출시뿐"). 등록하는 게임은 모두 정식 출시로 저장한다 —
-          스키마의 다른 단계 값(개발 중, 데모, 앞서 해보기)은 옛 글이 갖고 있어 지우지 않는다 */}
-      <input type="hidden" name="stage" value={RELEASED_STAGE} />
+      {/* 개발 단계(2026-11-30 되살림, indie/stage-chips). 등록 화면은 1단계 판에서 고르고 여기는 숨은 칸만 싣는다 */}
+      {outer ? (
+        <input type="hidden" name="stage" value={outer.stage} />
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <span className={LABEL}>{M.stageLabel}</span>
+          <StageChips name="stage" value={stage} onChange={setStage} label={M.stageLabel} />
+        </div>
+      )}
 
       <TextField name="releaseNote" label={M.releaseNoteLabel} hint={M.releaseNoteHint} defaultValue={post?.releaseNote ?? ""} maxLength={INDIE_RELEASE_NOTE_MAX} wrapperClassName="sm:max-w-[50%]" />
       </FormStep>
@@ -158,10 +225,10 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
           <p className={`clear-left ${HINT}`}>{M.storeLinksHint}</p>
           {INDIE_PLATFORMS.filter((p) => platforms.has(p)).map((p) => (
             <TextField
-              key={p}
               name={`storeLink-${p}`}
               label={M.storeLinkLabel(INDIE_PLATFORM_LABEL[p])}
-              defaultValue={storeLinks.get(p) ?? ""}
+              defaultValue={storeLinks.get(p) ?? (seed?.platform === p ? seed.storeUrl : "")}
+              key={`store-${p}-${outer?.seedKey ?? 0}`}
               maxLength={INDIE_URL_MAX}
               inputMode="url"
               autoCapitalize="none"
@@ -199,7 +266,8 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
         <textarea
           id="indie-body"
           name="body"
-          defaultValue={post?.body ?? ""}
+          key={`body-${outer?.seedKey ?? 0}`}
+          defaultValue={seed?.body ?? post?.body ?? ""}
           maxLength={INDIE_BODY_MAX}
           rows={6}
           required
@@ -265,7 +333,8 @@ export function IndiePostForm({ post }: { post?: IndieDetailDto }) {
         )}
       </fieldset>
 
-      <GameLinkPicker initial={post?.game ?? null} />
+      {/* 등록 화면은 "혹시 이 게임이세요?" 판이 연결을 맡는다(위 숨은 칸 gameId) */}
+      {!outer && <GameLinkPicker initial={post?.game ?? null} />}
       </FormStep>
 
       {/* 저장 단추는 판 바닥에 붙어 따라 내려온다 — 긴 폼 끝까지 내려가야 단추가 보이면 "어디서 끝나나" 를 찾아 헤맨다 */}

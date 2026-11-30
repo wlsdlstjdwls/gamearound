@@ -5,11 +5,11 @@
 //   오른쪽: 이번 주 승급 소식(짧은 줄) | 답변을 기다리는 글
 // 사용자 손질(2026-11-30): 머리의 라운지 설명 문구와 단추(내 게임 관리, 글 작성)를 걷고, 이용 가이드 판을 걷고 답변을 기다리는 글을 오른쪽에 두었다.
 //   글쓰기는 개발일지, 질문/피드백 게시판 머리의 단추가 맡는다.
-// 내 개발 현황(30일 반응 타일, lounge/home-blocks)은 목업에 없지만 11-18 사용자가 다듬어 세운 판이라 급상승 아래에 남긴다.
+// 내 개발 현황(30일 반응 타일, lounge/home-blocks 의 DevStatusCard)은 숨겼다(2026-11-30 사용자 "해당 영역은 숨겨줘"). 부품은 남긴다 —
+//   숨긴다 ≠ 지운다. 되살리려면 이 화면에서 getMyIndieTrend, countUnseenCommentsOnMyPosts 를 다시 받아 급상승 아래에 세운다(git 기록 참고).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HeadLink, NEWS_BOX, NewsHead, RisingRows } from "@/components/community/news-blocks";
-import { DevStatusCard } from "@/components/lounge/home-blocks";
 import { RisingTabs } from "@/components/lounge/rising-tabs";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { EmptyNote } from "@/components/empty-state";
@@ -22,27 +22,24 @@ import { cn } from "@/lib/cn";
 import { LOUNGE_CATEGORIES } from "@/lib/community/constants";
 import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
-import { formatAgo } from "@/lib/format";
+import { formatAgo, formatDayAgo } from "@/lib/format";
 import { kstYm } from "@/lib/indie/fame";
 import { daysToMonthConfirm } from "@/lib/indie/ladder";
 import { LADDER_MESSAGES as LM } from "@/lib/indie/ladder-messages";
 import { LOUNGE_MESSAGES as L } from "@/lib/lounge/messages";
 import { stagger } from "@/lib/motion";
 import { ROUTES } from "@/lib/routes";
-import { countUnseenCommentsOnMyPosts, listAwaitingAnswers, listRising } from "@/server/services/community";
+import { listAwaitingAnswers, listRising } from "@/server/services/community";
 import type { PostRowDto } from "@/server/services/community";
 import {
   getLadderCounts,
   getMonthRanking,
-  getMyIndieTrend,
   getMyLadderStatus,
   listLadderNews,
-  listMyIndiePosts,
   listRookies,
   type LadderNewsItem,
   type MyLadderStatus,
 } from "@/server/services/indie";
-import type { IndieMineRowDto, IndieStatsTrend } from "@/lib/indie/dto";
 import { getCurrentUser } from "@/server/services/users";
 
 // 사람마다 내 게임 판과 사다리 위치가 달라 요청마다 그린다
@@ -53,17 +50,22 @@ export const metadata: Metadata = { title: M.loungeTitle, description: L.lead };
 /** 오른쪽 "답변을 기다리는 글" 줄 수(목업 01 의 셋) */
 const WAITING_ROWS = 3;
 
-/** 승급 소식 한 줄(목업 01 "● 빛의 조각 슈퍼루키 승급 / 어제") — 점, 게임 이름, 무슨 일, 오른쪽 지난 시간 */
+/**
+ * 승급 소식 한 줄(목업 01 "빛의 조각 슈퍼루키 승급 / 어제"). 앞 점은 걷고 갈래 딱지(명예의 전당, 슈퍼루키, 입장, 개발일지)로 무슨 소식인지 먼저 말한다
+ * (2026-11-30 사용자 "동그라미 표현은 없애고 다르게"). 오른쪽은 날짜 단위(오늘, 어제, N일 전), 명예의 전당 윗자리는 "이번 달"
+ */
 function NewsRow({ n, now, i }: { n: LadderNewsItem; now: number; i: number }) {
   const what = n.kind === "fame" && n.rank ? LM.newsFameUp(n.rank) : n.kind === "rookie" ? LM.newsRookieUp : n.kind === "log" ? LM.newsFirstLog : LM.newsIndie;
   return (
     <li className="enter-item" style={stagger(i)}>
-      <Link href={n.href} className="press flex items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-surface-2">
-        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", n.kind === "fame" || n.kind === "rookie" ? "bg-ink" : "bg-dim")} />
-        <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">
+      <Link href={n.href} className="press grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-surface-2">
+        <span className={cn("justify-self-start rounded-md px-1.5 py-1 text-[11px] font-bold leading-none", n.kind === "fame" ? "bg-ink text-on-ink" : n.kind === "rookie" ? "bg-surface-3 text-ink" : "bg-surface-2 text-mut")}>
+          {LM.newsKind[n.kind]}
+        </span>
+        <span className="min-w-0 truncate text-[13.5px] text-ink">
           <b className="font-bold">{n.title}</b> <span className="text-ink-2">{what}</span>
         </span>
-        {n.at && <span className="shrink-0 text-[12px] tabular-nums text-dim">{formatAgo(n.at, now)}</span>}
+        <span className="shrink-0 text-[12px] tabular-nums text-dim">{n.at ? formatDayAgo(n.at, now) : LM.newsThisMonth}</span>
       </Link>
     </li>
   );
@@ -82,10 +84,7 @@ function WaitingRow({ p, now, i }: { p: PostRowDto; now: number; i: number }) {
 }
 
 export default async function LoungeHomePage() {
-  const mineFor = (user: Awaited<ReturnType<typeof getCurrentUser>>): Promise<[IndieMineRowDto[], number, IndieStatsTrend | null, MyLadderStatus | null]> =>
-    user
-      ? Promise.all([listMyIndiePosts(user.id), countUnseenCommentsOnMyPosts(user.id, LOUNGE_CATEGORIES), getMyIndieTrend(user.id), getMyLadderStatus(user.id)])
-      : Promise.resolve([[], 0, null, null]);
+  const ladderFor = (user: Awaited<ReturnType<typeof getCurrentUser>>): Promise<MyLadderStatus | null> => (user ? getMyLadderStatus(user.id) : Promise.resolve(null));
   const userP = getCurrentUser().catch(() => null);
   const ym = kstYm(new Date());
   const [user, loaded] = await Promise.all([
@@ -96,7 +95,7 @@ export default async function LoungeHomePage() {
         listRising(["devlog"]),
         listRising(["qna"]),
         listAwaitingAnswers(WAITING_ROWS),
-        userP.then(mineFor),
+        userP.then(ladderFor),
         listLadderNews(),
         getMonthRanking(ym),
         listRookies(),
@@ -114,7 +113,7 @@ export default async function LoungeHomePage() {
         <DbUnavailable retryHref={ROUTES.lounge} />
       ) : (
         (() => {
-          const [risingAll, risingLog, risingQna, waiting, [mine, reactions, trend, ladder], news, ranking, rookies, counts] = loaded;
+          const [risingAll, risingLog, risingQna, waiting, ladder, news, ranking, rookies, counts] = loaded;
           const famed = new Set(ranking.items.map((r) => r.card.slug));
           const rookieSet = new Set(rookies.map((r) => r.card.slug));
           // 급상승 줄의 사다리 단계 딱지(목업 "빛의 조각 [슈퍼루키] 개발일지"). 높은 단계부터 본다
@@ -139,17 +138,6 @@ export default async function LoungeHomePage() {
                       ]}
                     />
                   </section>
-                  {user && (
-                    <DevStatusCard
-                      hasGames={mine.length > 0}
-                      trend={trend}
-                      status={[
-                        { label: L.statApproved, value: mine.filter((p) => p.review === "approved").length, unit: L.unitGame },
-                        { label: L.statPendingLabel, value: mine.filter((p) => p.review === "pending").length, unit: L.unitCase },
-                        { label: L.statReactionsLabel, value: reactions, unit: L.unitComment, href: ROUTES.loungeComments },
-                      ]}
-                    />
-                  )}
                 </div>
                 <div className="flex flex-col gap-6 lg:sticky lg:top-[calc(var(--header-h)+16px)]">
                   <section aria-labelledby="ladder-news-heading" className="flex flex-col gap-2.5">

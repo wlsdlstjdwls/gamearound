@@ -74,7 +74,15 @@ export default async function IndieHubPage() {
                 ))}
               </ol>
             )}
-            {hub.lastTop && <p className="text-[12.5px] text-dim">{M.lastTop(hub.lastTop.card.title)}</p>}
+            {hub.lastTop && (
+              <p className="text-[13px] text-mut">
+                {`${M.lastTopLead} `}
+                <Link href={indieDetailHref(hub.lastTop.card.slug, INDIE_FROM.hallOfFame)} className="font-bold text-ink underline-offset-[3px] hover:underline">
+                  {hub.lastTop.card.title}
+                </Link>
+                {M.lastTopTail}
+              </p>
+            )}
           </section>
 
           <section aria-labelledby="hub-rookie-heading" className="flex flex-col gap-2.5">
@@ -95,11 +103,18 @@ export default async function IndieHubPage() {
                       <IndieCard
                         post={r.card}
                         from={INDIE_FROM.rookies}
-                        badge={<Tag>{M.rookieBadge(F.daysAgo(r.daysSince))}</Tag>}
+                        // 딱지 둘로 가른다(2026-11-30 사용자 "슈퍼루키, 00일 전 등록은 뱃지 나눠서"): 단계는 파랑, 날짜는 회색
+                        badge={
+                          <>
+                            <Tag>{M.stepRookie}</Tag>
+                            <Tag tone="neutral">{F.daysAgo(r.daysSince)}</Tag>
+                          </>
+                        }
+                        // 순위는 늘 선다(같은 날 "순위가 안 나오네"): 이번 달 명예의 전당 안이면 그 순위, 밖이면 슈퍼루키 순위
                         footer={
                           <span className="flex items-center justify-between gap-2 text-[12.5px] tabular-nums text-dim">
                             <span>{ranked ? M.rookieStats(ranked.score, r.card.viewCount) : F.views(r.card.viewCount)}</span>
-                            {ranked && <span className="font-bold text-ink">{M.monthRank(at + 1)}</span>}
+                            <span className="font-bold text-ink">{ranked ? M.monthRank(at + 1) : M.rookieRankLabel(i + 1)}</span>
                           </span>
                         }
                       />
@@ -110,22 +125,23 @@ export default async function IndieHubPage() {
             )}
           </section>
 
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          {/* 두 판 높이를 맞춘다 — 칸을 늘이고(stretch) 판이 남은 높이를 채운다(2026-11-30 사용자 "서로 높이가 안 맞음") */}
+          <div className="grid gap-6 lg:grid-cols-2">
             <section id={CHALLENGE_ID} aria-labelledby="hub-challenge-heading" className="flex min-w-0 scroll-mt-[calc(var(--header-h)+16px)] flex-col gap-2.5">
               <NewsHead id="hub-challenge-heading" title={M.challengeTitle} note={M.challengeNote} />
-              <div className={NEWS_BOX}>
+              <div className={cn(NEWS_BOX, "flex-1")}>
                 {hub.challengers.length === 0 ? <EmptyNote className="m-3" title={M.challengeEmpty}>{M.challengeEmptyLead}</EmptyNote> : <ChallengerRows items={hub.challengers} />}
               </div>
             </section>
             <section aria-labelledby="hub-recent-heading" className="flex min-w-0 flex-col gap-2.5">
               <NewsHead id="hub-recent-heading" title={M.recentTitle} action={<HeadLink href={ROUTES.indie}>{M.recentAll}</HeadLink>} />
-              <div className={cn(NEWS_BOX)}>{hub.recent.length === 0 ? <EmptyNote className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote> : <RecentRows items={hub.recent} now={now} />}</div>
+              <div className={cn(NEWS_BOX, "flex-1")}>{hub.recent.length === 0 ? <EmptyNote className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote> : <RecentRows items={hub.recent} now={now} />}</div>
             </section>
           </div>
         </>
       )}
 
-      <InvitePanel icon={<SproutIcon size={26} />} title={M.ctaTitle} body={M.ctaHubBody} primary={{ href: ROUTES.indieNew, label: M.ctaAction }} />
+      <InvitePanel icon={<SproutIcon size={26} />} eyebrow={M.ctaEyebrow} title={M.ctaTitle} body={M.ctaHubBody} primary={{ href: ROUTES.indieNew, label: M.ctaAction }} />
     </Page>
   );
 }

@@ -50,7 +50,8 @@ async function ownedPost(postId: string, actor: IndieActor) {
   return rows[0] ?? null;
 }
 
-export async function createIndiePost(userId: string, input: IndiePostInput): Promise<{ id: string; slug: string }> {
+/** ownerVerified: 등록 화면에서 스토어 소유 확인을 마쳤다(services/indie/store-import) — 카탈로그 게임 연결을 확인된 연결로 저장한다 */
+export async function createIndiePost(userId: string, input: IndiePostInput, ownerVerified = false): Promise<{ id: string; slug: string }> {
   const db = getDb();
   const [{ n }] = await db.select({ n: count() }).from(indiePosts).where(eq(indiePosts.authorUserId, userId));
   if (n >= INDIE_POSTS_PER_USER_MAX) throw new Error(M.tooManyPosts(INDIE_POSTS_PER_USER_MAX));
@@ -61,6 +62,7 @@ export async function createIndiePost(userId: string, input: IndiePostInput): Pr
       slug: makeSlug(input.title),
       authorUserId: userId,
       gameId: input.gameId,
+      ...(ownerVerified && input.gameId ? { gameLinkVerifiedAt: new Date() } : {}),
       title: input.title,
       tagline: input.tagline,
       body: input.body,
@@ -81,14 +83,14 @@ export async function createIndiePost(userId: string, input: IndiePostInput): Pr
  * 고치기. slug 는 그대로 둔다 — 제목을 고칠 때마다 주소가 바뀌면 이미 퍼진 링크가 죽는다.
  * 이은 게임이 바뀌면 확인을 지운다: 확인한 것은 "이 사람과 그 게임" 이지 "이 사람" 이 아니다.
  */
-export async function updateIndiePost(postId: string, actor: IndieActor, input: IndiePostInput): Promise<{ slug: string }> {
+export async function updateIndiePost(postId: string, actor: IndieActor, input: IndiePostInput, ownerVerified = false): Promise<{ slug: string }> {
   const post = await ownedPost(postId, actor);
   if (!post) throw new Error(M.forbidden);
   await getDb()
     .update(indiePosts)
     .set({
       gameId: input.gameId,
-      ...(input.gameId !== post.gameId ? { gameLinkVerifiedAt: null } : {}),
+      ...(ownerVerified && input.gameId ? { gameLinkVerifiedAt: new Date() } : input.gameId !== post.gameId ? { gameLinkVerifiedAt: null } : {}),
       title: input.title,
       tagline: input.tagline,
       body: input.body,

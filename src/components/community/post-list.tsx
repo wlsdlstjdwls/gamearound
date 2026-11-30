@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/cn";
-import { AuthorName, CategoryTag, GameChip, PostTags } from "@/components/community/badges";
+import { AuthorName, CategoryTag, PostTags } from "@/components/community/badges";
 import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { formatPostDate } from "@/lib/format";
 import { stagger } from "@/lib/motion";
@@ -35,16 +35,18 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
                 {quiet ? (
                   showCategory && <CategoryTag category={p.category} quiet />
                 ) : (
-                  <>
-                    <PostTags post={p} showCategory={showCategory} />
-                    {p.game && <GameChip title={p.game.title} />}
-                  </>
+                  // 게임 이름은 딱지가 아니라 제목 위 작은 줄이다(아래, 2026-11-30 사용자 "게임 이름을 글 타이틀 위에")
+                  <PostTags post={p} showCategory={showCategory} />
                 )}
               </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+              {!quiet && (p.game ?? p.indie) && <span className="truncate text-[12px] font-semibold text-mut">{(p.game ?? p.indie)!.title}</span>}
               <span className="flex min-w-0 items-baseline gap-1.5">
-                <span className={cn("line-clamp-2 min-w-0 text-[15px] font-semibold leading-[1.4] text-ink sm:line-clamp-1 sm:text-[14.5px]", quiet ? "underline-offset-4 group-hover:underline" : "group-hover:text-acc")}>{p.title}</span>
+                {/* 제목은 보통 굵기(2026-11-30 사용자 "글제목은 굵기 빼주고"). 내 활동(quiet)은 11-23 모양 그대로 */}
+                <span className={cn("line-clamp-2 min-w-0 text-[15px] leading-[1.4] text-ink sm:line-clamp-1 sm:text-[14.5px]", quiet ? "font-semibold underline-offset-4 group-hover:underline" : "font-normal group-hover:text-acc")}>{p.title}</span>
                 {/* 댓글 수: quiet(내 활동)은 빨강(2026-11-23 사용자 "댓글 수량은 빨간색"), 게시판은 먹색(2026-11-30 사용자) */}
                 {p.commentCount > 0 && <span className={cn("shrink-0 text-[12.5px] font-bold", quiet ? "text-danger" : "text-ink")}>[{p.commentCount}]</span>}
+              </span>
               </span>
             </span>
             <span className="flex min-w-0 shrink-0 items-center gap-2.5 text-[12px] tabular-nums text-dim sm:gap-3 sm:text-[12.5px]">
