@@ -196,3 +196,30 @@ export const NEXT_ACTION_MESSAGES = {
   },
   go: "개발일지 쓰러 가기",
 } as const;
+
+/** 내 게임 관리(목업 05) — 머리, 게임 고르기 칩, 현재 단계 판, 이번 주 조회, 잠긴 통계 */
+export const MINE_MESSAGES = {
+  title: "내 게임 관리",
+  addGame: "게임 추가 등록",
+  pickLabel: "관리할 게임",
+  chip: (title: string, state: string) => `${title} | ${state}`,
+  pending: "승인 대기",
+  rejected: "반려",
+  stageTitle: "현재 단계",
+  rankNow: (r: number) => `이번 달 순위 ${r}위`,
+  rankOut: "이번 달 순위 밖",
+  rookieIn: `슈퍼루키 ${ROOKIE_LIMIT}자리 안`,
+  rookieOn: (left: number) => `슈퍼루키 후보 | ${n(left)}일 남음`,
+  fameIn: `명예의 전당 TOP ${HOF_TOP} 안`,
+  fameTry: `명예의 전당 TOP ${HOF_TOP} 도전 중`,
+  scoreLabel: "이번 달 점수",
+  score: (v: number) => `${n(v)}점`,
+  weekTitle: "이번 주 조회",
+  weekTotal: "합계",
+  lockTag: "LOCK",
+  lockTitle: "날짜별 통계와 유입 경로는 메이커 멤버십에서 열려요",
+  lockBody: "어디서 들어온 게이머가 찜을 눌렀는지 날짜별로 볼 수 있어요.",
+  lockAction: "멤버십 보기",
+  openStats: "날짜별 통계 보기",
+  listTitle: "내가 올린 게임",
+} as const;

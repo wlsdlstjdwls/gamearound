@@ -5,6 +5,8 @@
 import Link from "next/link";
 import { NewsHead, NEWS_BOX } from "@/components/community/news-blocks";
 import { cn } from "@/lib/cn";
+import { buttonClass } from "@/components/ui/button";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { indieWritePath } from "@/lib/community/constants";
 import { stagger } from "@/lib/motion";
 import { NEXT_ACTION_MESSAGES as M } from "@/lib/indie/ladder-messages";
@@ -17,22 +19,33 @@ export function NextActions({ post }: { post: { id: string; slug: string } }) {
     { key: "images", href: `${ROUTES.indieMine}/${encodeURIComponent(post.id)}`, ...M.items.images },
     { key: "feedback", href: ROUTES.loungeQna, ...M.items.feedback },
   ];
+  // 목업 05 그대로 한 줄씩 세로로 쌓고(오른쪽 좁은 칸), 아래에 "개발일지 쓰러 가기" 단추. 꼬리표의 위로 솟는 표시는 화살표 글자 대신 꺾쇠 그림이다
   return (
     <section aria-labelledby="next-actions-heading" className="flex flex-col gap-2.5">
       <NewsHead id="next-actions-heading" title={M.title} note={M.note} />
-      <ul className={cn(NEWS_BOX, "grid divide-y divide-line-soft sm:grid-cols-2 sm:divide-y-0")}>
-        {rows.map((r, i) => (
-          <li key={r.key} className={cn("enter-item", i >= 2 && "sm:border-t sm:border-line-soft", i % 2 === 1 && "sm:border-l sm:border-line-soft")} style={stagger(i)}>
-            <Link href={r.href} className="press flex h-full items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-5">
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[14.5px] font-bold text-ink">{r.title}</span>
-                <span className="text-[12.5px] leading-snug text-mut">{r.body}</span>
-              </span>
-              <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11.5px] font-semibold text-ink-2">{r.tag}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className={cn(NEWS_BOX, "flex flex-col")}>
+        <ul className="divide-y divide-line-soft">
+          {rows.map((r, i) => (
+            <li key={r.key} className="enter-item" style={stagger(i)}>
+              <Link href={r.href} className="press flex items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-2">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-[14px] font-bold text-ink">{r.title}</span>
+                  <span className="text-[12.5px] leading-snug text-mut">{r.body}</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-acc-soft px-2.5 py-1 text-[11.5px] font-bold text-acc">
+                  {r.tag}
+                  {r.up && <ChevronDownIcon size={12} className="rotate-180" aria-hidden />}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-line-soft p-3">
+          <Link href={indieWritePath(post.slug)} className={buttonClass({ size: "md", fullWidth: true })}>
+            {M.go}
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

@@ -876,6 +876,9 @@ html {
   html:not([data-admin-area]) {
     --page-zoom: 1.1;
     zoom: var(--page-zoom);
+    /* 확대된 문서에서는 body 의 overflow-x: clip 이 스크롤바 자리만큼의 넘침을 못 잘라 가로로 8px 밀렸다(1440 실측).
+       html 에도 clip 을 건다 — clip 은 스크롤 상자를 만들지 않아 sticky 머리를 깨지 않는다 */
+    overflow-x: clip;
   }
 }
 /* zoom 은 vh, svh 같은 화면 단위도 함께 키운다(실측: 1440x900 에서 100dvh 가 990px). 화면을 꼭 채우는 자리는 그만큼 덜어 낸다.
@@ -2187,9 +2190,10 @@ body:has([data-onboarding]) > [data-site-tabbar] {
 
 /* 본문 폭(Page)을 벗어나 화면 끝에서 끝까지 서는 띠(2026-11-18 인디 상세 머리 시안 D "배너를 화면 꽉 차게").
    부모가 가운데 정렬된 본문 상자일 때 그 가운데에서 화면 반 폭씩 양쪽으로 편다. 넘친 스크롤바 자리는 body 의 overflow-x: clip 이 자른다 */
+/* 넓은 화면 확대(--page-zoom, 2026-11-30)는 vw 도 키운다 — 나눠 주지 않으면 띠가 화면보다 10% 넓어 가로로 80px 밀렸다(1440 실측) */
 .full-bleed {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  width: calc(100vw / var(--page-zoom));
+  margin-inline: calc(50% - 50vw / var(--page-zoom));
 }
 
 /* 이번 달 명예의 전당 1~3위 인디 상세의 페이지 바탕(2026-11-18 사용자 L2 + C1 선택). 표지(data-fame-page)를 단 화면에서만 바탕과 --bg 를 금속 옅은 색으로 —

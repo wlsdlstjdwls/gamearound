@@ -11,3 +11,4 @@ export * from "./stats";
 export * from "./playtests";
 export * from "./hub";
 export * from "./store-import";
+export * from "./badges";

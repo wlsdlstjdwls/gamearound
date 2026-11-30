@@ -182,10 +182,11 @@ export type MyLadderStatus = {
  * 내 게임 가운데 사다리에서 가장 높은 하나. 명예의 전당 자리(getMyFameStanding)가 고른 게임을 먼저 보고,
  * 공개 게임이 없으면 가장 최근 글(입장 단계)을 돌려준다. 글이 없으면 null
  */
-export async function getMyLadderStatus(userId: string): Promise<MyLadderStatus | null> {
+/** slug 를 주면 그 게임 하나의 위치(내 게임 관리의 게임 고르기, 2026-11-30 목업 05) */
+export async function getMyLadderStatus(userId: string, slug?: string): Promise<MyLadderStatus | null> {
   const db = getDb();
   const daysSince = sql<number | null>`floor(extract(epoch from (now() - ${indiePosts.reviewedAt})) / 86400.0)::int`;
-  const [mine, standing, rookies] = await Promise.all([
+  const [mine, standing, rookies, ranking] = await Promise.all([
     db
       .select({ slug: indiePosts.slug, title: indiePosts.title, live: sql<boolean>`(${isPublic})`, days: daysSince })
       .from(indiePosts)
@@ -193,19 +194,27 @@ export async function getMyLadderStatus(userId: string): Promise<MyLadderStatus 
       .orderBy(desc(indiePosts.createdAt)),
     getMyFameStanding(),
     listRookies(),
+    getMonthRanking(kstYm(new Date())),
   ]);
   if (mine.length === 0) return null;
   const rookieRank = new Map(rookies.map((r, i) => [r.card.slug, i + 1]));
   // 고르는 순서: 명예의 전당 순위 안 > 슈퍼루키 > 명예의 전당 자리가 고른 공개 게임 > 다른 공개 게임 > 최근 글
   const live = mine.filter((m) => m.live);
+  const chosen = slug ? mine.find((m) => m.slug === slug) : undefined;
   const pick =
+    chosen ??
     (standing?.rank ? live.find((m) => m.slug === standing.slug) : undefined) ??
     live.find((m) => rookieRank.has(m.slug)) ??
     (standing ? live.find((m) => m.slug === standing.slug) : undefined) ??
     live[0] ??
     mine[0];
+  // 명예의 전당 자리(standing)는 가장 높은 공개 게임 하나만 센다 — 고른 게임이 그 게임이 아니면 점수, 찜은 이번 달 순위표에서 다시 읽는다
   const own = standing?.slug === pick.slug ? standing : null;
-  const fameRank = own?.rank ?? null;
+  const at = ranking.items.findIndex((r) => r.card.slug === pick.slug);
+  const fameRank = own?.rank ?? (at >= 0 ? at + 1 : null);
+  // 순위 안인데 자리(standing) 밖의 게임이면 한 계단 위 점수 차를 순위표에서 센다
+  const ranked = at >= 0 ? ranking.items[at] : null;
+  const gapFromTable = ranked && at > 0 ? Math.max(ranking.items[at - 1].score - ranked.score + 1, 1) : null;
   const rRank = rookieRank.get(pick.slug) ?? null;
   const since = pick.live && pick.days !== null ? Math.max(pick.days, 0) : null;
   return {
@@ -213,10 +222,10 @@ export async function getMyLadderStatus(userId: string): Promise<MyLadderStatus 
     slug: pick.slug,
     step: ladderStepOf({ live: pick.live, fameRank, rookieRank: rRank }),
     fameRank,
-    score: own?.score ?? 0,
-    monthLikes: own?.monthLikes ?? 0,
-    needLikes: own ? own.needLikes : pick.live ? HOF_MIN_LIKES : 0,
-    gapUp: own?.gapUp ?? null,
+    score: own?.score ?? ranked?.score ?? 0,
+    monthLikes: own?.monthLikes ?? ranked?.likes ?? 0,
+    needLikes: own ? own.needLikes : ranked ? 0 : pick.live ? HOF_MIN_LIKES : 0,
+    gapUp: own ? own.gapUp : gapFromTable,
     rookieRank: rRank,
     rookieDaysLeft: since !== null ? rookieDaysLeft(since) : null,
     daysSince: since,

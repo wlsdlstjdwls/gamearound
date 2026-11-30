@@ -63,11 +63,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await orDbDown(getIndiePostBySlug(decodeSlugParam((await params).slug)));
   if (post === DB_DOWN) return {};
   if (!post || post.status !== "published") return { title: M.notFound, robots: { index: false } };
-  const cover = post.images[0];
+  // 공유 그림은 같은 폴더의 opengraph-image(공유 카드, 2026-11-30 기획안 v0.3 8쪽)가 맡는다 — 여기서 커버를 그림으로 주면 카드를 덮는다
   return {
     title: post.title,
     description: post.tagline,
-    openGraph: { title: post.title, description: post.tagline, images: cover ? [{ url: cover.url, width: cover.width, height: cover.height }] : undefined },
+    openGraph: { title: post.title, description: post.tagline },
   };
 }
 

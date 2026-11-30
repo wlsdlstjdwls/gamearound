@@ -33,6 +33,8 @@ export const TRAFFIC_SOURCE_LABEL: Record<TrafficSource, string> = {
   sns: "SNS, 커뮤니티",
   external: "다른 사이트",
   direct: "주소로 바로",
+  badge: "배지",
+  share: "공유 카드",
 };
 
 /** 메이커 꼬리표. "인증" 이라 쓰지 않는다 — 돈을 낸 표시지 우리가 개발자를 확인했다는 뜻이 아니다 */

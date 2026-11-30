@@ -10,7 +10,8 @@ import { indiePath } from "@/lib/routes";
 /** 상세 주소의 출처 이름 */
 export const INDIE_FROM_PARAM = "from";
 /** 출처 값. 기본(내가 만든 게임)은 값을 싣지 않는다 — 같은 화면이 같은 주소가 되게 */
-export const INDIE_FROM = { hallOfFame: "hof", rookies: "rookies", mine: "mine" } as const;
+/** badge, share: 밖에 붙인 배지와 공유 카드 링크로 들어온 방문(2026-11-30 기획안 v0.3 8쪽 "외부 유입") */
+export const INDIE_FROM = { hallOfFame: "hof", rookies: "rookies", mine: "mine", badge: "badge", share: "share" } as const;
 export type IndieFrom = (typeof INDIE_FROM)[keyof typeof INDIE_FROM];
 const FROM_VALUES: readonly string[] = Object.values(INDIE_FROM);
 

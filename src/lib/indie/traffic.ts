@@ -20,10 +20,19 @@ export const TRAFFIC_SOURCES = [
   "sns",
   "external",
   "direct",
+  // 배지, 공유 카드로 들어온 방문(2026-11-30). 표 칸이 글자라 새 갈래에 마이그레이션이 필요 없다(schema-indie-promo 의 indieViewSources)
+  "badge",
+  "share",
 ] as const;
 export type TrafficSource = (typeof TRAFFIC_SOURCES)[number];
 
-const FROM_SOURCE: Record<IndieFrom, TrafficSource> = { [INDIE_FROM.hallOfFame]: "hall_of_fame", [INDIE_FROM.rookies]: "rookies", [INDIE_FROM.mine]: "internal" };
+const FROM_SOURCE: Record<IndieFrom, TrafficSource> = {
+  [INDIE_FROM.hallOfFame]: "hall_of_fame",
+  [INDIE_FROM.rookies]: "rookies",
+  [INDIE_FROM.mine]: "internal",
+  [INDIE_FROM.badge]: "badge",
+  [INDIE_FROM.share]: "share",
+};
 
 /** 우리 사이트 경로 첫 마디 → 갈래. 없는 마디는 internal. 마디는 경로 표(lib/routes)에서 읽는다 — 주소가 바뀌면 같이 따라간다 */
 const firstSeg = (path: string) => path.split("/").filter(Boolean)[0] ?? "";
