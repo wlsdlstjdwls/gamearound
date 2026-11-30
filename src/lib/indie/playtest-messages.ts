@@ -6,8 +6,9 @@ export const PLAYTEST_MESSAGES = {
   openSlot: "내 게임 테스트 열기",
   listTitle: "플레이테스트",
   listLead: "개발 중인 인디 게임을 먼저 해 보고 의견을 보내 주세요. 신청하면 개발자가 직접 연락해요.",
-  listEmpty: "지금 모집 중인 플레이테스트가 없어요",
-  listEmptyLead: "인디 게임을 둘러보며 기다려 주세요",
+  // 빈 자리 문구는 습니다체(2026-11-30 사용자 지정)
+  listEmpty: "지금 모집 중인 플레이테스트가 없습니다",
+  listEmptyLead: "새 모집이 열리면 이곳에 표시됩니다.",
   toIndie: "인디 게임 보기",
 
   section: "플레이테스트 모집",
@@ -67,7 +68,7 @@ export const PLAYTEST_MESSAGES = {
   filterAll: "전체",
   filterOpen: "모집 중",
   filterSoon: "마감 임박",
-  filterNone: "조건에 맞는 모집이 없어요",
+  filterNone: "조건에 맞는 모집이 없습니다",
   dDay: (d: number) => (d <= 0 ? "오늘 마감" : `D-${d}`),
   progress: "모집 현황",
   progressValue: (n: number, slots: number) => `${n.toLocaleString("ko-KR")} / ${slots.toLocaleString("ko-KR")}명`,
@@ -82,7 +83,7 @@ export const PLAYTEST_MESSAGES = {
   hostAction: "모집 글 쓰기",
   feedbackTitle: "방금 올라온 피드백",
   feedbackNote: "남긴 피드백은 게임 페이지 댓글로 쌓여요.",
-  feedbackEmpty: "아직 올라온 피드백이 없어요",
+  feedbackEmpty: "아직 올라온 피드백이 없습니다",
   footnote: "피드백은 게임 페이지 댓글로 남고, 찜과 댓글은 그 게임의 월 점수에 더해져요.",
 } as const;
 

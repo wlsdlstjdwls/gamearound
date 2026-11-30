@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/empty-state";
 import { IndieCard } from "@/components/indie/indie-card";
 import { PlaytestFilterScope } from "@/components/indie/playtest-filter";
 import { AdLabel } from "@/components/ui/ad-label";
+import { TicketIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 import { Page, PageHead, PageLead, SectionHead } from "@/components/ui/page";
 import { Tag } from "@/components/ui/tag";
@@ -134,7 +135,7 @@ export default async function PlaytestsPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-5">
             {loaded[0].pinned.length + loaded[0].rest.length === 0 ? (
-              <EmptyState title={M.listEmpty} description={M.listEmptyLead} action={{ href: ROUTES.indie, label: M.toIndie }} />
+              <EmptyState icon={<TicketIcon size={22} />} title={M.listEmpty} description={M.listEmptyLead} action={{ href: ROUTES.indie, label: M.toIndie }} />
             ) : (
               <PlaytestFilterScope labels={FILTER_LABELS}>
                 {loaded[0].pinned.length > 0 && (

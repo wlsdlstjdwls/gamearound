@@ -20,12 +20,6 @@ export function stagger(i: number, stepMs: number = STAGGER_STEP_MS): CSSPropert
 export const RIPPLE_DELAYS_MS = [0, 1400] as const;
 
 /**
- * 빈 화면 그림(ui/empty-scene)의 반짝이 점 셋이 켜지는 늦춤. 빛이 한 번 훑는 시간(--duration-search, 3.2초)을 셋으로 나눠
- * 빛이 지나가는 차례대로 하나씩 켜진다 — 셋이 같이 켜지면 깜빡이는 장식으로 읽힌다
- */
-export const SPARK_DELAYS_MS = [0, 1050, 2100] as const;
-
-/**
  * 타이핑 제목(ui/typing-title)의 글자 사이 간격. 한글 두 줄(20자 남짓)이 1.3초 안에 다 찍히는 빠르기 —
  * 더 느리면 제목을 다 읽기 전에 눈이 폼으로 넘어가고, 더 빠르면 타이핑이 아니라 한꺼번에 뜬 것으로 보인다
  */

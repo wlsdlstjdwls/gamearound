@@ -7,7 +7,8 @@
 // 그림은 로고 손전등이다. 빛이 깜빡인다 — "꺼졌다" 가 아니라 "다시 켜지는 중" 을 말한다(globals.css 의 .beam-flicker).
 // 이 파일에 "use client" 를 붙이지 않는다 — 서버 화면(목록, 상세)과 클라이언트 오류 경계가 같이 쓴다.
 import { BrandSymbol } from "@/components/ui/logo";
-import { EmptyScene } from "@/components/ui/empty-scene";
+import { FloatingIcon } from "@/components/ui/floating-icon";
+import { SearchIcon } from "@/components/ui/icons";
 import { raisedClass } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
 
@@ -23,8 +24,8 @@ const SYMBOL_SIZE = 64;
 export type StatusPanelSize = "section" | "page";
 
 /**
- * 그림의 몸짓. flicker: 빛이 깜빡인다 — 장애, 오류("꺼졌다 다시 켜지는 중"). search: 빛이 훑는다 — 없는 주소(404)처럼
- * 고장이 아니라 "비춰 봤는데 없다" 인 자리(ui/empty-scene). 404 에 깜빡이는 손전등을 세우면 사이트가 고장 난 것으로 읽힌다
+ * 그림의 몸짓. flicker: 빛이 깜빡인다 — 장애, 오류("꺼졌다 다시 켜지는 중"). search: 돋보기가 조용히 떠 있다 — 없는 주소(404)처럼
+ * 고장이 아니라 "찾아봤는데 없다" 인 자리(ui/floating-icon 의 돋보기, 2026-11-30 손전등 그림을 걷었다). 404 에 깜빡이는 손전등을 세우면 사이트가 고장 난 것으로 읽힌다
  */
 export type StatusPanelGraphic = "flicker" | "search";
 
@@ -60,7 +61,10 @@ export function StatusPanel({
       )}
     >
       {graphic === "search" ? (
-        <EmptyScene className="mb-2" />
+        // 손전등이 훑는 그림을 걷었다(2026-11-30 사용자 "빈데이터 아이콘 싹 다 바꿔줘") — 빈 화면과 같은 조용한 아이콘이다
+        <FloatingIcon className="mb-2">
+          <SearchIcon size={22} />
+        </FloatingIcon>
       ) : (
         <span aria-hidden className="beam-flicker mb-2 flex size-24 items-center justify-center rounded-full bg-surface-2">
           <BrandSymbol size={SYMBOL_SIZE} />
