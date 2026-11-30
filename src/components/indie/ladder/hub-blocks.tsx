@@ -57,7 +57,7 @@ export function ChallengerRows({ items }: { items: ChallengerIndie[] }) {
               <span className="flex w-[92px] shrink-0 flex-col items-end gap-1.5">
                 <span className="text-[12px] font-semibold tabular-nums text-ink-2">{M.challengePct(pct)}</span>
                 <span className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={HOF_MIN_LIKES} aria-valuenow={monthLikes} aria-label={M.challengeLikes(monthLikes)}>
-                  <span className="block h-full rounded-full bg-acc" style={{ width: `${pct}%` }} />
+                  <span className="block h-full rounded-full bg-ink-2" style={{ width: `${pct}%` }} />
                 </span>
               </span>
             </Link>
@@ -114,7 +114,7 @@ export function HubFameRow({ rank, card, score, prevRank, href, i }: { rank: num
         <span className="shrink-0 text-[12.5px] font-semibold tabular-nums text-ink-2">{M.fameScore(score)}</span>
         <span className="w-10 shrink-0 text-right text-[12px] font-bold tabular-nums">
           {move === null ? (
-            <span className="text-acc">{M.rankNew}</span>
+            <span className="text-ink-2">{M.rankNew}</span>
           ) : move === 0 ? (
             <span className="text-dim">-</span>
           ) : (

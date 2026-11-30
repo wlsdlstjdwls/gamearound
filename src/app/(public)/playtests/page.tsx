@@ -55,7 +55,7 @@ function Footer({ item, now }: { item: PlaytestCardDto; now: Date }) {
           <span className="font-semibold tabular-nums text-ink-2">{M.progressValue(p.applicants, p.slots)}</span>
         </div>
         <span className="h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-          <span className="block h-full rounded-full bg-acc" style={{ width: `${pct}%` }} />
+          <span className="block h-full rounded-full bg-ink-2" style={{ width: `${pct}%` }} />
         </span>
       </div>
       <div className="flex items-center justify-between gap-2">

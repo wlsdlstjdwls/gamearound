@@ -59,7 +59,7 @@ function NewsRow({ n, now, i }: { n: LadderNewsItem; now: number; i: number }) {
   return (
     <li className="enter-item" style={stagger(i)}>
       <Link href={n.href} className="press flex items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-surface-2">
-        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", n.kind === "fame" || n.kind === "rookie" ? "bg-acc" : "bg-dim")} />
+        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", n.kind === "fame" || n.kind === "rookie" ? "bg-ink" : "bg-dim")} />
         <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">
           <b className="font-bold">{n.title}</b> <span className="text-ink-2">{what}</span>
         </span>
@@ -119,7 +119,7 @@ export default async function LoungeHomePage() {
           const rookieSet = new Set(rookies.map((r) => r.card.slug));
           // 급상승 줄의 사다리 단계 딱지(목업 "빛의 조각 [슈퍼루키] 개발일지"). 높은 단계부터 본다
           const stepOf = (slug: string) =>
-            famed.has(slug) ? <Tag tone="acc">{LM.stepFame}</Tag> : rookieSet.has(slug) ? <Tag tone="acc">{LM.stepRookie}</Tag> : <Tag tone="neutral">{LM.stepIndie}</Tag>;
+            famed.has(slug) ? <Tag tone="neutral">{LM.stepFame}</Tag> : rookieSet.has(slug) ? <Tag tone="neutral">{LM.stepRookie}</Tag> : <Tag tone="outline">{LM.stepIndie}</Tag>;
           const rows = (posts: PostRowDto[]) => <RisingRows posts={posts} now={now} stepOf={stepOf} />;
           return (
             <>

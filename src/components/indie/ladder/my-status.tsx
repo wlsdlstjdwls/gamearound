@@ -26,7 +26,7 @@ function Bar({ label, value, ratio, note }: { label: string; value: string; rati
         <span className="shrink-0 font-semibold tabular-nums text-ink-2">{value}</span>
       </div>
       <span className="h-2 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <span className="block h-full rounded-full bg-acc transition-[width] duration-slow" style={{ width: `${pct}%` }} />
+        <span className="block h-full rounded-full bg-ink-2 transition-[width] duration-slow" style={{ width: `${pct}%` }} />
       </span>
       {note && <span className="text-[11.5px] text-dim">{note}</span>}
     </div>
@@ -70,13 +70,13 @@ export function MyLadderCard({ status }: { status: MyLadderStatus | null }) {
             <Link href={indieDetailHref(status.slug, INDIE_FROM.mine)} className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-ink hover:underline">
               {status.title}
             </Link>
-            <Tag tone={status.step === "entry" ? "neutral" : "acc"}>{ladderInfo(status.step).name}</Tag>
+            <Tag tone="neutral">{ladderInfo(status.step).name}</Tag>
           </span>
         </div>
         {status.step !== "entry" && (
           <div className="flex shrink-0 flex-col items-end">
             <span className="text-[11.5px] text-dim">{M.myRankLabel}</span>
-            <span className={cn("text-[24px] font-black leading-tight tracking-[-0.03em] tabular-nums", status.fameRank ? "text-acc" : "text-dim")}>
+            <span className={cn("text-[24px] font-black leading-tight tracking-[-0.03em] tabular-nums", status.fameRank ? "text-ink" : "text-dim")}>
               {status.fameRank ? M.myRank(status.fameRank) : M.myOutRank}
             </span>
           </div>
