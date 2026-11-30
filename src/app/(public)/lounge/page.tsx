@@ -12,6 +12,10 @@
 // 2026-11-18 사용자 손질(둘째 회차에 내 개발 현황을 급상승 아래로 내리고 타일로 바꿨다, home-blocks 주석): 현황 띠와 내 게임 통계를 "내 개발 현황" 한 판으로 합치고(home-blocks 의 DevStatusCard), 플레이테스트 줄을 걷고,
 //   오른쪽 칸을 "인디 게임 최근 소식"(새로 공개된 인디 게임, 그림과 함께)으로 바꿨다. 내 게임 줄은 내 개발 현황의 "개발 현황 보기" 가 맡는다.
 //   급상승 줄에는 글에 붙은 게임 그림이 선다(news-blocks/lists).
+// 2026-11-30 라운지 고도화 기획안 v0.3 화면 1(사용자 "기획서대로, 톤앤매너 맞게"): 맨 위에 머리 판(명예의 전당까지 + 이번 달 주목작 D-n),
+//   성장 사다리 한 줄(내 게임 위치), 왼쪽 맨 위에 내 게임 현황(순위, 찜 문턱, 슈퍼루키 기간)을 세웠다.
+//   오른쪽 칸은 "인디 게임 최근 소식" 에서 "이번 주 승급 소식" 으로 바꿨다 — 새로 승인된 게임이 그 안에 "인디 게임 입장" 으로 함께 선다.
+//   모양은 진한 파랑 띠가 아니라 이 화면의 흰 판 문법이다(components/indie/ladder 머리 주석).
 // 검색, 탭, 정렬은 이 화면에 두지 않는다(기획서 S-16 "삭제된 영역") — 라운지 전체 글(S-17)이 맡는다.
 //
 // 내 게임 줄의 반응은 찜과 조회다. 기획서는 "새 댓글" 도 적었지만 인디 게임 글에는 댓글이 없다(lib/indie/fame 머리 주석) —
@@ -30,10 +34,17 @@ import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { formatDotDate } from "@/lib/format";
 import { LOUNGE_MESSAGES as L } from "@/lib/lounge/messages";
-import { indiePath, ROUTES } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 import { countUnseenCommentsOnMyPosts, getBoardHome } from "@/server/services/community";
-import { getMyIndieTrend, listMyIndiePosts, listRecentIndie } from "@/server/services/indie";
-import type { IndieCardDto, IndieMineRowDto, IndieStatsTrend } from "@/lib/indie/dto";
+import { getMonthRanking, getMyIndieTrend, getMyLadderStatus, listLadderNews, listMyIndiePosts, type LadderNewsItem, type MyLadderStatus } from "@/server/services/indie";
+import type { IndieMineRowDto, IndieStatsTrend } from "@/lib/indie/dto";
+import { LoungeHero } from "@/components/indie/ladder/lounge-hero";
+import { LadderStrip } from "@/components/indie/ladder/strip";
+import { MyLadderCard } from "@/components/indie/ladder/my-status";
+import { kstYm } from "@/lib/indie/fame";
+import { daysToMonthConfirm } from "@/lib/indie/ladder";
+import { LADDER_MESSAGES as LM } from "@/lib/indie/ladder-messages";
+import { indieDetailHref } from "@/lib/indie/query";
 import { getCurrentUser } from "@/server/services/users";
 
 // 사람마다 오른쪽 칸(내 게임)과 현황이 달라 요청마다 그린다
@@ -41,25 +52,25 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: M.loungeTitle, description: L.lead };
 
-/** 오른쪽 칸 "인디 게임 최근 소식" 에 세우는 게임 수(기획서 S-16 오른쪽 칸 "최대 4개" 를 그대로 쓴다) */
-const RECENT_INDIE_LIMIT = 4;
-
-/** 새로 공개된 인디 게임 한 줄 — 그림이 줄의 눈길을 잡는다(2026-11-18 사용자 "강조가 없음") */
-function RecentIndieRow({ c }: { c: IndieCardDto }) {
-  const lines = [L.byDev(c.developerName), L.registeredAt(formatDotDate(c.registeredAt))];
-  return <SideRow mark={c.title.slice(0, 1)} image={c.cover.url} title={c.title} href={indiePath(c.slug)} cta={L.viewPage} lines={lines} />;
+/** 승급 소식 한 줄 — 무슨 일이 있었는지(명예의 전당 N위, 슈퍼루키 진입, 인디 게임 입장)와 승인된 날 */
+function NewsRow({ n }: { n: LadderNewsItem }) {
+  const what = n.kind === "fame" && n.rank ? LM.newsFame(n.rank) : n.kind === "rookie" ? LM.newsRookie : LM.newsIndie;
+  const lines = [what, ...(n.at ? [L.registeredAt(formatDotDate(n.at))] : [])];
+  return <SideRow mark={n.title.slice(0, 1)} title={n.title} href={indieDetailHref(n.slug)} cta={L.viewPage} lines={lines} />;
 }
 
 export default async function LoungeHomePage() {
   // 게시판 묶음은 사람을 기다릴 일이 없다 — 사람 → 내 글 줄과 나란히 띄운다(2026-10-30 쿼리 점검: 세션이 맨 앞에 줄을 섰다)
-  const mineFor = (user: Awaited<ReturnType<typeof getCurrentUser>>): Promise<[IndieMineRowDto[], number, IndieStatsTrend | null]> =>
-    user ? Promise.all([listMyIndiePosts(user.id), countUnseenCommentsOnMyPosts(user.id, LOUNGE_CATEGORIES), getMyIndieTrend(user.id)]) : Promise.resolve([[], 0, null]);
+  const mineFor = (user: Awaited<ReturnType<typeof getCurrentUser>>): Promise<[IndieMineRowDto[], number, IndieStatsTrend | null, MyLadderStatus | null]> =>
+    user
+      ? Promise.all([listMyIndiePosts(user.id), countUnseenCommentsOnMyPosts(user.id, LOUNGE_CATEGORIES), getMyIndieTrend(user.id), getMyLadderStatus(user.id)])
+      : Promise.resolve([[], 0, null, null]);
   const userP = getCurrentUser().catch(() => null);
   const [user, loaded] = await Promise.all([
     userP,
     nullIfDbUnavailable(
-      Promise.all([getBoardHome(LOUNGE_CATEGORIES, ["qna"], false), userP.then(mineFor), listRecentIndie(RECENT_INDIE_LIMIT)]).then(
-        ([home, [mine, reactions, trend], recent]) => [home, mine, reactions, trend, recent] as const,
+      Promise.all([getBoardHome(LOUNGE_CATEGORIES, ["qna"], false), userP.then(mineFor), listLadderNews(), getMonthRanking(kstYm(new Date()))]).then(
+        ([home, [mine, reactions, trend, ladder], news, ranking]) => [home, mine, reactions, trend, ladder, news, ranking.items] as const,
       ),
     ),
   ]);
@@ -90,13 +101,16 @@ export default async function LoungeHomePage() {
         <DbUnavailable retryHref={ROUTES.lounge} />
       ) : (
         (() => {
-          const [home, mine, reactions, trend, recent] = loaded;
+          const [home, mine, reactions, trend, ladder, news, ranking] = loaded;
           const approvedCount = mine.filter((p) => p.review === "approved").length;
           const pendingCount = mine.filter((p) => p.review === "pending").length;
           return (
             <>
+              <LoungeHero ranking={ranking} daysToConfirm={daysToMonthConfirm(new Date())} />
+              <LadderStrip current={ladder?.step ?? null} />
               <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
                 <div className="flex min-w-0 flex-col gap-7">
+                  {user && <MyLadderCard status={ladder} />}
                   <RisingBlock posts={home.rising} allHref={ROUTES.loungeAll} now={now} />
                   {user && (
                     <DevStatusCard
@@ -113,9 +127,9 @@ export default async function LoungeHomePage() {
                   <WaitingBlock title={M.waitingAnswer} note={M.waitingAnswerNote} posts={home.waiting} cta={M.leaveAnswer} zero={M.zeroAnswers} now={now} />
                 </div>
                 <SidePanel
-                  id="recent-indie-heading"
-                  title={L.recentIndie}
-                  action={<HeadLink href={ROUTES.indie}>{L.allLink}</HeadLink>}
+                  id="ladder-news-heading"
+                  title={LM.newsTitle}
+                  action={<HeadLink href={ROUTES.indieHub}>{L.allLink}</HeadLink>}
                   guide={{
                     title: L.guideTitle,
                     body: (
@@ -129,7 +143,7 @@ export default async function LoungeHomePage() {
                     link: <BoardGuide label={L.guideOpen} variant="link" />,
                   }}
                 >
-                  {recent.length === 0 ? <SideEmpty title={L.recentIndieEmpty} /> : recent.map((c) => <RecentIndieRow key={c.slug} c={c} />)}
+                  {news.length === 0 ? <SideEmpty title={LM.newsEmpty} lead={LM.newsEmptyLead} /> : news.map((n) => <NewsRow key={`${n.kind}-${n.slug}`} n={n} />)}
                 </SidePanel>
               </div>
               <p className="text-[12px] text-dim">{M.risingRule}</p>

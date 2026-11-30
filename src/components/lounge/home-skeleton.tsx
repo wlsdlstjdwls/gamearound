@@ -2,13 +2,16 @@
 // 머리(설명, 단추) | 왼쪽: 급상승 넷, 내 개발 현황 | 오른쪽 인디 게임 최근 소식(380) | 각주.
 // 2026-11-20 실물 순서에 다시 맞췄다 — 11-18 에 걷은 통계 띠, 플레이테스트, 인원 모집/개발 팁 자리가 뼈대에 남아 있어 실물이 올 때 화면이 통째로 바뀌었다.
 // 통계 띠는 로그인 여부를 뼈대가 모른다 — 라운지에 오는 사람 대부분이 로그인한 개발자라 그 모양으로 그린다.
+// 2026-11-30 라운지 고도화(기획안 v0.3): 머리 아래 머리 판(실측 390px 393, 넓은 화면 255)과 성장 사다리 한 줄(칸 107 / 90)을 더했다.
+//   오른쪽 칸은 "이번 주 승급 소식" 이 같은 SideRow 모양으로 이어 받는다. 내 게임 현황은 로그인한 사람에게만 서서 내 개발 현황 자리처럼 그린다.
 // 게시판 홈 뼈대(community/home-skeleton)와 갈라 둔 이유: 라운지 홈만 위 블록 셋이 있고 게시판 고르기 카드가 없다.
 import { cn } from "@/lib/cn";
 import { Bone, SkeletonPage } from "@/components/ui/skeleton";
+import { LadderStripSkeleton } from "@/components/indie/ladder/skeletons";
 
 /** 실물의 줄 수와 같다: 급상승(RISING_LIMIT) */
 const RISING_ROWS = 4;
-/** 오른쪽 "인디 게임 최근 소식" 줄 수(lounge/page 의 RECENT_INDIE_LIMIT) */
+/** 오른쪽 "이번 주 승급 소식" 줄 수(services/indie/hub 의 NEWS_LIMIT 안쪽, 이번 달 윗자리 셋에 승인 한 줄이 흔한 모양) */
 const SIDE_ROWS = 4;
 
 const BOX = "overflow-hidden rounded-[var(--radius-md)] bg-surface shadow-hair";
@@ -56,8 +59,18 @@ export function LoungeHomeSkeleton() {
         </div>
       </div>
 
+      {/* 머리 판(indie/ladder/lounge-hero) */}
+      <Bone className="h-[393px] rounded-[var(--radius-md)] lg:h-[255px]" />
+      {/* 성장 사다리 한 줄(indie/ladder/strip): 2열 두 줄, 넓은 화면 4열 한 줄 */}
+      <LadderStripSkeleton />
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-7">
+          {/* 내 게임 현황(indie/ladder/my-status) — 로그인한 사람에게만 선다 */}
+          <div className="flex flex-col gap-2.5">
+            <Head title="w-28" />
+            <EmptyBox />
+          </div>
           {/* 급상승 넷(news-blocks 의 RisingBlock). 좁은 폭은 순위 | 제목(첫 줄 말고는 두 줄로 잡는다, 실측 101 / 124) | 회색 두 줄,
               넓은 폭은 순위 | 그림 | 딱지, 제목, 작성자 | 반응 기둥(실측 95) */}
           <div className="flex flex-col gap-2.5">
@@ -89,7 +102,7 @@ export function LoungeHomeSkeleton() {
           </div>
         </div>
 
-        {/* 인디 게임 최근 소식(SidePanel): 줄 넷(실측 86) + 이용 가이드 */}
+        {/* 이번 주 승급 소식(SidePanel): 줄 넷(실측 86) + 이용 가이드 */}
         <div className="flex flex-col gap-2.5">
           <Head title="w-32" />
           <div className={cn(BOX, "flex flex-col gap-2.5 p-3.5")}>
