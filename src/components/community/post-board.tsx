@@ -128,7 +128,8 @@ async function Results({ categories, base, query, pinned }: { categories: readon
     <>
       <PendingRegion>
         {pins.length > 0 && <PromoPins pins={pins} />}
-        <PostList bare posts={page.items} rank={query.tab === "popular"} rankFrom={(page.page - 1) * POSTS_PAGE_SIZE + 1} empty={empty} />
+        {/* 갈래 하나짜리 게시판(개발일지, 질문/피드백)은 말머리를 안 단다 — 메뉴 칸이 이미 그 이름이라 줄마다 같은 딱지가 섰다(2026-11-30 사용자 "태그가 너무 많다") */}
+        <PostList bare posts={page.items} rank={query.tab === "popular"} rankFrom={(page.page - 1) * POSTS_PAGE_SIZE + 1} empty={empty} showCategory={categories.length > 1} />
       </PendingRegion>
       <Pagination page={page.page} totalPages={page.totalPages} hrefFor={(n) => boardHref(base, query, { page: n })} />
     </>

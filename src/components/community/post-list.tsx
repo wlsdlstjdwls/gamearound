@@ -1,7 +1,7 @@
 // 게시판 목록 줄(기획서 v2.0 5.2 "목록 행"). 한 줄에 제목 하나로 압축해 많은 글을 보여 준다 —
 // 말머리, 관련 게임, 제목, 댓글 수가 왼쪽, 작성자, 날짜, 조회, 좋아요가 오른쪽. 좁은 화면에서는 딱지 줄, 제목, 값 줄 세 줄로 선다.
-// 말머리는 카테고리 하나짜리 게시판(공략, 개발일지)에서도 세운다 — 기획서 7장 "말머리: 카테고리별 색이 다름" 은 목록 행의 약속이고,
-// 리뷰만 스포 딱지가, 홍보만 유형 딱지가 서는 탓에 공략 줄만 맨 제목으로 시작하면 다른 게시판과 줄 모양이 달라진다.
+// 말머리는 갈래가 섞인 목록(전체 글)에서만 세운다. 갈래 하나짜리 게시판(개발일지, 질문/피드백)은 2026-11-30 사용자 "태그가 너무 많다,
+// 질문/피드백 태그는 필요 없다" 로 걷었다(post-board 가 showCategory 를 넘긴다). 댓글 수는 먹색이다(같은 날 "댓글 숫자는 검은색으로").
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/cn";
@@ -43,8 +43,8 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
               </span>
               <span className="flex min-w-0 items-baseline gap-1.5">
                 <span className={cn("line-clamp-2 min-w-0 text-[15px] font-semibold leading-[1.4] text-ink sm:line-clamp-1 sm:text-[14.5px]", quiet ? "underline-offset-4 group-hover:underline" : "group-hover:text-acc")}>{p.title}</span>
-                {/* 댓글 수: quiet(내 활동)은 빨강(2026-11-23 사용자 "댓글 수량은 빨간색") */}
-                {p.commentCount > 0 && <span className={cn("shrink-0 text-[12.5px] font-bold", quiet ? "text-danger" : "text-acc")}>[{p.commentCount}]</span>}
+                {/* 댓글 수: quiet(내 활동)은 빨강(2026-11-23 사용자 "댓글 수량은 빨간색"), 게시판은 먹색(2026-11-30 사용자) */}
+                {p.commentCount > 0 && <span className={cn("shrink-0 text-[12.5px] font-bold", quiet ? "text-danger" : "text-ink")}>[{p.commentCount}]</span>}
               </span>
             </span>
             <span className="flex min-w-0 shrink-0 items-center gap-2.5 text-[12px] tabular-nums text-dim sm:gap-3 sm:text-[12.5px]">

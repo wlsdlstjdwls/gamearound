@@ -33,7 +33,8 @@ export function LoungeHero({ ranking, daysToConfirm }: { ranking: RankedIndie[];
           </Link>
         </div>
       </div>
-      <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] bg-surface-4 p-4">
+      {/* 주목작 판은 흰 판 위 회색 면 한 겹이다. 처음엔 bg-surface-4(거의 흰색)라 바탕과 구분이 안 됐다(2026-11-30 사용자) */}
+      <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] bg-surface-2/70 p-4">
         <div className="flex items-baseline justify-between gap-3">
           <Link href={ROUTES.hallOfFame} className="text-[14px] font-bold text-ink hover:underline">
             {M.heroRankTitle}
@@ -48,7 +49,7 @@ export function LoungeHero({ ranking, daysToConfirm }: { ranking: RankedIndie[];
           <ol className="flex flex-col">
             {ranking.slice(0, HERO_RANK_ROWS).map((r, i) => (
               <li key={r.card.slug}>
-                <Link href={indieDetailHref(r.card.slug, INDIE_FROM.hallOfFame)} className="press grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-2 rounded-lg px-1 py-1.5 transition-colors hover:bg-surface-2">
+                <Link href={indieDetailHref(r.card.slug, INDIE_FROM.hallOfFame)} className="press grid grid-cols-[20px_minmax(0,1fr)_auto] items-baseline gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-surface">
                   <span className="text-[14px] font-black tabular-nums text-ink">{i + 1}</span>
                   <span className="truncate text-[13.5px] font-semibold text-ink">{r.card.title}</span>
                   <span className="text-[12px] tabular-nums text-dim">{F.score(r.score)}</span>
