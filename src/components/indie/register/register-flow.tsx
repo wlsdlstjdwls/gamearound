@@ -1,0 +1,142 @@
+"use client";
+// 내 게임 등록 흐름(2026-11-30 라운지 고도화 기획안 v0.3 화면 4, 목업 04_게임등록) — 화면 하나에 세 단계를 차례로 세운다.
+//   단계 알약: 1. 게임 찾기 | 2. 내 게임 확인 | 3. 소개 보완하고 제출 — 누르면 그 마디로 내려간다. 지금 보이는 마디의 알약이 켜진다.
+//   1. 게임 찾기(find-panel): 스토어 주소 불러오기, 개발 단계, 스토어에 아직 없다면
+//   2. 내 게임 확인(confirm-panel): 혹시 이 게임이세요?, 내 게임이 맞는지 확인해요
+//   3. 소개 보완하고 제출: 기존 등록 폼(indie/post-form)에 위 값들을 흘린다(outer)
+//   오른쪽: 승인 후 이렇게 보여요(입력하는 대로 바뀌는 미리보기), 등록하면 바로 받는 것, 내가 올린 게임(서버가 그려 aside 로 넘긴다)
+// 불러온 그림은 data: 주소로 와서 File 로 바꿔 폼의 그림 칸 맨 앞에 넣는다 — 저장 뒤 다른 그림과 같은 길로 올라간다.
+import { useEffect, useMemo, useState } from "react";
+import { ConfirmPanel } from "@/components/indie/register/confirm-panel";
+import { FindPanel } from "@/components/indie/register/find-panel";
+import { IndiePostForm, type IndieFormPreview, type IndieFormSeed } from "@/components/indie/post-form";
+import { cn } from "@/lib/cn";
+import { genreLabels, INDIE_PLATFORM_LABEL, INDIE_STAGE_LABEL } from "@/lib/indie/messages";
+import { STORE_IMPORT_MESSAGES as M } from "@/lib/indie/store-import-messages";
+import { INDIE_STAGES, type IndiePlatform } from "@/lib/indie/constants";
+import type { CatalogCandidate, StoreImportDto } from "@/server/services/indie";
+import type { IndieStage } from "@/server/db/schema";
+
+const SECTION_IDS = ["reg-step-find", "reg-step-confirm", "reg-step-detail"] as const;
+
+async function fileFromDataUrl(dataUrl: string, type: string, name: string): Promise<File> {
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], name, { type });
+}
+
+function Preview({ v, stage, coverUrl }: { v: IndieFormPreview; stage: IndieStage; coverUrl: string | null }) {
+  const meta = [v.developer || null, genreLabels(v.genres).join(", ") || null, v.platforms.map((p) => INDIE_PLATFORM_LABEL[p as IndiePlatform]).join(", ") || null].filter(Boolean).join(" | ");
+  return (
+    <section aria-labelledby="reg-preview" className="flex flex-col gap-2.5 rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair">
+      <h2 id="reg-preview" className="text-[15px] font-extrabold text-ink">
+        {M.previewTitle}
+      </h2>
+      <div className="overflow-hidden rounded-[var(--radius-md)] bg-surface-2/70">
+        <span className="relative block aspect-[460/215] w-full bg-surface-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob:, data:)라 next/image 최적화가 닿지 않는다 */}
+          {coverUrl && <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />}
+        </span>
+        <div className="flex flex-col gap-1 p-3">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[15px] font-bold text-ink">{v.title || M.previewName}</span>
+            <span className="shrink-0 rounded-md bg-acc-soft px-1.5 py-0.5 text-[11px] font-bold text-acc">{M.previewIndie}</span>
+            <span className="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] font-bold text-ink-2">{INDIE_STAGE_LABEL[stage]}</span>
+          </span>
+          <span className="truncate text-[12px] text-dim">{meta || M.previewMeta}</span>
+          <span className="text-[12px] font-semibold text-ink-2">{M.previewRookie}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
+  const [stage, setStage] = useState<IndieStage>(INDIE_STAGES[INDIE_STAGES.length - 1]);
+  const [imported, setImported] = useState<StoreImportDto | null>(null);
+  const [seedKey, setSeedKey] = useState(0);
+  const [seedImage, setSeedImage] = useState<File | null>(null);
+  const [claimed, setClaimed] = useState<CatalogCandidate | null>(null);
+  const [proof, setProof] = useState<string | null>(null);
+  const [preview, setPreview] = useState<IndieFormPreview>({ title: "", developer: "", genres: [], platforms: [] });
+  const [active, setActive] = useState(0);
+
+  // 지금 화면에 들어온 마디의 알약을 켠다
+  useEffect(() => {
+    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => e !== null);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top) setActive(SECTION_IDS.indexOf(top.target.id as (typeof SECTION_IDS)[number]));
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+
+  const seed: IndieFormSeed | null = useMemo(
+    () => (imported ? { title: imported.title, tagline: imported.tagline, body: imported.body, developer: imported.developer, platform: imported.platform, storeUrl: imported.storeUrl } : null),
+    [imported],
+  );
+  const coverUrl = useMemo(() => (seedImage ? URL.createObjectURL(seedImage) : null), [seedImage]);
+  useEffect(() => () => void (coverUrl && URL.revokeObjectURL(coverUrl)), [coverUrl]);
+
+  async function onImported(d: StoreImportDto) {
+    const img = d.image ? await fileFromDataUrl(d.image.dataUrl, d.image.type, `store-cover.${d.image.type.split("/")[1] ?? "jpg"}`).catch(() => null) : null;
+    setImported(d);
+    setSeedImage(img);
+    setSeedKey((k) => k + 1);
+    setPreview((p) => ({ ...p, title: d.title ?? p.title, developer: d.developer ?? p.developer, platforms: Array.from(new Set([...p.platforms, d.platform])) }));
+    // 연결한 게임이 바뀌면 이전 확인은 무효다
+    if (d.candidate && d.candidate.id !== claimed?.id) setProof(null);
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <nav aria-label={M.stepsLabel} className="flex flex-wrap gap-1.5">
+        {M.steps.map((label, i) => (
+          <a
+            key={label}
+            href={`#${SECTION_IDS[i]}`}
+            aria-current={active === i ? "step" : undefined}
+            className={cn("press rounded-full px-4 py-2 text-[13px] font-bold transition-colors", active === i ? "bg-ink text-on-ink" : "bg-surface text-mut shadow-hair hover:text-ink")}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div id={SECTION_IDS[0]} className="scroll-mt-[calc(var(--header-h)+16px)]">
+            <FindPanel stage={stage} onStage={setStage} onImported={onImported} detailId={SECTION_IDS[2]} />
+          </div>
+          <div id={SECTION_IDS[1]} className="scroll-mt-[calc(var(--header-h)+16px)]">
+            <ConfirmPanel
+              candidate={imported?.candidate ?? null}
+              claimed={claimed}
+              onClaim={(c) => {
+                if (c.id !== claimed?.id) setProof(null);
+                setClaimed(c);
+              }}
+              onUnclaim={() => {
+                setClaimed(null);
+                setProof(null);
+              }}
+              storeUrl={imported?.storeUrl ?? null}
+              maskedEmail={imported?.maskedEmail ?? null}
+              proof={proof}
+              onProof={setProof}
+            />
+          </div>
+          <div id={SECTION_IDS[2]} className="min-w-0 scroll-mt-[calc(var(--header-h)+16px)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-6">
+            <IndiePostForm outer={{ seed, seedKey, stage, gameId: claimed?.id ?? null, ownerProof: proof, seedImage, onPreview: setPreview }} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)]">
+          <Preview v={preview} stage={stage} coverUrl={coverUrl} />
+          {aside}
+        </div>
+      </div>
+    </div>
+  );
+}

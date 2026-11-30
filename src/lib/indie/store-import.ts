@@ -62,3 +62,24 @@ export function maskEmail(email: string): string {
   if (!domain) return email;
   return `${name.slice(0, 1)}***@${domain}`;
 }
+
+/**
+ * 스토어가 공유 제목에 붙이는 꼬리를 뗀다 — "클래시 오브 클랜 - Google Play 앱", "Game on the App Store", "Game by Studio"(itch).
+ * itch 의 "by 이름" 은 개발자 이름이라 따로 돌려준다
+ */
+export function cleanStoreTitle(raw: string, kind: StoreKind): { title: string; developer: string | null } {
+  let t = raw.replace(/^‎/, "").trim();
+  if (kind === "googleplay") t = t.replace(/\s*-\s*(Google Play 앱|Apps on Google Play|Google Play)$/i, "");
+  if (kind === "appstore") t = t.replace(/\s+(on the App Store|- App Store|App Store에서 제공하는.*)$/i, "");
+  if (kind === "itch") {
+    const m = /^(.*?)\s+by\s+(.+)$/i.exec(t);
+    if (m) return { title: m[1].trim(), developer: m[2].trim() };
+  }
+  return { title: t.trim(), developer: null };
+}
+
+/** 페이지의 구조화 데이터(JSON-LD)에서 만든 사람 이름(구글 플레이의 author.name) */
+export function jsonLdAuthor(html: string): string | null {
+  const m = /"author"\s*:\s*\{[^}]*?"name"\s*:\s*"([^"]+)"/.exec(html);
+  return m ? m[1] : null;
+}

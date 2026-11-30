@@ -18,7 +18,7 @@ import { sendMail } from "@/server/mail/send";
 import { displayTitle } from "@/server/services/games/mappers";
 import { searchShopGames } from "@/server/services/shop-games";
 import { INDIE_TAGLINE_MAX, type IndiePlatform } from "@/lib/indie/constants";
-import { maskEmail, OWNER_CODE_PREFIX, OWNER_MAIL_CODE_LENGTH, STORE_PLATFORM, steamAppId, storeKindOf, taglineFrom, type StoreKind } from "@/lib/indie/store-import";
+import { cleanStoreTitle, maskEmail, OWNER_CODE_PREFIX, OWNER_MAIL_CODE_LENGTH, STORE_PLATFORM, steamAppId, storeKindOf, taglineFrom, type StoreKind } from "@/lib/indie/store-import";
 import { STORE_IMPORT_MESSAGES as M } from "@/lib/indie/store-import-messages";
 
 /** "혹시 이 게임이세요?" 후보 한 장(목업 "새벽 강 / 개발자 정보 없음 | 플랫폼 정보 없음") */
@@ -77,17 +77,18 @@ export async function importStorePage(rawUrl: string): Promise<StoreImportDto> {
   const page = await loadPage(url, kind).catch(() => null);
   if (!page || !page.title) throw new Error(M.loadFailed);
   const description = page.description ? stripHtml(page.description) : null;
+  const cleaned = cleanStoreTitle(page.title, kind);
   const imageBytes = page.imageUrl ? await fetchStoreImage(page.imageUrl).catch(() => null) : null;
   const appId = kind === "steam" ? steamAppId(url) : null;
-  const candidate = (appId ? await gameBySteamId(appId) : null) ?? (await gameByTitle(page.title).catch(() => null));
+  const candidate = (appId ? await gameBySteamId(appId) : null) ?? (await gameByTitle(cleaned.title).catch(() => null));
   return {
     kind,
     storeUrl: url,
     platform: STORE_PLATFORM[kind],
-    title: page.title,
+    title: cleaned.title,
     tagline: description ? taglineFrom(description, INDIE_TAGLINE_MAX) : null,
     body: description,
-    developer: page.developer,
+    developer: page.developer ?? cleaned.developer,
     image: imageBytes ? { dataUrl: `data:${imageBytes.contentType};base64,${Buffer.from(imageBytes.bytes).toString("base64")}`, type: imageBytes.contentType } : null,
     maskedEmail: page.supportEmail ? maskEmail(page.supportEmail) : null,
     candidate,

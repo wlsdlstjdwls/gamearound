@@ -20,6 +20,9 @@ import { Pagination } from "@/components/pagination";
 import { ChevronLeftIcon, SearchIcon, TrophyIcon, GamepadIcon } from "@/components/ui/icons";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
+import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
+import { ScreenIntro } from "@/components/ui/screen-intro";
+import { buttonClass } from "@/components/ui/button";
 import { firstParam } from "@/lib/games-query";
 import { INDIE_MESSAGES as M } from "@/lib/indie/messages";
 import { INDIE_SEARCH_SCOPE_PARAM, type IndieSearchScope } from "@/lib/indie/query";
@@ -69,10 +72,20 @@ export default async function IndiePage({ searchParams }: Props) {
 
   const head = (
     // "내 게임 등록" 단추는 걷었다(2026-11-16 피드백 v11 #23 "내 게임 등록 중복") — 등록은 개발자 라운지의 내 게임 관리 한 곳에서 한다
-    <PageHead menuScreen title={M.listTitle}>
-      {/* 좁은 화면에서는 숨긴다(2026-11-20 사용자 "상단 문구 제거"). 메뉴 띠가 화면 이름을 말하고, 문구 한 줄이 첫 화면만 밀었다 */}
-        <p className="text-[14px] text-mut max-sm:hidden">{M.lead}</p>
-    </PageHead>
+    <>
+      {/* 머리는 인디게임 허브와 같은 꼴(2026-11-30 사용자 "상단에 이 구조로 다른 화면들도") */}
+      <PageHead menuScreen hideTitle title={M.listTitle} />
+      <ScreenIntro
+          eyebrow={INTRO.all.eyebrow}
+          headline={INTRO.all.headline}
+          lead={INTRO.all.lead}
+          action={
+            <Link href={ROUTES.indieNew} className={buttonClass({ size: "sm" })}>
+              {INTRO.action}
+            </Link>
+          }
+        />
+    </>
   );
   // DB 가 안 열린 날: 제목은 세우고 목록 자리에만 안내를 둔다(components/db-unavailable)
   if (loaded === DB_DOWN) {

@@ -18,3 +18,20 @@ export function ScreenIntro({ eyebrow, headline, lead, action, className }: { ey
     </div>
   );
 }
+
+/**
+ * 화면 머리 문장의 뼈대 — 실물과 같은 세 층(이름표 12.5, 제목 21/26, 설명 한 줄)과 오른쪽 단추(36).
+ * 이 꼴을 쓰는 화면의 loading 이 같이 쓴다(뼈대는 실물과 같게)
+ */
+export function ScreenIntroSkeleton({ action = true }: { action?: boolean }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="skeleton block h-[18px] w-20 rounded" />
+        <span className="skeleton block h-[26px] w-[min(420px,85%)] rounded sm:h-[33px]" />
+        <span className="skeleton block h-[22px] w-[min(560px,95%)] rounded" />
+      </div>
+      {action && <span className="skeleton block h-9 w-[120px] shrink-0 rounded-[var(--radius-sm)]" />}
+    </div>
+  );
+}

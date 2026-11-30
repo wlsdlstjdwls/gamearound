@@ -4,13 +4,9 @@
 import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import { IndieCardSkeleton } from "@/components/indie/indie-card-skeleton";
 import { Bone, SkeletonPage } from "@/components/ui/skeleton";
+import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
 
-const HEAD = (
-  <div className="flex items-center justify-between gap-3">
-    <Bone className="h-[18px] w-72 max-w-[60%]" />
-    <Bone className="h-9 w-28 rounded-xl" />
-  </div>
-);
+const HEAD = <ScreenIntroSkeleton />;
 
 function SectionHeadBone() {
   return <Bone className="h-[22px] w-40" />;
@@ -46,7 +42,7 @@ export function IndieHubSkeleton() {
 export function LadderSkeleton() {
   return (
     <SkeletonPage gap={24}>
-      <Bone className="h-[18px] w-[min(560px,90%)]" />
+      <ScreenIntroSkeleton action={false} />
       <div className="flex flex-col gap-2.5">
         {Array.from({ length: 4 }).map((_, i) => (
           <Bone key={i} className="h-[180px] rounded-[var(--radius-md)] lg:h-[120px]" />

@@ -9,6 +9,7 @@ import { ROUTES } from "@/lib/routes";
 import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import { IndieCardSkeleton } from "@/components/indie/indie-card-skeleton";
 import { Bone, SkeletonPage } from "@/components/ui/skeleton";
+import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
 
 const SKELETON_CARDS = 8; // 4열 두 줄 — 첫 화면만 채우면 된다
 
@@ -17,13 +18,8 @@ export default function IndieLoading() {
   if (pathname === ROUTES.indieHub) return <IndieHubSkeleton />;
   return (
     <SkeletonPage gap={20}>
-      {/* 좁은 화면은 제목도 설명도 숨긴다(indie/page) — 머리 자리를 통째로 걷는다 */}
-      <div className="flex flex-col gap-2.5 max-sm:hidden">
-        <Bone className="h-8 w-48" />
-        <div className="flex h-[21px] items-center">
-          <Bone className="h-4 w-72 max-w-full" />
-        </div>
-      </div>
+      {/* 머리는 허브와 같은 꼴(이름표, 제목, 설명, 단추) — 2026-11-30 실물 따라 바꿨다 */}
+      <ScreenIntroSkeleton />
       <Bone className="h-[106px] rounded-[var(--radius-md)] sm:h-[67px]" />
       {/* 검색칸 줄 — 좁은 화면(650 이하)은 화면처럼 걷는다(머리띠 칸이 인디를 찾는다, components/search-box) */}
       <div className="flex justify-end max-tab:hidden">

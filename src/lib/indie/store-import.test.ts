@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstMailto, maskEmail, steamAppId, storeKindOf, taglineFrom } from "@/lib/indie/store-import";
+import { cleanStoreTitle, firstMailto, jsonLdAuthor, maskEmail, steamAppId, storeKindOf, taglineFrom } from "@/lib/indie/store-import";
 
 describe("스토어 주소 판정", () => {
   it("네 스토어만 받는다", () => {
@@ -29,4 +29,13 @@ describe("불러오기 도우미", () => {
     expect(taglineFrom(long, 40)).toBe("첫 문장이에요.");
   });
   it("메일 가운데를 가린다", () => expect(maskEmail("dev@studio.com")).toBe("d***@studio.com"));
+});
+
+describe("스토어 제목 꼬리 떼기", () => {
+  it("스토어마다 붙는 꼬리", () => {
+    expect(cleanStoreTitle("클래시 오브 클랜 - Google Play 앱", "googleplay").title).toBe("클래시 오브 클랜");
+    expect(cleanStoreTitle("Monument Valley on the App Store", "appstore").title).toBe("Monument Valley");
+    expect(cleanStoreTitle("Celeste Classic by Maddy Thorson", "itch")).toEqual({ title: "Celeste Classic", developer: "Maddy Thorson" });
+  });
+  it("JSON-LD 의 만든 사람", () => expect(jsonLdAuthor('{"author":{"@type":"Person","name":"Supercell","url":"x"}}')).toBe("Supercell"));
 });

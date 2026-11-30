@@ -20,6 +20,9 @@ import { FadeImage } from "@/components/ui/fade-image";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
+import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
+import { ScreenIntro } from "@/components/ui/screen-intro";
+import { buttonClass } from "@/components/ui/button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { FameIntro } from "@/components/indie/fame-intro";
 import { MonthStepper } from "@/components/indie/month-stepper";
@@ -220,10 +223,18 @@ export default async function HallOfFamePage({ searchParams }: Props) {
 
   return (
     <Page gap={20}>
-      <PageHead menuScreen title={M.hofTitle}>
-        {/* 좁은 화면에서는 숨긴다(2026-11-20 사용자 "상단 문구 제거"). 메뉴 띠가 화면 이름을 말하고, 문구 한 줄이 첫 화면만 밀었다 */}
-        <p className="text-[14px] text-mut max-sm:hidden">{M.hofHeadLead}</p>
-      </PageHead>
+      {/* 머리는 인디게임 허브와 같은 꼴(2026-11-30 사용자 "상단에 이 구조로 다른 화면들도") */}
+      <PageHead menuScreen hideTitle title={M.hofTitle} />
+      <ScreenIntro
+          eyebrow={INTRO.hallOfFame.eyebrow}
+          headline={INTRO.hallOfFame.headline}
+          lead={INTRO.hallOfFame.lead}
+          action={
+            <Link href={ROUTES.indieNew} className={buttonClass({ size: "sm" })}>
+              {INTRO.action}
+            </Link>
+          }
+        />
       <NavPendingScope>
         {/* 좁은 화면: 탭과 달 고르기를 흰 판 하나에 묶는다(2026-11-20 사용자 "상단 탭도 불편, 날짜 이동도 어색"). 전에는 알약 둘과
             폭이 반쯤인 달 상자가 따로 떠서 무엇이 무엇을 바꾸는지 한 덩어리로 안 읽혔다. 탭은 반반 나눈 칸, 달은 판 폭을 다 쓰는 한 줄이다.

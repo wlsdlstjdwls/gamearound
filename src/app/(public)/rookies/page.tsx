@@ -2,10 +2,14 @@
 // 점수는 lib/indie/fame 머리 주석. 카드마다 "N일 전 등록" 딱지를 제목 앞에 붙인다(목업 indRec). 아래 각주가 뽑는 기준을 말한다.
 import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { IndieCard } from "@/components/indie/indie-card";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { EmptyState } from "@/components/empty-state";
 import { Page, PageHead } from "@/components/ui/page";
+import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
+import { ScreenIntro } from "@/components/ui/screen-intro";
 import { Tag } from "@/components/ui/tag";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { FAME_MESSAGES as M } from "@/lib/indie/fame";
@@ -26,10 +30,18 @@ export default async function RookiesPage() {
   const rookies = await nullIfDbUnavailable(listRookies());
   return (
     <Page gap={22}>
-      <PageHead menuScreen title={M.rookieTitle}>
-        {/* 좁은 화면에서는 숨긴다(2026-11-20 사용자 "상단 문구 제거"). 메뉴 띠가 화면 이름을 말하고, 문구 한 줄이 첫 화면만 밀었다 */}
-        <p className="text-[14px] text-mut max-sm:hidden">{M.rookieLead}</p>
-      </PageHead>
+      {/* 머리는 인디게임 허브와 같은 꼴(2026-11-30 사용자 "상단에 이 구조로 다른 화면들도") */}
+      <PageHead menuScreen hideTitle title={M.rookieTitle} />
+      <ScreenIntro
+          eyebrow={INTRO.rookies.eyebrow}
+          headline={INTRO.rookies.headline}
+          lead={INTRO.rookies.lead}
+          action={
+            <Link href={ROUTES.indieNew} className={buttonClass({ size: "sm" })}>
+              {INTRO.action}
+            </Link>
+          }
+        />
       {!rookies ? (
         <DbUnavailable retryHref={ROUTES.rookies} />
       ) : rookies.length === 0 ? (

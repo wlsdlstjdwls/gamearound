@@ -173,6 +173,16 @@ export const LADDER_MESSAGES = {
   regItems: ["승인 후 이번 달 순위에 참여", "개발일지, 질문 게시판 이용", "내 게임 관리에서 순위, 통계 확인", "승인 후 인디 게임 목록에 노출"],
 } as const;
 
+/**
+ * 인디 게임 메뉴 화면 머리(허브와 같은 꼴: 이름표, 큰 제목, 설명, 오른쪽 "내 게임 올리기"). 2026-11-30 사용자 "상단에 이 구조로 다른 화면들도"
+ */
+export const INDIE_SCREEN_INTROS = {
+  hallOfFame: { eyebrow: "명예의 전당", headline: "플레이어 반응으로 뽑은 이번 달 주목작", lead: "매달 플레이어 반응이 가장 뜨거웠던 인디 게임을 소개해요. 1위는 역대 선정작에 올라요." },
+  rookies: { eyebrow: "슈퍼루키", headline: `승인 ${ROOKIE_WINDOW_DAYS}일 안의 신작 중 반응 좋은 ${ROOKIE_LIMIT}개`, lead: "찜, 댓글, 조회 반응으로 5분마다 다시 골라요. 슈퍼루키 자리는 돈으로 살 수 없어요." },
+  all: { eyebrow: "모든 인디 게임", headline: "손전등에 등록된 모든 인디 게임", lead: "개발자가 직접 올리고 운영진이 확인한 인디 게임이에요. 출시 전 게임도 함께 있어요." },
+  action: "내 게임 올리기",
+} as const;
+
 /** 내 게임 관리 "다음에 할 일"(components/indie/ladder/next-actions) */
 export const NEXT_ACTION_MESSAGES = {
   title: "다음에 할 일",

@@ -2,14 +2,15 @@
 // 머리(설명 + "테스트 모집하기", menuScreen leadRow) | 왼쪽: 거르기 칩 셋, 카드 2열 | 오른쪽(340): 모집하기 판, 방금 올라온 피드백.
 // 카드 아래 모집 이름, 막대, "피드백 | 마감" 줄은 카드 뼈대에 붙여 그린다. 맨 위 광고 마디는 걸린 것이 있을 때만 서서 그리지 않는다.
 import { IndieCardSkeleton } from "@/components/indie/indie-card-skeleton";
-import { Bone, PageHeadSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { Bone, SkeletonPage } from "@/components/ui/skeleton";
+import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
 
 const SKELETON_CARDS = 4; // 2열 두 줄
 
 export default function PlaytestsLoading() {
   return (
     <SkeletonPage gap={22}>
-      <PageHeadSkeleton menuScreen leadRow leadLines={2} width="w-36" desc={1} action="w-[112px]" />
+      <ScreenIntroSkeleton />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex gap-1.5">

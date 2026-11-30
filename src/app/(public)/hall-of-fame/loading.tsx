@@ -1,6 +1,7 @@
 // 명예의 전당 뼈대 — 기본 화면(이번 달 주목작)을 닮게: 제목과 설명, 탭 둘 + 달 고르기, 1위 큰 판과 2, 3위 카드(1.9 : 1 : 1),
 // 4~10위 줄(순위, 작은 커버, 제목과 회색 줄, 오른쪽 변동). "내 게임은 지금" 카드는 개발자 본인에게만 서서 그리지 않는다.
-import { Bone, ChipsSkeleton, PageHeadSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { Bone, ChipsSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
 
 /** 4~10위 — 1~3위를 뺀 TOP 10 의 나머지 */
 const REST_ROWS = 7;
@@ -9,7 +10,7 @@ const PODIUM = 2; // 2위, 3위
 export default function HallOfFameLoading() {
   return (
     <SkeletonPage gap={20}>
-      <PageHeadSkeleton menuScreen width="w-36" desc={1} phoneDesc={false} />
+      <ScreenIntroSkeleton />
       {/* 좁은 화면: 탭(반반 칸)과 달 고르기가 흰 판 하나에 묶인다(page 주석). 높이는 390px 실측 114px(2026-11-20) */}
       <Bone className="h-[114px] w-full rounded-[var(--radius-panel)] md:hidden" />
       <div className="hidden md:flex md:flex-row md:items-center md:justify-between">

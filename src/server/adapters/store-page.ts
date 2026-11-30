@@ -6,6 +6,7 @@
 // 소유 확인(인증 코드 한 줄)은 페이지 본문 전체에서 코드를 찾아야 해서 HTML 원문도 돌려준다.
 import { STEAM_APPDETAILS_URL } from "@/server/adapters/steam/constants";
 import { parsePageMeta } from "@/server/adapters/og-meta";
+import { firstMailto, jsonLdAuthor } from "@/lib/indie/store-import";
 import { createHttpClient } from "./http";
 
 /** 스토어가 늦으면 기다리지 않는다 — 등록 폼에서 사람이 단추를 누르고 기다리는 요청이다 */
@@ -59,8 +60,8 @@ export async function fetchHtmlStorePage(url: string): Promise<StorePage | null>
   if (!res.ok) return null;
   const html = await res.text();
   const meta = parsePageMeta(html, url);
-  const mail = /mailto:([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/.exec(html)?.[1] ?? null;
-  return { title: meta.title, description: meta.description, developer: null, imageUrl: meta.imageUrl, supportEmail: mail, text: html };
+  const mail = firstMailto(html);
+  return { title: meta.title, description: meta.description, developer: jsonLdAuthor(html), imageUrl: meta.imageUrl, supportEmail: mail, text: html };
 }
 
 /** 대표 그림 바이트. 그림이 아니거나 너무 크면 null */
