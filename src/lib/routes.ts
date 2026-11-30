@@ -85,6 +85,11 @@ export const ROUTES = {
   shopsAdmin: "/shops/admin",
   /** 인디 홍보 — 개발자가 직접 쓰는 소개 글. 공개 목록과 상세는 누구나, 쓰기와 내 글은 로그인 */
   indie: "/indie",
+  /**
+   * 인디게임 허브(2026-11-30 라운지 고도화 기획안 v0.3 화면 6). 인디 게임 메뉴의 첫 화면이다.
+   * /indie/<slug> 와 겹치지 않는 이유: 인디 글 slug 는 늘 무작위 꼬리(INDIE_SLUG_SUFFIX_LENGTH)가 붙어 "hub" 한 낱말이 될 수 없다
+   */
+  indieHub: "/indie/hub",
   indieNew: "/indie/new",
   indieMine: "/indie/mine",
   /** 내 게임 통계(2026-10-27). /indie/mine/[id] 는 uuid 라 낱말 "stats" 와 부딪히지 않는다 */
@@ -117,6 +122,8 @@ export const ROUTES = {
   /** 인원 모집, 개발 팁(2026-11-18 라운지 시안 C, 기획서 v2 "개발 팁, 인원 모집") */
   loungeRecruits: "/lounge/recruits",
   loungeTips: "/lounge/tips",
+  /** 성장 사다리(2026-11-30 라운지 고도화 기획안 v0.3 화면 3) — 입장부터 명예의 전당까지 조건과 혜택 한 장 */
+  loungeLadder: "/lounge/ladder",
   /** 라운지 글 전체(기획서 S-17) */
   loungeAll: "/lounge/all",
   /** 내 라운지 글에 달린 댓글 모아 보기(2026-10-28, 라운지 홈 현황의 "새 댓글" 칸이 연다) */

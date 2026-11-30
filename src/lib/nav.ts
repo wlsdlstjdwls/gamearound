@@ -77,8 +77,11 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "indie",
     label: "인디 게임",
-    href: ROUTES.hallOfFame,
+    // 메뉴를 누르면 허브가 먼저 열린다(2026-11-30 라운지 고도화 기획안 v0.3 화면 6). 전에는 명예의 전당이 첫 칸이라
+    // 단계가 섞여 보였다 — 허브가 네 단계를 한 화면에 요약하고, 칸 순서는 높은 단계부터다
+    href: ROUTES.indieHub,
     subs: [
+      { label: "인디게임 허브", href: ROUTES.indieHub },
       { label: "명예의 전당", href: ROUTES.hallOfFame, childQueries: [{ parent: ROUTES.indie, query: { [INDIE_FROM_PARAM]: INDIE_FROM.hallOfFame } }] },
       { label: "슈퍼루키", href: ROUTES.rookies, childQueries: [{ parent: ROUTES.indie, query: { [INDIE_FROM_PARAM]: INDIE_FROM.rookies } }] },
       // 공개된 인디 게임 전체(/indie). 라운지에 "내가 만든 게임" 으로 서 있었지만 남의 게임도 들어 있는 목록이라
@@ -100,8 +103,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       { label: "개발일지", href: ROUTES.loungeDevlogs },
       { label: "질문/피드백", href: ROUTES.loungeQna },
       // 인원 모집, 개발 팁 탭은 숨겼다(2026-11-18, lib/community/constants 의 HIDDEN_POST_CATEGORIES)
-      // 플레이테스트는 메뉴에서 걷었다(2026-11-16 사용자 "플레이테스트 메뉴도 숨겨줘"). 화면(/playtests)과 모집 글은 남는다 —
-      // 숨긴다 ≠ 지운다. 되살리려면 이 자리에 { label: "플레이테스트", href: ROUTES.playtests } 를 다시 세운다
+      // 플레이테스트를 되살리고 성장 사다리를 더했다(2026-11-30 라운지 고도화 기획안 v0.3 화면 2, 3, 사용자 "기획서대로").
+      // 11-16 에는 메뉴에서 걷었었다. 인원 모집, 개발 팁은 기획안 메뉴에 없어 그대로 숨긴다
+      { label: "플레이테스트", href: ROUTES.playtests },
+      { label: "성장 사다리", href: ROUTES.loungeLadder },
       // 등록현황(/indie/mine)과 내 게임 통계(/indie/mine/stats)는 한 칸이다(2026-10-28 메뉴 정리). 둘 다 내 게임을 돌보는 화면이라
       // 띠에 따로 서면 같은 일이 두 칸이었다. 두 화면 사이는 머리의 탭(components/indie/mine-tabs)으로 오간다.
       // 통계, 플레이테스트 관리, 광고 걸기, 요금, 결제는 모두 /indie/mine 아래라 가장 긴 경로 규칙으로 이 칸이 켜진다

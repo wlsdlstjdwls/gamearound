@@ -13,6 +13,7 @@
 import { usePathname } from "next/navigation";
 import { PostBoardSkeleton } from "@/components/community/skeleton";
 import { LoungeHomeSkeleton } from "@/components/lounge/home-skeleton";
+import { LadderSkeleton } from "@/components/indie/ladder/skeletons";
 import { LOUNGE_CATEGORIES } from "@/lib/community/constants";
 import { ROUTES } from "@/lib/routes";
 
@@ -22,5 +23,7 @@ const LEAD_LINES: Record<string, number> = { [ROUTES.loungeAll]: 1, [ROUTES.loun
 export default function Loading() {
   const pathname = usePathname();
   if (pathname === ROUTES.lounge) return <LoungeHomeSkeleton />;
+  // 성장 사다리는 게시판이 아니다(2026-11-30). 정적 화면이라 거의 안 뜨지만, 뜨면 글 목록 뼈대가 아니라 단계 판 넷이다
+  if (pathname === ROUTES.loungeLadder) return <LadderSkeleton />;
   return <PostBoardSkeleton menu={LOUNGE_CATEGORIES.length + 1} menuScreen leadLines={LEAD_LINES[pathname] ?? 1} />;
 }

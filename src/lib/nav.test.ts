@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSubScreen, resolveNav, trailKind } from "@/lib/nav";
+import { isSubScreen, NAV_SECTIONS, resolveNav, trailKind } from "@/lib/nav";
 
 const q = (s = "") => new URLSearchParams(s);
 
@@ -13,6 +13,12 @@ describe("resolveNav", () => {
     const r = resolveNav("/games/elden-ring", q());
     expect(r.section?.key).toBe("explore");
     expect(r.sub).toBeNull();
+  });
+
+  it("라운지 고도화 칸: 허브, 플레이테스트, 성장 사다리(2026-11-30)", () => {
+    expect([resolveNav("/indie/hub", q()).section?.key, resolveNav("/indie/hub", q()).sub?.label]).toEqual(["indie", "인디게임 허브"]);
+    expect([resolveNav("/playtests", q()).section?.key, resolveNav("/playtests", q()).sub?.label]).toEqual(["lounge", "플레이테스트"]);
+    expect(resolveNav("/lounge/ladder", q()).sub?.label).toBe("성장 사다리");
   });
 
   it("긴 경로가 이긴다: /indie/mine 은 내 게임 관리", () => {
@@ -66,8 +72,9 @@ describe("개발자 라운지 칸", () => {
     expect(resolveNav("/lounge/devlogs", q()).sub?.label).toBe("개발일지");
     expect(resolveNav("/lounge/qna", q()).sub?.label).toBe("질문/피드백");
   });
-  it("플레이테스트는 메뉴에 서지 않는다(2026-11-16 숨김)", () => {
-    expect(resolveNav("/playtests", q()).sub?.label).not.toBe("플레이테스트");
+  it("인원 모집, 개발 팁은 띠에 서지 않는다(2026-11-30 기획안대로)", () => {
+    const lounge = NAV_SECTIONS.find((s) => s.key === "lounge");
+    expect(lounge?.subs.map((s) => s.label)).toEqual(["라운지 홈", "개발일지", "질문/피드백", "플레이테스트", "성장 사다리", "내 게임 관리"]);
   });
 });
 
