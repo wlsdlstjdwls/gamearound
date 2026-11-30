@@ -16,7 +16,6 @@ export default function RookiesLoading() {
           <IndieCardSkeleton key={i} />
         ))}
       </div>
-      <Bone className="h-3.5 w-80 max-w-full" />
     </SkeletonPage>
   );
 }

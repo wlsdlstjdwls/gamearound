@@ -56,7 +56,6 @@ export default async function RookiesPage() {
           ))}
         </ul>
       )}
-      <p className="text-[12px] text-dim">{M.rookieFootnote}</p>
       {/* 참여 권유(components/ui/invite-panel) — 게임이 적을 때 아래가 비어 보이지 않게, 다음 행동 하나를 권한다 */}
       <InvitePanel
         icon={<SproutIcon size={26} />}
