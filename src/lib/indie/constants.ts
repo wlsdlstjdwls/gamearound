@@ -1,7 +1,10 @@
 // 인디 홍보 축의 수치와 고정 목록 한 곳 — AGENTS §2. 화면, 검증, 서비스가 같은 값을 본다.
 
-/** 개발 단계 순서. 거르기 칩과 폼 라디오가 이 순서로 선다 — 아직 먼 것부터 나온 것 순 */
-export const INDIE_STAGES = ["in_development", "demo", "early_access", "released"] as const;
+/**
+ * 개발 단계 순서. 거르기 칩과 폼 라디오가 이 순서로 선다 — 아직 먼 것부터 나온 것 순.
+ * 앞서 해보기(early_access)는 2026-12-03 걷었다(사용자 "앞서 해보기 없애기로 했었음"). 이미 그 단계였던 글은 0122 가 옮겼고 DB enum 에서도 뺐다
+ */
+export const INDIE_STAGES = ["in_development", "demo", "released"] as const;
 
 /**
  * 플랫폼 키. games 의 platformEnum 을 안 쓰는 이유: 저쪽은 우리가 수집하는 스토어 축이라

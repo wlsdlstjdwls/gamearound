@@ -4,21 +4,18 @@ import { storeLinkPlatform, type IndieGenre, type IndieLinkKind, type IndiePlatf
 import type { IndieSearchScope } from "./query";
 
 /**
- * 개발 단계를 고를 때 한 줄 설명(2026-10-28, 사용자: "데모 공개랑 앞서 해보기 차이는?"). 코드가 두 단계를 다르게 다루는 곳은 없다 —
- * 거르기와 배지 글자만 다르다. 그래서 고르는 사람이 헷갈리지 않게 업계에서 쓰는 뜻을 적는다: 데모는 일부를 무료로 맛보는 판,
- * 앞서 해보기는 완성 전 본편을 먼저 사서 하는 판(스팀 Early Access).
+ * 개발 단계를 고를 때 한 줄 설명(2026-10-28). 고르는 사람이 헷갈리지 않게 업계에서 쓰는 뜻을 적는다: 데모는 일부를 무료로 맛보는 판.
+ * 앞서 해보기 단계는 2026-12-03 걷었다(lib/indie/constants 의 INDIE_STAGES).
  */
 export const INDIE_STAGE_HINT: Record<IndieStage, string> = {
   in_development: "아직 해 볼 수 있는 판이 없어요",
   demo: "일부를 무료로 먼저 해 볼 수 있어요",
-  early_access: "완성 전 본편을 먼저 살 수 있어요",
   released: "정식으로 나왔어요",
 };
 
 export const INDIE_STAGE_LABEL: Record<IndieStage, string> = {
   in_development: "개발 중",
   demo: "데모 공개",
-  early_access: "앞서 해보기",
   released: "출시",
 };
 

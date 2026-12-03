@@ -13,8 +13,8 @@ import { relations } from "drizzle-orm";
 import { auditColumns } from "./audit";
 import { games, users } from "./schema";
 
-/** 개발 단계. 화면 배지와 목록 거르기가 이 값을 본다 */
-export const indieStageEnum = pgEnum("indie_stage", ["in_development", "demo", "early_access", "released"]);
+/** 개발 단계. 화면 배지와 목록 거르기가 이 값을 본다. 앞서 해보기(early_access)는 2026-12-03 걷었다(0122) */
+export const indieStageEnum = pgEnum("indie_stage", ["in_development", "demo", "released"]);
 /**
  * published 가 기본이다. hidden 은 관리자 숨김과 신고 누적 자동 숨김 둘 다다 — 사유(statusReason)로 가른다.
  * 지우기는 상태가 아니라 행 삭제다(올린 사람이 지우면 남길 이유가 없다).
