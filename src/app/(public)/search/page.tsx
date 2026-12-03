@@ -21,6 +21,7 @@ import { recordSearchMiss } from "@/server/services/search-misses";
 import { GameCard } from "@/components/game-card";
 import { GameListCard } from "@/components/game-list-card";
 import { EmptyState } from "@/components/empty-state";
+import { SearchIcon } from "@/components/ui/icons";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { Page, PageHead } from "@/components/ui/page";
@@ -81,6 +82,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 function ReportBlock({ q, empty }: { q: string; empty: boolean }) {
   return (
     <EmptyState
+      icon={<SearchIcon size={22} />}
       title={empty ? M.missTitle : M.reportTitle}
       description={empty ? M.missBody : M.reportBody}
       action={{ href: `${ROUTES.game}?q=${encodeURIComponent(q)}`, label: M.listAction }}
@@ -99,7 +101,7 @@ export default async function SearchPage({ searchParams }: Props) {
     return (
       <Page gap={20}>
         <PageHead title={M.title} />
-        <EmptyState title={M.emptyQueryTitle} description={M.emptyQueryBody} action={{ href: ROUTES.game, label: M.emptyQueryAction }} />
+        <EmptyState icon={<SearchIcon size={22} />} title={M.emptyQueryTitle} description={M.emptyQueryBody} action={{ href: ROUTES.game, label: M.emptyQueryAction }} />
       </Page>
     );
   }

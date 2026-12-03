@@ -137,12 +137,13 @@ export function ChipLink({ active = false, size, className, compact, outline, ch
 type ChipButtonProps = ComponentProps<"button"> & {
   active?: boolean;
   size?: ChipSize;
+  outline?: boolean;
 };
 
 /** 버튼 칩 — 상태가 컴포넌트 안에 있는 경우(차트 기간 등) */
-export function ChipButton({ active = false, size, className, type = "button", children, ...rest }: ChipButtonProps) {
+export function ChipButton({ active = false, size, className, outline, type = "button", children, ...rest }: ChipButtonProps) {
   return (
-    <button type={type} aria-pressed={active} className={chipClass({ active, size, className })} {...rest}>
+    <button type={type} aria-pressed={active} className={chipClass({ active, size, className, outline })} {...rest}>
       {children}
     </button>
   );

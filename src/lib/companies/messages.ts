@@ -4,8 +4,8 @@ export const COMPANY_CLAIM_MESSAGES = {
   claimLink: "이 회사 관계자인가요? 회사 정보 관리 신청",
   claimTitle: "회사 정보 관리 신청",
   /** 이미 고칠 수 있는 사람(승인된 관계자, 관리자)에게 */
-  claimLeadManager: (name: string) => `${name} 정보를 직접 고칠 수 있어요`,
-  claimLead: (name: string) => `${name} 관계자라면 회사 소개, 로고, 사이트를 직접 고칠 수 있어요. 확인을 거쳐 승인해 드려요`,
+  claimLeadManager: (name: string) => `${name} 정보를 직접 수정할 수 있어요`,
+  claimLead: (name: string) => `${name} 관계자라면 회사 소개, 로고, 사이트를 직접 수정할 수 있어요. 확인을 거쳐 승인해 드려요`,
   contactNameLabel: "담당자 이름",
   contactTitleLabel: "직함",
   contactEmailLabel: "연락 메일",
@@ -19,8 +19,8 @@ export const COMPANY_CLAIM_MESSAGES = {
   withdrawConfirm: "신청을 취소할까요?",
   withdrawn: "신청을 취소했어요",
   statusPending: "확인 중이에요",
-  statusApproved: "승인됐어요. 이제 회사 정보를 고칠 수 있어요",
-  statusRejected: "반려됐어요. 고쳐서 다시 신청할 수 있어요",
+  statusApproved: "승인됐어요. 이제 회사 정보를 수정할 수 있어요",
+  statusRejected: "반려됐어요. 내용을 수정해서 다시 신청할 수 있어요",
   tagPending: "확인 중",
   tagApproved: "승인",
   tagRejected: "반려",
@@ -39,7 +39,7 @@ export const COMPANY_CLAIM_MESSAGES = {
 
 export const COMPANY_MANAGE_MESSAGES = {
   title: "회사 정보 수정하기",
-  lead: "고친 칸은 자동 수집이 덮어쓰지 않아요",
+  lead: "수정한 칸은 자동 수집이 덮어쓰지 않아요",
   nameKoLabel: "한글 이름",
   descriptionLabel: "회사 소개",
   websiteLabel: "공식 사이트",
@@ -55,7 +55,7 @@ export const COMPANY_MANAGE_MESSAGES = {
   saved: "저장했어요",
   yearInvalid: "설립 연도를 확인해 주세요",
   countryInvalid: "나라를 목록에서 골라 주세요",
-  forbidden: "이 회사 정보를 고칠 권한이 없어요",
+  forbidden: "이 회사 정보를 수정할 권한이 없어요",
 } as const;
 
 export const COMPANY_CLAIM_ADMIN_MESSAGES = {

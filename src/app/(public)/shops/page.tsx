@@ -9,6 +9,7 @@ import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { StoreIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/pagination";
 import { CtaTile } from "@/components/ui/cta-tile";
 import { Page, PageHead } from "@/components/ui/page";
@@ -90,7 +91,7 @@ export default async function ShopsPage({ searchParams }: Props) {
           "아직 없어요" 판 하나보다 첫 매장이 설 자리를 보여 주는 편이 매장주에게 다음 행동을 준다 */}
       <PendingRegion>
       {q && result.items.length === 0 ? (
-        <EmptyState title={M.empty} action={{ href: ROUTES.business, label: M.emptyAction }} />
+        <EmptyState icon={<StoreIcon size={22} />} title={M.empty} action={{ href: ROUTES.business, label: M.emptyAction }} />
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((shop, i) => (

@@ -5,7 +5,7 @@
 
 export const STAFF_MESSAGES = {
   title: "직원",
-  lead: "함께 매장을 관리할 사람이에요. 누가 무엇을 고쳤는지는 사람마다 따로 남아요.",
+  lead: "함께 매장을 관리할 사람이에요. 누가 무엇을 바꿨는지는 사람마다 따로 남아요.",
   openStaff: "직원",
   openListings: "판매 목록",
   membersTitle: "함께하는 사람",

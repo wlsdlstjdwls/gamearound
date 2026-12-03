@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { CalendarIcon, ChevronLeftIcon, XIcon } from "@/components/ui/icons";
 import { daysInMonth, isOutOfRange, monthGrid, parseIsoDate, shiftDay, shiftMonth, toIsoDate, todayIsoKst, weekdayOf, type YearMonth } from "@/lib/calendar";
 import { DATE_FIELD_MESSAGES as M } from "@/lib/messages/date-field";
+import { pageZoom, unzoom } from "@/lib/page-zoom";
 
 /** 펼친 판의 폭(px). 날 칸 40px 일곱 + 안쪽 여백 */
 const PANEL_W = 300;
@@ -126,7 +127,7 @@ export function DateField({
     const measure = (e?: Event) => {
       if (e && panelRef.current?.contains(e.target as Node)) return;
       const r = button.getBoundingClientRect();
-      const left = Math.max(EDGE, Math.min(r.left, window.innerWidth - panelW - EDGE));
+      const left = Math.max(EDGE, Math.min(r.left, window.innerWidth - panelW * pageZoom() - EDGE));
       const below = window.innerHeight - r.bottom;
       const up = below < PANEL_H && r.top > below;
       const next: Place = up ? { left, bottom: window.innerHeight - r.top + PANEL_GAP } : { left, top: r.bottom + PANEL_GAP };
@@ -202,7 +203,8 @@ export function DateField({
       role="dialog"
       aria-label={label}
       onKeyDown={onPanelKey}
-      style={place ? { position: "fixed", left: place.left, top: place.top, bottom: place.bottom, width: panelW } : { width: panelW }}
+      // 잰 값은 확대가 걸린 화면 좌표라 배율로 나눈다(lib/page-zoom, 셀렉트와 같은 까닭)
+      style={place ? { position: "fixed", left: unzoom(place.left), top: place.top === undefined ? undefined : unzoom(place.top), bottom: place.bottom === undefined ? undefined : unzoom(place.bottom), width: panelW } : { width: panelW }}
       className={cn(
         "animate-scale-in z-50 rounded-[var(--radius-md)] bg-surface shadow-3 ring-1 ring-line",
         dense ? "p-2" : "p-3",

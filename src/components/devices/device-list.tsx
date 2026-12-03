@@ -12,6 +12,7 @@ import { DEVICE_MESSAGES, OS_FAMILY_LABEL } from "@/lib/games/messages";
 import { formatSizeMb } from "@/lib/format";
 import type { DeviceDto } from "@/server/services/devices";
 import { EmptyNote } from "@/components/empty-state";
+import { MonitorIcon } from "@/components/ui/icons";
 
 export type DeviceWithNames = DeviceDto & { cpuName: string | null; gpuName: string | null };
 
@@ -36,7 +37,7 @@ export function DeviceList({
 
   return (
     <div className="flex flex-col gap-4">
-      {devices.length === 0 && !adding && <EmptyNote>{DEVICE_MESSAGES.empty}</EmptyNote>}
+      {devices.length === 0 && !adding && <EmptyNote icon={<MonitorIcon size={17} />}>{DEVICE_MESSAGES.empty}</EmptyNote>}
 
       <ul className="flex flex-col gap-3">
         {devices.map((d) => (

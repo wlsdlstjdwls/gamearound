@@ -28,9 +28,9 @@ export const CODE_REGISTRY = {
   PROMO_SOURCE: { name: "광고 출처", description: "광고가 걸린 길(결제, 멤버십, 직접 걸기)", defaults: PROMO_SOURCE_LABEL },
   BOOST_STATE: { name: "광고 노출 상태", description: "광고노출관리의 진행 상태", defaults: BOOST_STATE_LABEL },
   QUALITY_RULE: { name: "데이터 점검 규칙", description: "데이터오류관리의 구분", defaults: QUALITY_RULE_LABEL },
-  UPGRADE_KIND: { name: "업그레이드 종류", description: "게임 고치기의 업그레이드 탭", defaults: UPGRADE_KIND_LABEL },
-  MATCHED_BY: { name: "스토어 연결 방식", description: "게임 고치기의 스토어 연결 탭", defaults: MATCHED_BY_LABEL },
-  SYNC_STATUS: { name: "수집 결과", description: "수집현황, 수집이력조회, 게임 고치기", defaults: SYNC_STATUS_LABEL },
+  UPGRADE_KIND: { name: "업그레이드 종류", description: "게임 수정의 업그레이드 탭", defaults: UPGRADE_KIND_LABEL },
+  MATCHED_BY: { name: "스토어 연결 방식", description: "게임 수정의 스토어 연결 탭", defaults: MATCHED_BY_LABEL },
+  SYNC_STATUS: { name: "수집 결과", description: "수집현황, 수집이력조회, 게임 수정", defaults: SYNC_STATUS_LABEL },
   NOTIFY_MEDIUM: { name: "알림 발송 수단", description: "알림템플릿관리, 알림발송관리의 발송 수단", defaults: NOTIFY_MEDIUM_LABEL },
 } as const satisfies Record<string, CodeGroupDef>;
 

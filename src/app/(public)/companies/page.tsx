@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { withListRobots } from "@/lib/seo/constants";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { UserIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/pagination";
 import { Page, PageHead, ROW, ROWS } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
@@ -77,6 +78,7 @@ export default async function CompaniesPage({ searchParams }: Props) {
       <PendingRegion>
       {result.items.length === 0 ? (
         <EmptyState
+          icon={<UserIcon size={22} />}
           title="아직 회사 정보를 모으는 중이에요"
           description="개발사, 배급사 정보를 하나씩 확인하고 있어요."
           action={{ href: ROUTES.game, label: "게임 목록 보기" }}

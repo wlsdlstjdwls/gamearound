@@ -19,6 +19,7 @@ import { findPublicShopBySlug, type ShopPublic } from "@/server/services/shops";
 import { listPublicShopListings } from "@/server/services/listings";
 import { ListingList } from "@/components/shops/listing-list";
 import { EmptyNote } from "@/components/empty-state";
+import { TagIcon } from "@/components/ui/icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -83,7 +84,7 @@ export default async function ShopPage({ params }: Props) {
       <section className={sectionCardClass("flex flex-col gap-3")}>
         <SectionHead title={M.listingsTitle} note={listings.length > 0 ? `${listings.length}건` : undefined} />
         {listings.length === 0 ? (
-          <EmptyNote>{M.listingsEmpty}</EmptyNote>
+          <EmptyNote icon={<TagIcon size={17} />}>{M.listingsEmpty}</EmptyNote>
         ) : (
           <ListingList listings={listings} />
         )}

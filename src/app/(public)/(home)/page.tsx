@@ -11,6 +11,7 @@ import Link from "next/link";
 import { GameCard } from "@/components/game-card";
 import { HomeDeals } from "@/components/home-deals";
 import { EmptyNote, EmptyState } from "@/components/empty-state";
+import { CalendarIcon, TagIcon } from "@/components/ui/icons";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { Page, SectionHead } from "@/components/ui/page";
 import { Rail } from "@/components/ui/rail";
@@ -121,7 +122,7 @@ export default async function HomePage() {
           action={discounts.length > 0 && <SeeAll href={`${ROUTES.game}?sale=1`} />}
         />
         {discounts.length === 0 ? (
-          <EmptyState title={M.discountsEmptyTitle} description={M.discountsEmptyBody} action={{ href: ROUTES.game, label: M.discountsEmptyAction }} />
+          <EmptyState icon={<TagIcon size={22} />} title={M.discountsEmptyTitle} description={M.discountsEmptyBody} action={{ href: ROUTES.game, label: M.discountsEmptyAction }} />
         ) : (
           <HomeDeals initial={discounts} />
         )}
@@ -131,7 +132,7 @@ export default async function HomePage() {
       <section aria-labelledby="upcoming-heading" className="flex flex-col gap-4">
         <SectionHead id="upcoming-heading" title={M.upcomingTitle} action={upcoming.length > 0 && <SeeAll href={ROUTES.upcoming} />} />
         {upcoming.length === 0 ? (
-          <EmptyNote>{M.upcomingEmpty}</EmptyNote>
+          <EmptyNote icon={<CalendarIcon size={17} />}>{M.upcomingEmpty}</EmptyNote>
         ) : (
           <ul className={HOME_FOUR_GRID_CLASS}>
             {upcoming.map((e, i) => (

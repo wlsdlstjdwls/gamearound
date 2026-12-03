@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { InfoIcon } from "@/components/ui/icons";
+import { unzoom } from "@/lib/page-zoom";
 
 /** 열림 지연 — 목록 위를 스치듯 지나갈 때 말풍선이 줄줄이 뜨는 것을 막는다 */
 const OPEN_DELAY_MS = 140;
@@ -179,7 +180,8 @@ export function useTooltip<T extends HTMLElement>(label: string, enabled: boolea
               "pointer-events-none fixed z-[60] max-w-[280px] -translate-x-1/2 whitespace-pre-line rounded-[var(--radius-inset)] bg-ink px-2.5 py-1.5 text-[12px] font-medium leading-[1.6] text-on-ink shadow-2",
               pos ? "animate-fade-in" : "invisible",
             )}
-            style={{ top: pos?.top ?? 0, left: pos?.left ?? 0 }}
+            // 잰 값은 확대가 걸린 화면 좌표라 배율로 나눈다(lib/page-zoom). 안 나누면 넓은 화면에서 칸에서 비껴 뜬다
+            style={{ top: unzoom(pos?.top ?? 0), left: unzoom(pos?.left ?? 0) }}
           >
             {content ?? label}
           </div>,

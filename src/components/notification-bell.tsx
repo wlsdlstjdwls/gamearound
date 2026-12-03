@@ -105,7 +105,7 @@ export function NotificationBell({ placement = "header" }: { placement?: "header
               <GameLoader label={M.loading} />
             </div>
           ) : items.length === 0 ? (
-            <EmptyNote className="m-3">{M.empty}</EmptyNote>
+            <EmptyNote icon={<BellIcon size={17} />} className="m-3">{M.empty}</EmptyNote>
           ) : (
             <ul className="max-h-[min(60vh,420px)] divide-y divide-line-soft overflow-y-auto">
               {items.map((n) => {

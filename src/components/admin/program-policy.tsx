@@ -9,6 +9,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { EmptyNote } from "@/components/empty-state";
+import { ShieldIcon } from "@/components/ui/icons";
 import { groupsFor, ITEMS } from "@/components/admin/admin-nav-items";
 import { useMobilePolicy } from "@/components/admin/mobile-policy";
 import { inFrame, isFrameMessage, postToTop } from "@/components/admin/program-shell/frame";
@@ -96,7 +97,7 @@ export function ProgramGate({ children }: { children: React.ReactNode }) {
   if (!grant.read) {
     return (
       <section className="flex flex-col gap-3 py-2">
-        <EmptyNote title={GRANTS_MESSAGES.blockedTitle}>{GRANTS_MESSAGES.blockedBody}</EmptyNote>
+        <EmptyNote icon={<ShieldIcon size={17} />} title={GRANTS_MESSAGES.blockedTitle}>{GRANTS_MESSAGES.blockedBody}</EmptyNote>
         <div className="flex flex-wrap items-center gap-2">
           <ProgramLink href={ROUTES.admin} />
         </div>
@@ -106,7 +107,7 @@ export function ProgramGate({ children }: { children: React.ReactNode }) {
   if (!blockedProgramOf(pathname, MENU_HREFS, settings)) return children;
   return (
     <section className="flex flex-col gap-3 py-2">
-      <EmptyNote title={M.blockedTitle}>{M.blockedBody}</EmptyNote>
+      <EmptyNote icon={<ShieldIcon size={17} />} title={M.blockedTitle}>{M.blockedBody}</EmptyNote>
       <div className="flex flex-wrap items-center gap-2">
         <ProgramLink href={ROUTES.admin} />
         <ProgramLink href={ROUTES.adminPrograms} />

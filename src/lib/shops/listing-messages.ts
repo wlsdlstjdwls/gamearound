@@ -86,7 +86,7 @@ export const SELLING_MESSAGES = {
 /** CSV 로 한 번에 올리기(/vendor/[shopSlug]/listings) */
 export const CSV_MESSAGES = {
   title: "CSV 로 한 번에 올리기",
-  lead: "엑셀에서 CSV 로 저장한 파일을 올려요. 바코드가 같거나, 바코드 없이 이름과 상태가 같은 물건은 새로 올리지 않고 값과 수량을 고쳐요.",
+  lead: "엑셀에서 CSV 로 저장한 파일을 올려요. 바코드가 같거나, 바코드 없이 이름과 상태가 같은 물건은 새로 올리지 않고 값과 수량을 바꿔요.",
   columns: "열: 상품명(필수), 바코드, 기종, 상태(중고, 새 제품, 미개봉), 판매가(필수), 수량(필수), 공개(판매 중, 작성 중, 숨김, 품절)",
   template: "양식 받기",
   fileLabel: "CSV 파일",

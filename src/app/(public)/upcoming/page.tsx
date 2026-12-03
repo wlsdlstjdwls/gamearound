@@ -62,6 +62,7 @@ import { getUpcomingAllPage, getUpcomingAddons, getUpcomingGenres, getUpcomingMo
 import { GamesGridSkeleton } from "@/app/(public)/games/skeletons";
 import { MonthGamesSkeleton } from "@/app/(public)/upcoming/skeletons";
 import { EmptyState } from "@/components/empty-state";
+import { CalendarIcon } from "@/components/ui/icons";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -127,7 +128,7 @@ async function MonthGames({ monthKey, monthTotal, page, filter }: { monthKey: st
       <Pagination page={page} totalPages={totalPages} hrefFor={(n) => upcomingHref({ month: monthKey, page: n }, filter)} />
     </>
   );
-  if (items.length === 0 && picks.length === 0) return <EmptyState title={M.emptyFiltered} />;
+  if (items.length === 0 && picks.length === 0) return <EmptyState icon={<CalendarIcon size={22} />} title={M.emptyFiltered} />;
   if (picks.length === 0) return <div className="flex flex-col gap-8">{list}</div>;
 
   return (
@@ -156,7 +157,7 @@ async function MonthGames({ monthKey, monthTotal, page, filter }: { monthKey: st
 async function AllGames({ total, page, filter }: { total: number; page: number; filter: UpcomingFilter }) {
   const items = await nullIfDbUnavailable(getUpcomingAllPage(page, filter));
   if (!items) return <DbUnavailable retryHref={upcomingAllHref(1, filter)} />;
-  if (items.length === 0) return <EmptyState title={M.emptyFiltered} />;
+  if (items.length === 0) return <EmptyState icon={<CalendarIcon size={22} />} title={M.emptyFiltered} />;
   const totalPages = Math.max(Math.ceil(total / UPCOMING_PAGE_SIZE), 1);
   return (
     <div className="flex flex-col gap-8">

@@ -6,6 +6,8 @@
 // icon 을 넘긴 자리(가격 알림, 댓글함)는 그 화면이 무엇을 모으는지 그림으로 먼저 말하는 곳이라 기본 그림 대신 그 그림이 선다.
 // 2026-11-30 사용자 "빈데이터 아이콘 다른 걸로, 저 아이콘 애니메이션 쓰는 곳 싹 다": 손전등이 훑는 그림(ui/empty-scene)과 물결 원을 걷고
 //   상세 빈 줄과 같은 조용한 아이콘(ui/floating-icon) 하나로 모았다. 기본 그림은 문서 아이콘이다.
+// 2026-12-03 사용자 "빈데이터 아이콘이 다 똑같다": 부르는 자리마다 icon 을 넘겨 무엇이 비었는지(찜, 할인, 일정, 검색) 그림으로 갈랐다.
+//   문서 아이콘은 정말 글이 빈 자리(뉴스, 약관)의 기본값으로만 남는다. EmptyNote 도 같은 규칙이다.
 //
 // 판 안 작은 빈 자리(댓글 0개, 뉴스 0건 같은 한 줄)는 EmptyNote 다 — 큰 그림이 서면 마디 하나가 화면을 차지한다.
 import Link from "next/link";
@@ -52,12 +54,12 @@ export function EmptyState({
  * 판 안의 작은 빈 자리 한 줄(댓글 0개, 뉴스 0건, 신청자 0명). 작은 손전등 그림 + 글. 마디 안에 서므로 바탕은 부르는 쪽 판보다 한 단계 옅게 —
  * 회색 상자에 글 한 줄이던 자리들이 각자 여백과 색이 달라 한 화면 안에서도 빈 자리마다 얼굴이 달랐다
  */
-export function EmptyNote({ children, title, action, className }: { children?: React.ReactNode; title?: string; action?: React.ReactNode; className?: string }) {
+export function EmptyNote({ children, title, action, icon, className }: { children?: React.ReactNode; title?: string; action?: React.ReactNode; /** 기본 문서 그림 대신 세울 그림(size 17) */ icon?: React.ReactNode; className?: string }) {
   return (
     <div role="status" className={cn("flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-xl bg-surface-2/70 px-3.5 py-3", className)}>
       {/* 상세 빈 줄과 같은 조용한 아이콘(ui/floating-icon) — 손전등 그림은 2026-11-23 사용자 "빈값 아이콘 바꾸자" 로 큰 빈 화면에만 남았다 */}
       <FloatingIcon size="sm" className="bg-surface">
-        <FileTextIcon size={17} />
+        {icon ?? <FileTextIcon size={17} />}
       </FloatingIcon>
       <div className="min-w-0 flex-1">
         {title && <p className="text-[13.5px] font-bold text-ink">{title}</p>}

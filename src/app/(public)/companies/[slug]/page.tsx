@@ -8,6 +8,7 @@ import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import { notFound } from "next/navigation";
 import { GameCard } from "@/components/game-card";
 import { EmptyState } from "@/components/empty-state";
+import { GamepadIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/pagination";
 import { BackLink } from "@/components/ui/back-link";
 import { Page, PageHead, SectionHead } from "@/components/ui/page";
@@ -159,6 +160,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
         <PendingRegion>
         {result.items.length === 0 ? (
           <EmptyState
+            icon={<GamepadIcon size={22} />}
             title="여기에 보여줄 게임이 아직 없어요"
             description="다른 탭을 눌러보거나, 전체 게임 목록에서 찾아보세요."
             action={{ href: ROUTES.game, label: "게임 목록 보기" }}

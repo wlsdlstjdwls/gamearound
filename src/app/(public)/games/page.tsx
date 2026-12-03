@@ -14,6 +14,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GameCard, highlightFromFilter } from "@/components/game-card";
 import { EmptyState } from "@/components/empty-state";
+import { FilterIcon, GamepadIcon } from "@/components/ui/icons";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { type PersonalFilter } from "@/components/game-filters";
@@ -121,13 +122,14 @@ async function Results({ filter }: { filter: GameListFilter }) {
 
   // 쪽 번호를 손으로 고쳐 끝을 넘긴 주소 — 조건에는 게임이 있으니 "없다" 가 아니라 첫 쪽으로 돌려보낸다
   if (result.items.length === 0 && result.total > 0) {
-    return <EmptyState title="이 쪽에는 게임이 없어요" description="쪽 번호가 끝을 넘었어요." action={{ href: gamesHref(filter, { page: 1 }), label: "첫 쪽으로" }} />;
+    return <EmptyState icon={<GamepadIcon size={22} />} title="이 쪽에는 게임이 없어요" description="쪽 번호가 끝을 넘었어요." action={{ href: gamesHref(filter, { page: 1 }), label: "첫 쪽으로" }} />;
   }
 
   if (result.items.length === 0) {
     const filtered = isFiltered(filter);
     return (
       <EmptyState
+        icon={<FilterIcon size={22} />}
         title="조건에 맞는 게임이 없어요"
         description={filtered ? "필터를 줄이면 더 많은 게임이 보여요." : "조건에 맞는 게임이 아직 없어요."}
         action={filtered ? { href: filter.all ? gamesHref({ all: true }) : ROUTES.game, label: "필터 초기화" } : { href: ROUTES.home, label: "홈으로" }}

@@ -75,10 +75,10 @@ export const SYSTEM_TEMPLATE_VARS: Record<SystemTemplateCode, VarSpec[]> = {
   ],
   "task.note": [...TASK_BASE, { name: "기록", hint: "기록 본문 앞부분", sample: "로그 확인했어요. 내일 다시 볼게요." }],
   "quality.run": [
-    { name: "자동수정", hint: "자동으로 고친 건수", sample: "3" },
+    { name: "자동수정", hint: "자동으로 수정한 건수", sample: "3" },
     { name: "신규", hint: "새로 확인이 필요한 건수", sample: "2" },
     { name: "미확인", hint: "확인 대기 중인 전체 건수", sample: "14" },
-    { name: "실패", hint: "고치다 실패한 건수", sample: "0" },
+    { name: "실패", hint: "수정하지 못한 건수", sample: "0" },
     { name: "사례", hint: "자동 수정 사유 몇 줄(없으면 없다는 문구)", sample: "출시일 자리표시 12-31 을 비웠어요" },
     { name: "링크", hint: "데이터오류관리 주소", sample: "https://gamearound.kr/admin/data-issues" },
   ],

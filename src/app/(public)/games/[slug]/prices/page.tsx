@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DiscountText } from "@/components/ui/discount";
 import { EmptyState } from "@/components/empty-state";
+import { ChartIcon } from "@/components/ui/icons";
 import { PriceChart } from "@/components/price-chart";
 import { SaleBadge } from "@/components/sale-badge";
 import { BackLink } from "@/components/ui/back-link";
@@ -117,7 +118,7 @@ export default async function PricesPage({ params }: Props) {
       </header>
 
       {series.length === 0 ? (
-        <EmptyState title={PRICE_PAGE.emptyTitle} description={PRICE_PAGE.emptyBody} action={{ href: `/games/${game.slug}`, label: PRICE_PAGE.emptyAction }} />
+        <EmptyState icon={<ChartIcon size={22} />} title={PRICE_PAGE.emptyTitle} description={PRICE_PAGE.emptyBody} action={{ href: `/games/${game.slug}`, label: PRICE_PAGE.emptyAction }} />
       ) : (
         <>
           {best && (

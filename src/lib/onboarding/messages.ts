@@ -51,7 +51,7 @@ export const ONBOARDING_MESSAGES = {
     label: "내 PC",
     /** 이미 기기가 있는 사람. 덮어쓰지 않고 그대로 둔다 */
     existingTitle: "이미 등록한 기기가 있어요",
-    existingNote: "판정은 기본 기기로 해요. 기기는 설정에서 고칠 수 있어요",
+    existingNote: "판정은 기본 기기로 해요. 기기는 설정에서 바꿀 수 있어요",
     os: "운영체제",
     cpu: "프로세서",
     gpu: "그래픽",

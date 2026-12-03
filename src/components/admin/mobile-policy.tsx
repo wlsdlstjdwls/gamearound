@@ -6,6 +6,7 @@ import { createContext, useContext, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EmptyNote } from "@/components/empty-state";
+import { MonitorIcon } from "@/components/ui/icons";
 import { Button, buttonClass } from "@/components/ui/button";
 import { ADMIN_MOBILE_MESSAGES as M } from "@/lib/admin/messages";
 import { mobileCan, mobilePolicyOf, type MobileFeature, type MobilePolicy } from "@/lib/admin/mobile";
@@ -42,7 +43,7 @@ function MobileBlocked() {
   };
   return (
     <section className="flex flex-col gap-3 py-2">
-      <EmptyNote title={M.blockedTitle}>{M.blockedBody}</EmptyNote>
+      <EmptyNote icon={<MonitorIcon size={17} />} title={M.blockedTitle}>{M.blockedBody}</EmptyNote>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="primary" onClick={copy}>
           {M.copyUrl}

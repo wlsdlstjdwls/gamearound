@@ -7,6 +7,7 @@ import { useFitHeight } from "@/components/admin/screen/data-grid/fit";
 import { AdminScreenHead } from "@/components/admin/screen/head";
 import { useAdminStatus } from "@/components/admin/screen/status";
 import { EmptyNote } from "@/components/empty-state";
+import { InfoIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 import { ADMIN_NAV, GUIDE_MESSAGES as M } from "@/lib/admin/messages";
 import { formatDateTime } from "@/lib/format";
@@ -53,7 +54,7 @@ export function GuideScreen({ uploadedAt }: { uploadedAt: string | null }) {
           style={mobile ? { height: "calc(100svh - var(--header-h) - 140px)" } : fit ? { height: fit.px } : undefined}
         />
       ) : (
-        <EmptyNote title={M.empty}>{M.emptyHint}</EmptyNote>
+        <EmptyNote icon={<InfoIcon size={17} />} title={M.empty}>{M.emptyHint}</EmptyNote>
       )}
     </>
   );

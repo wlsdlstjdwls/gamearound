@@ -22,6 +22,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { CheckIcon } from "@/components/ui/icons";
 import { Clamp } from "@/components/ui/tooltip";
+import { unzoom } from "@/lib/page-zoom";
 
 export interface SelectOption {
   /** 고유 키이자 현재 값 비교 기준 */
@@ -231,7 +232,8 @@ export function SelectCore({
       tabIndex={-1}
       style={
         place
-          ? { position: "fixed", left: place.left, top: place.top, bottom: place.bottom, minWidth: place.width, maxHeight: LIST_MAX_H }
+          ? // 잰 값은 확대가 걸린 화면 좌표라 넣기 전에 배율로 나눈다(lib/page-zoom). 안 나누면 넓은 화면에서 칸 오른쪽 아래로 비껴 뜬다
+            { position: "fixed", left: unzoom(place.left), top: place.top === undefined ? undefined : unzoom(place.top), bottom: place.bottom === undefined ? undefined : unzoom(place.bottom), minWidth: unzoom(place.width), maxHeight: LIST_MAX_H }
           : { maxHeight: LIST_MAX_H }
       }
       className={cn(

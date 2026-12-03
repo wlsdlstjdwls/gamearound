@@ -16,11 +16,11 @@ export const BUSINESS_MESSAGES = {
     },
     {
       title: "재고는 매장이 정해요",
-      body: "무엇을 얼마에 파는지, 지금 몇 개 있는지 매장이 직접 적어요. 우리가 임의로 고치지 않아요.",
+      body: "무엇을 얼마에 파는지, 지금 몇 개 있는지 매장이 직접 적어요. 우리가 임의로 바꾸지 않아요.",
     },
     {
       title: "직원 계정을 따로 둬요",
-      body: "매장 계정을 나눠 쓰지 않아요. 직원마다 계정이 있고, 누가 무엇을 고쳤는지 기록이 남아요.",
+      body: "매장 계정을 나눠 쓰지 않아요. 직원마다 계정이 있고, 누가 무엇을 바꿨는지 기록이 남아요.",
     },
   ],
   stepsTitle: "입점은 이렇게 해요",
@@ -88,7 +88,7 @@ export const SHOP_MESSAGES = {
   statusActiveNote: "매장 페이지가 열렸어요. 판매 목록을 올릴 수 있어요.",
   statusSuspended: "멈춰 있어요",
   reasonLabel: "사유",
-  reapply: "신청서 고쳐서 다시 내기",
+  reapply: "신청서 수정해서 다시 내기",
   /** 신청 거두기(2026-10-30). 심사 중이거나 반려된 신청서만 — 승인된 매장은 운영진이 닫는다 */
   withdraw: "신청 취소",
   withdrawTitle: "입점 신청을 취소할까요?",
@@ -100,7 +100,7 @@ export const SHOP_MESSAGES = {
   noApplication: "아직 낸 신청서가 없어요",
   noApplicationNote: "신청서를 내면 이 화면에서 심사가 어디까지 왔는지 볼 수 있어요.",
   statusRejected: "다시 확인이 필요해요",
-  statusRejectedNote: "아래 사유를 고쳐서 다시 내 주세요.",
+  statusRejectedNote: "아래 사유를 확인하고 수정해서 다시 내 주세요.",
   /** 상태 화면의 단계 표시. 입점 랜딩의 절차(BUSINESS_MESSAGES.steps)와 같은 세 걸음을 짧게 부른다 */
   trackerLabel: "심사 진행",
   trackerSteps: ["신청서 내기", "사업자 확인", "매장 열림"],

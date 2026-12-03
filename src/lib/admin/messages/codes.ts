@@ -31,7 +31,7 @@ export const CODES_MESSAGES = {
   fieldCode: "코드/코드명",
   fieldAttr: (label: string | null, n: 1 | 2) => label || `속성${n}`,
   fieldMemo: "비고",
-  pickCode: "코드를 선택하면 여기서 고쳐요.",
+  pickCode: "코드를 선택하면 여기서 수정해요.",
   newGroupName: "새 코드그룹",
   newCodeName: "새 코드",
   /** 저장한 키는 잠근다 — 다른 표와 코드가 이 값을 들고 있다 */
