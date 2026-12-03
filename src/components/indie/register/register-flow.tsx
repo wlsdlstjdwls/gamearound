@@ -88,7 +88,10 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
     () => (imported ? { title: imported.title, tagline: imported.tagline, body: imported.body, developer: imported.developer, platform: imported.platform, storeUrl: imported.storeUrl, genres: imported.genres } : null),
     [imported],
   );
-  const coverUrl = useMemo(() => (seedImage ? URL.createObjectURL(seedImage) : null), [seedImage]);
+  // 미리보기 이미지는 폼에서 고른 첫 장(대표). 아직 손대지 않았으면(undefined) 스토어에서 불러온 이미지
+  const [pickedCover, setPickedCover] = useState<File | null | undefined>(undefined);
+  const cover = pickedCover === undefined ? seedImage : pickedCover;
+  const coverUrl = useMemo(() => (cover ? URL.createObjectURL(cover) : null), [cover]);
   useEffect(() => () => void (coverUrl && URL.revokeObjectURL(coverUrl)), [coverUrl]);
 
   // 알약을 누르면 그 마디로 부드럽게 내려간다(2026-12-03 사용자 "부드럽게 스크롤 이동"). 알약은 누른 순간 켠다.
@@ -113,6 +116,8 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
     const img = d.image ? await fileFromDataUrl(d.image.dataUrl, d.image.type, `store-cover.${d.image.type.split("/")[1] ?? "jpg"}`).catch(() => null) : null;
     setImported(d);
     setSeedImage(img);
+    // 불러온 이미지가 폼의 맨 앞(대표)에 들어간다 — 미리보기도 그 이미지로 돌아간다
+    if (img) setPickedCover(undefined);
     setSeedKey((k) => k + 1);
     setPreview((p) => ({ ...p, title: d.title ?? p.title, developer: d.developer ?? p.developer, platforms: Array.from(new Set([...p.platforms, d.platform])), genres: Array.from(new Set([...p.genres, ...d.genres])) }));
     // 연결한 게임이 바뀌면 이전 확인은 무효다
@@ -163,7 +168,7 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
             />
           </div>
           <div id={SECTION_IDS[2]} className="min-w-0 scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-6">
-            <IndiePostForm outer={{ seed, seedKey, stage, gameId: claimed?.id ?? null, ownerProof: proof, seedImage, onPreview: setPreview }} />
+            <IndiePostForm outer={{ seed, seedKey, stage, gameId: claimed?.id ?? null, ownerProof: proof, seedImage, onPreview: setPreview, onCover: setPickedCover }} />
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+var(--reg-tabs-h)+16px)]">

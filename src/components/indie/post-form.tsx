@@ -54,6 +54,8 @@ export type IndieFormOuter = {
   ownerProof: string | null;
   seedImage: File | null;
   onPreview: (v: IndieFormPreview) => void;
+  /** 고른 이미지가 바뀌면 첫 장(대표)을 알린다 — 미리보기 카드의 이미지 자리 */
+  onCover: (f: File | null) => void;
 };
 
 const LABEL = FIELD_LABEL_CLASS;
@@ -240,7 +242,16 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
           />
         </div>
 
-        {!post && <IndieImagePicker files={files} onChange={setFiles} disabled={sending !== null} />}
+        {!post && (
+          <IndieImagePicker
+            files={files}
+            onChange={(next) => {
+              setFiles(next);
+              outer?.onCover(next[0] ?? null);
+            }}
+            disabled={sending !== null}
+          />
+        )}
 
         <TextField
           name="youtube"
