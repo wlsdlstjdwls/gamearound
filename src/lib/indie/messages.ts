@@ -225,8 +225,11 @@ export const INDIE_FORM_MESSAGES = {
   /** 새 글 폼의 고르기 칸 — 저장할 때 같이 올라간다 */
   imagePick: "이미지 고르기",
   imageDrop: "여기에 끌어다 놓거나 눌러서 골라 주세요",
-  imageDropHint: (max: number) => `JPG, PNG | 가로 16:9 권장 | ${max}장까지`,
-  imageDropActive: "여기에 놓아 주세요",
+  /** 형식을 적지 않는다 — 브라우저가 열 수 있는 이미지는 무엇이든 올리기 전에 webp, jpeg 로 굽는다(lib/shops/photo-resize) */
+  imageDropHint: (max: number) => `가로 16:9가 잘 맞아요 | ${max}장까지`,
+  imageMore: "이미지 더하기",
+  /** 이 브라우저가 열지 못한 파일(예: 크롬의 HEIC). 올릴 때 실패하기 전에 고른 자리에서 알린다 */
+  imageBroken: "열 수 없는 이미지예요",
   imageCount: (n: number, max: number) => `${n}/${max}장`,
   imageLoading: "이미지를 불러오는 중",
   imageSendingOne: "올리는 중",

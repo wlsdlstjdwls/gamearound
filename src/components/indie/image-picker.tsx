@@ -8,7 +8,11 @@
 //   대표가 따로 크면 "첫 장이 대표" 를 글로 길게 말하지 않아도 된다. 다른 장은 "대표로" 한 번이면 앞으로 온다 — 다시 고르지 않아도 된다
 // - 읽어 들이기 표시: 브라우저 안 파일은 한두 프레임이면 읽혀 반짝이는 자리(.skeleton)가 보이기도 전에 끝났다.
 //   새로 든 장마다 막대가 차오르고 막이 걷히며 이미지가 뜬다(globals.css 의 .thumb-cover, .thumb-bar, .thumb-img — 타이머 없이 CSS 지연)
-// - 끌어다 놓는 동안 판 전체가 파랗게 물들고 문구가 "여기에 놓아 주세요" 로 바뀐다(놓는다고 바로 올라가지는 않는다 — 저장할 때 올라간다)
+// - 끌어다 놓는 동안 이미지 칸 전체가 받는 자리다. 색만 파랗게 물들고 문구는 그대로 둔다 — 문구를 바꾸면 자식 요소를 넘나들 때마다
+//   dragleave 가 터져 글이 깜빡였다(2026-12-03 사용자). 칸 밖으로 나갈 때만 물을 뺀다
+// - 한 장 고른 뒤에도 더하기 자리는 갤러리 아래 폭 전체의 점선 띠다. 썸네일 한 칸 크기는 끌어다 놓기에 좁았다(같은 날 사용자)
+// - 형식을 적지 않는다: 브라우저가 열 수 있는 이미지는 무엇이든 받아 올리기 전에 굽는다(lib/shops/photo-resize).
+//   열지 못하는 파일(크롬의 HEIC 등)은 썸네일 자리에서 바로 알린다 — 저장한 뒤 올리다 실패하면 늦다
 // - 글 저장 뒤 올리는 동안(disabled)은 장마다 어두운 막과 스피너. 몇 장째인지는 제출 단추가 말한다(post-form 의 imagesSending)
 // 움직임 줄이기 설정은 전역 킬스위치가 끈다(지연까지 0 으로, globals.css).
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +28,7 @@ const COVER_RATIO = "aspect-[460/215]";
 
 function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src: string; index: number; order: number; disabled?: boolean; onRemove: () => void; onCover: () => void; onView: () => void }) {
   const [loaded, setLoaded] = useState(false);
+  const [broken, setBroken] = useState(false);
   const cover = index === 0;
   const label = cover ? M.imageCover : `${M.imagesTitle} ${index + 1}`;
   return (
@@ -31,7 +36,7 @@ function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src
       <div className={cn("relative w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair", COVER_RATIO)} aria-busy={!loaded || disabled}>
         {!loaded && <span className="skeleton absolute inset-0" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob: 주소)라 next/image 최적화가 닿지 않는다 */}
-        <img src={src} alt={label} onLoad={() => setLoaded(true)} className="thumb-img absolute inset-0 h-full w-full object-cover transition-transform duration-base group-hover:scale-[1.03]" />
+        <img src={src} alt={label} onLoad={() => setLoaded(true)} onError={() => setBroken(true)} className="thumb-img absolute inset-0 h-full w-full object-cover transition-transform duration-base group-hover:scale-[1.03]" />
         {/* 누르면 크게 본다(ui/image-viewer). 칸 전체가 단추 — 대표로, 지우기 단추는 그 위에 따로 앉는다 */}
         <button type="button" onClick={onView} aria-label={M.imageView(index + 1)} className="absolute inset-0 cursor-zoom-in focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none focus-visible:ring-inset" />
         {/* 읽어 들이기 — 막대가 차면 막이 걷힌다 */}
@@ -41,6 +46,7 @@ function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src
             <span className="thumb-bar block h-full rounded-full bg-acc" />
           </span>
         </span>
+        {broken && <span className="absolute inset-0 flex items-center justify-center bg-danger-soft px-2 text-center text-[12px] font-semibold text-danger">{M.imageBroken}</span>}
         {cover && <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--radius-badge)] bg-acc px-2 py-0.5 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
         {!cover && !disabled && (
           <button
@@ -105,9 +111,12 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
   const dropProps = {
     onDragOver: (e: React.DragEvent) => {
       e.preventDefault();
-      setDragging(true);
+      if (!dragging) setDragging(true);
     },
-    onDragLeave: () => setDragging(false),
+    // 안쪽 요소로 넘어갈 때도 dragleave 가 온다 — 칸 밖으로 나갈 때만 끈다
+    onDragLeave: (e: React.DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+    },
     onDrop: (e: React.DragEvent) => {
       e.preventDefault();
       setDragging(false);
@@ -129,27 +138,27 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
   );
   const zone = (big: boolean) =>
     cn(
-      "press group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border-2 border-dashed text-center transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-      big ? "px-4 py-8" : COVER_RATIO,
+      "press group flex cursor-pointer items-center justify-center rounded-[var(--radius-md)] border-2 border-dashed text-center transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
+      big ? "flex-col gap-1.5 px-4 py-8" : "min-h-16 flex-wrap gap-x-3 gap-y-1 px-4 py-3",
       dragging ? "border-acc bg-acc-soft" : "border-line-strong bg-surface-2/60 hover:border-acc hover:bg-acc-soft",
     );
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5" {...(disabled ? {} : dropProps)}>
       <span className="text-[12.5px] font-medium text-mut">{M.imagesTitle}</span>
       {files.length === 0 ? (
-        <label className={zone(true)} {...dropProps}>
+        <label className={zone(true)}>
           <span className={cn("flex size-12 items-center justify-center rounded-full bg-surface text-acc shadow-hair transition-transform duration-base group-hover:-translate-y-0.5", dragging && "-translate-y-0.5 scale-110")}>
             <ImageIcon size={22} aria-hidden />
           </span>
-          <span className="mt-1 text-[14px] font-bold text-ink">{dragging ? M.imageDropActive : M.imageDrop}</span>
+          <span className="mt-1 text-[14px] font-bold text-ink">{M.imageDrop}</span>
           <span className="text-[12px] text-dim">{M.imageDropHint(INDIE_IMAGE_MAX)}</span>
           {fileInput}
         </label>
       ) : (
         <>
           <p className="text-[12.5px] text-dim">{M.imagesLead}</p>
-          <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4" {...dropProps}>
+          <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
             {files.map((f, i) => (
               <Thumb
                 key={fileKey(f)}
@@ -162,17 +171,18 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
                 onView={() => setViewing(i)}
               />
             ))}
-            {room > 0 && !disabled && (
-              <li>
-                <label className={zone(false)}>
-                  <PlusIcon size={18} className="text-acc" aria-hidden />
-                  <span className="text-[12px] font-bold text-acc">{dragging ? M.imageDropActive : M.imagePick}</span>
-                  <span className="text-[11px] tabular-nums text-dim">{M.imageCount(files.length, INDIE_IMAGE_MAX)}</span>
-                  {fileInput}
-                </label>
-              </li>
-            )}
           </ul>
+          {room > 0 && !disabled && (
+            <label className={cn(zone(false), "mt-1")}>
+              <span className="flex items-center gap-1.5 text-[13.5px] font-bold text-acc">
+                <PlusIcon size={16} className={cn("transition-transform duration-base", dragging && "scale-125")} aria-hidden />
+                {M.imageMore}
+              </span>
+              <span className="text-[12px] text-dim">{M.imageDrop}</span>
+              <span className="text-[12px] font-semibold tabular-nums text-mut">{M.imageCount(files.length, INDIE_IMAGE_MAX)}</span>
+              {fileInput}
+            </label>
+          )}
         </>
       )}
       <ImageViewer
