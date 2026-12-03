@@ -192,6 +192,17 @@ export function FilterIcon(p: IconProps) {
   );
 }
 
+/** 이미지 — 산과 해가 든 액자. 이미지 고르기 칸(indie/image-picker) */
+export function ImageIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <circle cx="9" cy="10" r="1.75" />
+      <path d="m21 16-5-5-9 9" />
+    </svg>
+  );
+}
+
 /** 로딩 스피너 — CSS animate-spin */
 export function SpinnerIcon(p: IconProps) {
   return (

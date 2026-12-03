@@ -224,6 +224,10 @@ export const INDIE_FORM_MESSAGES = {
   imageAdd: "이미지 올리기",
   /** 새 글 폼의 고르기 칸 — 저장할 때 같이 올라간다 */
   imagePick: "이미지 고르기",
+  imageDrop: "끌어다 놓아도 돼요",
+  imageCount: (n: number, max: number) => `${n}/${max}장`,
+  imageLoading: "이미지를 불러오는 중",
+  imageSendingOne: "올리는 중",
   imageUploading: (done: number, total: number) => `올리는 중 ${done}/${total}`,
   imageRemove: "이미지 지우기",
   imageMakeCover: "대표로",
