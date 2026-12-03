@@ -118,8 +118,8 @@ export async function listRookies(): Promise<RookieIndie[]> {
   });
 }
 
-/** 그 달의 실시간 순위(확정 전). 찜은 그 달에 들어온 찜, 조회는 그 달 조회 */
-async function liveRanking(ym: string): Promise<Array<{ id: string; score: number; likes: number }>> {
+/** 그 달의 실시간 순위(확정 전). 찜은 그 달에 들어온 찜, 조회는 그 달 조회. 순위 알림(./fame-alerts)도 같은 순위를 읽는다 */
+export async function liveRanking(ym: string): Promise<Array<{ id: string; score: number; likes: number }>> {
   const db = getDb();
   const { start, end } = ymRange(ym);
   const likes = db
@@ -144,9 +144,9 @@ async function liveRanking(ym: string): Promise<Array<{ id: string; score: numbe
 
 /**
  * 그 달 점수를 글마다 센다 — liveRanking 과 같은 식(찜 가중 + 댓글 가중 + 조회 환산)이되 상위 자르기와 최소 찜 문턱은 없다.
- * 순위표의 "지난달 대비" 를 세는 데 쓴다: 지난달에 10위 밖이었던 글도 지난달 점수는 있다.
+ * 순위표의 "지난달 대비" 를 세는 데 쓴다: 지난달에 10위 밖이었던 글도 지난달 점수는 있다. 내 게임 자리, 순위 알림도 쓴다.
  */
-async function monthScores(ym: string, ids: string[]): Promise<Map<string, number>> {
+export async function monthScores(ym: string, ids: string[]): Promise<Map<string, number>> {
   if (ids.length === 0) return new Map();
   const db = getDb();
   const { start, end } = ymRange(ym);
@@ -196,6 +196,18 @@ export async function getMonthRanking(ym: string): Promise<{ items: RankedIndie[
   return { items, finalized: saved.length > 0 };
 }
 
+/** 그 달에 들어온 찜 수를 글마다. 순위 문턱(HOF_MIN_LIKES)까지 남은 찜을 셀 때 쓴다 */
+export async function monthLikeCounts(ym: string, ids: string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const { start, end } = ymRange(ym);
+  const rows = await getDb()
+    .select({ id: indiePostLikes.postId, n: sql<number>`count(*)::int` })
+    .from(indiePostLikes)
+    .where(and(inArray(indiePostLikes.postId, ids), gte(indiePostLikes.createdAt, start), lt(indiePostLikes.createdAt, end)))
+    .groupBy(indiePostLikes.postId);
+  return new Map(rows.map((r) => [r.id, r.n]));
+}
+
 /**
  * 이번 달 "내 게임 자리"(lib/indie/fame 의 pickMyStanding). 명예의 전당 화면이 마운트 뒤 api/me/fame 으로 부른다 —
  * 화면 본문은 ISR(revalidate 300)이라 쿠키를 읽을 수 없다. 내 공개 게임이 없으면 null.
@@ -214,16 +226,7 @@ export async function getMyFameStanding(): Promise<MyFameStanding | null> {
   ]);
   if (mine.length === 0) return null;
   const ids = mine.map((m) => m.id);
-  const { start, end } = ymRange(ym);
-  const [scores, likeRows] = await Promise.all([
-    monthScores(ym, ids),
-    db
-      .select({ id: indiePostLikes.postId, n: sql<number>`count(*)::int` })
-      .from(indiePostLikes)
-      .where(and(inArray(indiePostLikes.postId, ids), gte(indiePostLikes.createdAt, start), lt(indiePostLikes.createdAt, end)))
-      .groupBy(indiePostLikes.postId),
-  ]);
-  const likes = new Map(likeRows.map((r) => [r.id, r.n]));
+  const [scores, likes] = await Promise.all([monthScores(ym, ids), monthLikeCounts(ym, ids)]);
   return pickMyStanding(
     ranking,
     mine.map((m) => ({ ...m, score: scores.get(m.id) ?? 0, likes: likes.get(m.id) ?? 0 })),

@@ -28,6 +28,13 @@ export const NOTIFICATION_MESSAGES = {
   wishRecordLow: (gameTitle: string, priceText: string) => `찜한 '${gameTitle}' 역대 최저가예요, 지금 ${priceText}`,
   /** 출시 알림(찜한 출시 예정 게임이 나왔다, sync/release-alerts) */
   released: (gameTitle: string) => `찜한 '${gameTitle}' 출시 소식이 왔어요`,
+  /** 이번 달 순위 월초 알림(services/indie/fame-alerts). 템플릿 web.fame_start 가 없을 때의 기본 글. minLikes 는 순위 문턱 찜 수 */
+  fameStart: (month: number, minLikes: number) => `${month}월 명예의 전당 순위가 새로 시작됐어요. 이번 달 찜 ${minLikes}개부터 순위에 올라요`,
+  /** 이번 달 순위 마감 임박 알림. where 는 lib/indie/fame-alerts 의 fameAlertWhere 가 짓는 "지금 자리" 한 마디 */
+  fameClosing: (month: number, daysLeft: number, gameTitle: string, where: string) => `${month}월 순위 확정까지 ${daysLeft}일 남았어요. '${gameTitle}' ${where}`,
+  fameNowRank: (rank: number) => `지금 ${rank}위예요`,
+  /** 1위라 더 오를 자리가 없을 때 */
+  fameKeepFirst: "자리를 지켜 보세요",
   /** 주간 맞춤 소식(sync/news-digest). 템플릿 web.news_digest 가 없을 때의 기본 글 */
   newsDigest: (count: number) => `이번 주 맞춤 소식 ${count}건이 모였어요`,
   /** 주간 맞춤 소식 기본 메일의 제목(앞에 서비스 이름이 붙는다). 템플릿 mail.news_digest 가 없을 때만 쓴다 */

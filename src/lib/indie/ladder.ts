@@ -89,8 +89,8 @@ export function ladderStepOf(s: { live: boolean; fameRank: number | null; rookie
   return "indie";
 }
 
-/** 한국 날짜(연, 월, 일) */
-function kstParts(d: Date): { y: number; m: number; day: number } {
+/** 한국 날짜(연, 월, 일). 순위 알림(lib/indie/fame-alerts)이 월초를 가를 때도 쓴다 */
+export function kstParts(d: Date): { y: number; m: number; day: number } {
   const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d);
   const n = (t: string) => Number(p.find((x) => x.type === t)?.value);
   return { y: n("year"), m: n("month"), day: n("day") };

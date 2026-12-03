@@ -24,6 +24,9 @@ export const SYSTEM_TEMPLATES = {
   webWishSale: "web.wish_sale",
   webWishRecordLow: "web.wish_record_low",
   webReleased: "web.released",
+  // 이번 달 순위 알림(2026-12-03, services/indie/fame-alerts). 공개 게임이 있는 개발자에게 월초, 마감 임박에 한 번씩
+  webFameStart: "web.fame_start",
+  webFameClosing: "web.fame_closing",
   webNewsDigest: "web.news_digest",
   webMembershipRenewed: "web.membership_renewed",
   webMembershipFailed: "web.membership_failed",
@@ -48,6 +51,7 @@ const PRICE: VarSpec = { name: "가격", hint: "지금 값(원 붙은 글)", sam
 const PLATFORM: VarSpec = { name: "기종", hint: "스토어, 기기 이름", sample: "Steam" };
 const MORNING_COUNT: VarSpec = { name: "건수", hint: "모은 알림 수(숫자만)", sample: "3" };
 const DIGEST_COUNT: VarSpec = { name: "건수", hint: "묶음에 든 기사 수(숫자만)", sample: "6" };
+const MONTH: VarSpec = { name: "월", hint: "이번 달(숫자만)", sample: "12" };
 const POST_TITLE: VarSpec = { name: "글제목", hint: "게시글 제목", sample: "하데스 2 초반 공략" };
 
 const TASK_BASE: VarSpec[] = [
@@ -111,6 +115,13 @@ export const SYSTEM_TEMPLATE_VARS: Record<SystemTemplateCode, VarSpec[]> = {
   "web.wish_sale": [GAME, PRICE, { name: "할인율", hint: "할인 퍼센트(숫자만)", sample: "30" }],
   "web.wish_record_low": [GAME, PRICE],
   "web.released": [GAME],
+  "web.fame_start": [MONTH, { name: "찜문턱", hint: "순위에 오르는 그 달 최소 찜 수(숫자만)", sample: "5" }],
+  "web.fame_closing": [
+    MONTH,
+    { name: "남은날", hint: "순위 확정까지 남은 날(숫자만)", sample: "3" },
+    GAME,
+    { name: "지금자리", hint: "지금 순위와 다음 목표 한 마디", sample: "지금 3위예요. 2위까지 4점 남았어요" },
+  ],
   "web.news_digest": [DIGEST_COUNT],
   "web.membership_renewed": [
     { name: "이용권", hint: "채워진 이용권 장 수", sample: "2" },
