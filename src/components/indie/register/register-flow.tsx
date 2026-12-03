@@ -8,6 +8,7 @@
 // 불러온 그림은 data: 주소로 와서 File 로 바꿔 폼의 그림 칸 맨 앞에 넣는다 — 저장 뒤 다른 그림과 같은 길로 올라간다.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isPlainClick } from "@/components/ui/chip-nav";
+import { ImageFallback } from "@/components/ui/image-fallback";
 import { ConfirmPanel } from "@/components/indie/register/confirm-panel";
 import { FindPanel } from "@/components/indie/register/find-panel";
 import { IndiePostForm, type IndieFormPreview, type IndieFormSeed } from "@/components/indie/post-form";
@@ -34,8 +35,13 @@ function Preview({ v, stage, coverUrl }: { v: IndieFormPreview; stage: IndieStag
       </h2>
       <div className="overflow-hidden rounded-[var(--radius-md)] bg-surface-2/70">
         <span className="relative block aspect-[460/215] w-full bg-surface-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob:, data:)라 next/image 최적화가 닿지 않는다 */}
-          {coverUrl && <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />}
+          {/* 이미지가 아직 없으면 실제 목록의 빈 이미지 자리와 같은 면(ImageFallback)을 세운다(2026-12-03 사용자 "빈 데이터 보여주도록") */}
+          {coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob:, data:)라 next/image 최적화가 닿지 않는다
+            <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <ImageFallback label="" />
+          )}
         </span>
         <div className="flex flex-col gap-1 p-3">
           <span className="flex min-w-0 items-center gap-1.5">
