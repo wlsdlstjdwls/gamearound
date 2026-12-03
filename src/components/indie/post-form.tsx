@@ -43,7 +43,7 @@ import { StageChips } from "@/components/indie/stage-chips";
 import type { IndieStage } from "@/server/db/schema";
 
 /** 스토어에서 불러온 값(services/indie/store-import 의 StoreImportDto 에서 폼이 쓰는 것만) */
-export type IndieFormSeed = { title: string | null; tagline: string | null; body: string | null; developer: string | null; platform: IndiePlatform; storeUrl: string };
+export type IndieFormSeed = { title: string | null; tagline: string | null; body: string | null; developer: string | null; platform: IndiePlatform; storeUrl: string; genres: readonly string[] };
 export type IndieFormPreview = { title: string; developer: string; genres: string[]; platforms: string[] };
 export type IndieFormOuter = {
   seed: IndieFormSeed | null;
@@ -92,6 +92,8 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
   if (outer && outer.seedKey !== seenSeed) {
     setSeenSeed(outer.seedKey);
     if (seed) setPlatforms((cur) => new Set(cur).add(seed.platform));
+    // 스토어가 준 장르는 켜기만 한다 — 사람이 이미 고른 장르를 끄지 않는다(services/indie/store-import 의 장르 제안)
+    if (seed && seed.genres.length > 0) setGenres((cur) => new Set([...cur, ...seed.genres]));
     const img = outer.seedImage;
     if (img) setFiles((cur) => (cur.some((x) => x.name === img.name && x.size === img.size) ? cur : [img, ...cur]));
   }

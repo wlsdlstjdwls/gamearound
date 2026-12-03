@@ -12,12 +12,14 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
-import { gamePlatforms, games, gameSourceRefs } from "@/server/db/schema";
+import { gameGenres, gamePlatforms, games, gameSourceRefs, genres } from "@/server/db/schema";
 import { fetchHtmlStorePage, fetchSteamStorePage, fetchStoreImage, type StorePage } from "@/server/adapters/store-page";
 import { sendMail } from "@/server/mail/send";
 import { displayTitle } from "@/server/services/games/mappers";
 import { searchShopGames } from "@/server/services/shop-games";
-import { INDIE_TAGLINE_MAX, type IndiePlatform } from "@/lib/indie/constants";
+import { INDIE_TAGLINE_MAX, type IndieGenre, type IndiePlatform } from "@/lib/indie/constants";
+import { indieGenresOf } from "@/lib/indie/genre-match";
+import { normalizeGenre } from "@/lib/genres";
 import { cleanStoreTitle, maskEmail, OWNER_CODE_PREFIX, OWNER_MAIL_CODE_LENGTH, STORE_PLATFORM, steamAppId, storeKindOf, taglineFrom, type StoreKind } from "@/lib/indie/store-import";
 import { STORE_IMPORT_MESSAGES as M } from "@/lib/indie/store-import-messages";
 
@@ -37,7 +39,15 @@ export type StoreImportDto = {
   /** 스토어가 공개한 개발자 메일을 가린 꼴. 없으면 메일 확인 길을 닫는다 */
   maskedEmail: string | null;
   candidate: CatalogCandidate | null;
+  /** 폼이 미리 켤 인디 장르. 사람이 끄고 켤 수 있는 제안이다 */
+  genres: IndieGenre[];
 };
+
+/** 카탈로그 게임의 장르 이름 */
+async function catalogGenres(gameId: string): Promise<string[]> {
+  const rows = await getDb().select({ name: genres.name }).from(gameGenres).innerJoin(genres, eq(genres.id, gameGenres.genreId)).where(eq(gameGenres.gameId, gameId));
+  return rows.map((r) => r.name);
+}
 
 async function loadPage(url: string, kind: StoreKind): Promise<StorePage | null> {
   if (kind === "steam") {
@@ -81,6 +91,10 @@ export async function importStorePage(rawUrl: string): Promise<StoreImportDto> {
   const imageBytes = page.imageUrl ? await fetchStoreImage(page.imageUrl).catch(() => null) : null;
   const appId = kind === "steam" ? steamAppId(url) : null;
   const candidate = (appId ? await gameBySteamId(appId) : null) ?? (await gameByTitle(cleaned.title).catch(() => null));
+  // 장르 제안(2026-12-03, 사용자 "장르가 자동으로 안 골라진다"): 스토어가 준 장르와, 스토어 주소로 정확히 찾은 카탈로그 게임의 장르를
+  // 인디 장르 이름과 맞춘다(lib/indie/genre-match). 제목으로만 찾은 후보(exact 아님)의 장르는 안 쓴다 — 다른 게임일 수 있다
+  const fromCatalog = candidate?.exact ? await catalogGenres(candidate.id).catch(() => []) : [];
+  const suggested = indieGenresOf([...page.genres.map(normalizeGenre), ...fromCatalog]);
   return {
     kind,
     storeUrl: url,
@@ -92,6 +106,7 @@ export async function importStorePage(rawUrl: string): Promise<StoreImportDto> {
     image: imageBytes ? { dataUrl: `data:${imageBytes.contentType};base64,${Buffer.from(imageBytes.bytes).toString("base64")}`, type: imageBytes.contentType } : null,
     maskedEmail: page.supportEmail ? maskEmail(page.supportEmail) : null,
     candidate,
+    genres: suggested,
   };
 }
 

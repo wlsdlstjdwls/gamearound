@@ -25,6 +25,8 @@ export type StorePage = {
   supportEmail: string | null;
   /** 소개글 원문(인증 코드 찾기). 스팀은 상세 설명 HTML, 나머지는 페이지 HTML */
   text: string;
+  /** 스토어가 붙인 장르 이름(스팀은 한국어, l=koreana). 페이지 머리 태그로 읽는 스토어는 장르를 안 줘서 빈 목록이다 */
+  genres: string[];
 };
 
 type SteamDetails = {
@@ -35,6 +37,7 @@ type SteamDetails = {
   developers?: string[];
   header_image?: string;
   support_info?: { email?: string };
+  genres?: { id?: string; description?: string }[];
 };
 
 /** 스팀 앱 하나. 한국어 설명을 먼저 받는다(l=koreana) */
@@ -51,6 +54,7 @@ export async function fetchSteamStorePage(appId: string): Promise<StorePage | nu
     imageUrl: d.header_image ?? null,
     supportEmail: d.support_info?.email?.trim() || null,
     text: `${d.detailed_description ?? ""}\n${d.about_the_game ?? ""}\n${d.short_description ?? ""}`,
+    genres: (d.genres ?? []).flatMap((g) => (g.description?.trim() ? [g.description.trim()] : [])),
   };
 }
 
@@ -61,7 +65,7 @@ export async function fetchHtmlStorePage(url: string): Promise<StorePage | null>
   const html = await res.text();
   const meta = parsePageMeta(html, url);
   const mail = firstMailto(html);
-  return { title: meta.title, description: meta.description, developer: jsonLdAuthor(html), imageUrl: meta.imageUrl, supportEmail: mail, text: html };
+  return { title: meta.title, description: meta.description, developer: jsonLdAuthor(html), imageUrl: meta.imageUrl, supportEmail: mail, text: html, genres: [] };
 }
 
 /** 대표 그림 바이트. 그림이 아니거나 너무 크면 null */

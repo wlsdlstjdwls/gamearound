@@ -75,7 +75,7 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
   }, []);
 
   const seed: IndieFormSeed | null = useMemo(
-    () => (imported ? { title: imported.title, tagline: imported.tagline, body: imported.body, developer: imported.developer, platform: imported.platform, storeUrl: imported.storeUrl } : null),
+    () => (imported ? { title: imported.title, tagline: imported.tagline, body: imported.body, developer: imported.developer, platform: imported.platform, storeUrl: imported.storeUrl, genres: imported.genres } : null),
     [imported],
   );
   const coverUrl = useMemo(() => (seedImage ? URL.createObjectURL(seedImage) : null), [seedImage]);
@@ -86,7 +86,7 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
     setImported(d);
     setSeedImage(img);
     setSeedKey((k) => k + 1);
-    setPreview((p) => ({ ...p, title: d.title ?? p.title, developer: d.developer ?? p.developer, platforms: Array.from(new Set([...p.platforms, d.platform])) }));
+    setPreview((p) => ({ ...p, title: d.title ?? p.title, developer: d.developer ?? p.developer, platforms: Array.from(new Set([...p.platforms, d.platform])), genres: Array.from(new Set([...p.genres, ...d.genres])) }));
     // 연결한 게임이 바뀌면 이전 확인은 무효다
     if (d.candidate && d.candidate.id !== claimed?.id) setProof(null);
   }
