@@ -6,7 +6,8 @@
 //   3. 소개 보완하고 제출: 기존 등록 폼(indie/post-form)에 위 값들을 흘린다(outer)
 //   오른쪽: 승인 후 이렇게 보여요(입력하는 대로 바뀌는 미리보기), 등록하면 바로 받는 것, 내가 올린 게임(서버가 그려 aside 로 넘긴다)
 // 불러온 그림은 data: 주소로 와서 File 로 바꿔 폼의 그림 칸 맨 앞에 넣는다 — 저장 뒤 다른 그림과 같은 길로 올라간다.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isPlainClick } from "@/components/ui/chip-nav";
 import { ConfirmPanel } from "@/components/indie/register/confirm-panel";
 import { FindPanel } from "@/components/indie/register/find-panel";
 import { IndiePostForm, type IndieFormPreview, type IndieFormSeed } from "@/components/indie/post-form";
@@ -59,12 +60,15 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
   const [proof, setProof] = useState<string | null>(null);
   const [preview, setPreview] = useState<IndieFormPreview>({ title: "", developer: "", genres: [], platforms: [] });
   const [active, setActive] = useState(0);
+  // 알약을 눌러 미끄러지는 동안은 지나가는 마디가 알약을 바꾸지 않는다 — 1 에서 3 으로 갈 때 2 가 깜빡 켜지지 않게
+  const jumping = useRef(false);
 
   // 지금 화면에 들어온 마디의 알약을 켠다
   useEffect(() => {
     const els = SECTION_IDS.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => e !== null);
     const io = new IntersectionObserver(
       (entries) => {
+        if (jumping.current) return;
         const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (top) setActive(SECTION_IDS.indexOf(top.target.id as (typeof SECTION_IDS)[number]));
       },
@@ -81,6 +85,24 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
   const coverUrl = useMemo(() => (seedImage ? URL.createObjectURL(seedImage) : null), [seedImage]);
   useEffect(() => () => void (coverUrl && URL.revokeObjectURL(coverUrl)), [coverUrl]);
 
+  // 알약을 누르면 그 마디로 부드럽게 내려간다(2026-12-03 사용자 "부드럽게 스크롤 이동"). 알약은 누른 순간 켠다.
+  // 움직임 줄이기 설정이면 바로 옮긴다. 멈출 자리는 마디의 scroll-margin-top(머리 + 알약 줄 높이)이 정한다
+  function jump(e: React.MouseEvent<HTMLAnchorElement>, i: number) {
+    if (!isPlainClick(e)) return;
+    const target = document.getElementById(SECTION_IDS[i]);
+    if (!target) return;
+    e.preventDefault();
+    setActive(i);
+    jumping.current = true;
+    const release = () => {
+      jumping.current = false;
+    };
+    window.addEventListener("scrollend", release, { once: true });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", `#${SECTION_IDS[i]}`);
+  }
+
   async function onImported(d: StoreImportDto) {
     const img = d.image ? await fileFromDataUrl(d.image.dataUrl, d.image.type, `store-cover.${d.image.type.split("/")[1] ?? "jpg"}`).catch(() => null) : null;
     setImported(d);
@@ -92,14 +114,20 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <nav aria-label={M.stepsLabel} className="flex flex-wrap gap-1.5">
+    // --reg-tabs-h: 붙어 있는 알약 줄의 높이(실측 58px: 알약 + 위아래 여백 + 선). 마디의 멈출 자리와 옆 미리보기의 붙는 자리가 이 값을 뺀다
+    <div className="flex flex-col gap-5 [--reg-tabs-h:58px]">
+      {/* 알약 줄은 머리 아래에 붙는다(2026-12-03 사용자 "상단 탭은 고정되어야 의미가 있는거 아니냐"). 좁은 화면에서도 한 줄을 지키려고 접지 않고 옆으로 민다 */}
+      <nav
+        aria-label={M.stepsLabel}
+        className="sticky top-[var(--header-h)] z-20 -mx-4 flex gap-1.5 overflow-x-auto border-b border-line-soft bg-bg/95 px-4 py-2 backdrop-blur [scrollbar-width:none] sm:mx-0 sm:px-0"
+      >
         {M.steps.map((label, i) => (
           <a
             key={label}
             href={`#${SECTION_IDS[i]}`}
+            onClick={(e) => jump(e, i)}
             aria-current={active === i ? "step" : undefined}
-            className={cn("press rounded-full px-4 py-2 text-[13px] font-bold transition-colors", active === i ? "bg-ink text-on-ink" : "bg-surface text-mut shadow-hair hover:text-ink")}
+            className={cn("press shrink-0 rounded-full px-4 py-2 text-[13px] font-bold transition-colors", active === i ? "bg-ink text-on-ink" : "bg-surface text-mut shadow-hair hover:text-ink")}
           >
             {label}
           </a>
@@ -107,10 +135,10 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
       </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <div id={SECTION_IDS[0]} className="scroll-mt-[calc(var(--header-h)+16px)]">
+          <div id={SECTION_IDS[0]} className="scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)]">
             <FindPanel stage={stage} onStage={setStage} onImported={onImported} detailId={SECTION_IDS[2]} />
           </div>
-          <div id={SECTION_IDS[1]} className="scroll-mt-[calc(var(--header-h)+16px)]">
+          <div id={SECTION_IDS[1]} className="scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)]">
             <ConfirmPanel
               candidate={imported?.candidate ?? null}
               claimed={claimed}
@@ -128,11 +156,11 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
               onProof={setProof}
             />
           </div>
-          <div id={SECTION_IDS[2]} className="min-w-0 scroll-mt-[calc(var(--header-h)+16px)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-6">
+          <div id={SECTION_IDS[2]} className="min-w-0 scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-6">
             <IndiePostForm outer={{ seed, seedKey, stage, gameId: claimed?.id ?? null, ownerProof: proof, seedImage, onPreview: setPreview }} />
           </div>
         </div>
-        <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)]">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+var(--reg-tabs-h)+16px)]">
           <Preview v={preview} stage={stage} coverUrl={coverUrl} />
           {aside}
         </div>
