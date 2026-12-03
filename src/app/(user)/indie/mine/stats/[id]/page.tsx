@@ -3,6 +3,7 @@
 // 멤버십이 아니면 숫자 대신 잠긴 판과 멤버십 화면 길을 둔다. 숫자는 모두에게서 모으고 있어(schema-indie-promo) 가입하면 지난 30일이 바로 선다.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeadLink } from "@/components/community/news-blocks";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DailyBars } from "@/components/indie/daily-bars";
@@ -18,6 +19,7 @@ import { requireUserOrRedirect } from "@/server/auth/guards";
 import { getMyIndieStatsDetail } from "@/server/services/indie";
 import { hasMakerBenefits } from "@/server/services/membership";
 import { EmptyNote } from "@/components/empty-state";
+import { ChartIcon } from "@/components/ui/icons";
 import { PAID_PRODUCTS_ON } from "@/lib/payments/flags";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -37,9 +39,9 @@ export default async function IndieStatsDetailPage({ params }: Props) {
   const [detail, member] = await Promise.all([getMyIndieStatsDetail(user.id, id), hasMakerBenefits(user.id)]);
   if (!detail) notFound();
   const back = (
-    <Link href={ROUTES.indieStats} className="tap inline-flex items-center text-[13.5px] font-semibold text-acc hover:underline">
+    <HeadLink href={ROUTES.indieStats} className="tap inline-flex items-center">
       {M.back}
-    </Link>
+    </HeadLink>
   );
   const sourceTotal = detail.sources.reduce((s, r) => s + r.views, 0);
 
@@ -85,7 +87,7 @@ export default async function IndieStatsDetailPage({ params }: Props) {
               {M.sources}
             </h2>
             {detail.sources.length === 0 ? (
-              <EmptyNote>{M.sourcesEmpty}</EmptyNote>
+              <EmptyNote icon={<ChartIcon size={17} />}>{M.sourcesEmpty}</EmptyNote>
             ) : (
               <ul className="flex flex-col gap-2.5">
                 {detail.sources.map((s) => {

@@ -14,6 +14,7 @@
 import { DbUnavailablePage } from "@/components/db-unavailable";
 import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import type { Metadata } from "next";
+import { ChevronLeftIcon, StoreIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -213,11 +214,20 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
                       href={hrefOf(st.index)}
                       target="_blank"
                       rel="noopener noreferrer nofollow ugc"
-                      className="lift press flex min-h-[var(--touch-target)] items-center rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 transition-colors hover:bg-acc-soft"
+                      // 단추 얼굴(2026-12-03 사용자 "누를 수 있는지 티가 안 난다"): 회색 면 위 글자 한 줄은 안내판으로 읽혔다.
+                      // 흰 면 + 테두리 + 앞 가게 그림 + 끝 "열기" 꺾쇠로 누르는 물건임을 말하고, 올리면 테두리가 먹색으로 선다
+                      className="lift press group flex min-h-[var(--touch-target)] items-center gap-3 rounded-[var(--radius-md)] border border-line-strong bg-surface px-4 py-3 shadow-hair transition-colors hover:border-ink"
                     >
                       {/* 스토어 이름 한 줄(2026-11-20 사용자 점검 "PC / PC 스토어 / 구매하러 가기" 같은 말 세 번). 플랫폼 이름표는 스토어 이름에 들어 있고,
                           "구매하러 가기" 는 마디 제목(플랫폼별 구매하러 가기)이 이미 말한다 */}
-                      <span className="text-[14.5px] font-bold text-ink">{M.storeOf(INDIE_PLATFORM_LABEL[st.platform])}</span>
+                      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-ink-2 transition-colors group-hover:bg-ink group-hover:text-on-ink">
+                        <StoreIcon size={17} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-ink">{M.storeOf(INDIE_PLATFORM_LABEL[st.platform])}</span>
+                      <span aria-hidden className="inline-flex shrink-0 items-center gap-0.5 text-[12.5px] font-semibold text-mut transition-colors group-hover:text-ink">
+                        {M.storeGo}
+                        <ChevronLeftIcon size={14} className="rotate-180" />
+                      </span>
                       <span className="sr-only">{M.newWindow}</span>
                     </a>
                   </li>

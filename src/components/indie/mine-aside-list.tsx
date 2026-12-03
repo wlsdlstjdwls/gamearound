@@ -21,7 +21,7 @@ export function IndieMineAsideList({ rows }: { rows: readonly Row[] }) {
   return (
     <>
       {rows.length === 0 ? (
-        <EmptyNote title={M.mineAsideEmpty}>{M.mineAsideEmptyLead}</EmptyNote>
+        <EmptyNote icon={<GamepadIcon size={17} />} title={M.mineAsideEmpty}>{M.mineAsideEmptyLead}</EmptyNote>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {rows.map((p, i) => {

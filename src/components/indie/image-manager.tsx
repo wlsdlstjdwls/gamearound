@@ -1,118 +1,87 @@
 "use client";
-// 홍보 글 그림 칸 — 대표 그림(첫 장)과 스크린샷. 고치기 화면에 붙는다.
+// 홍보 글 이미지 칸 — 대표 이미지(첫 장)와 스크린샷. 고치기 화면(/indie/mine/[id])의 폼(./post-form) 안, 등록 화면 이미지 고르기와 같은 자리(소개 아래)에 선다.
 //
-// 올리는 길은 ./upload-images 한 벌이다(새 글 폼과 같이 쓴다).
+// 모양과 손놀림은 내 게임 등록의 이미지 고르기와 같은 갤러리(./image-gallery)다(2026-12-03 사용자 "내 게임 등록 화면처럼, 이미지도").
+// 다른 점은 고르는 순간 올린다는 것 — 글이 이미 있어 Blob 경로에 박을 id 가 있다. 올리는 길은 ./upload-images 한 벌(새 글 폼과 같이 쓴다).
+// - 올리는 동안은 고른 장을 미리보기로 갤러리 끝에 먼저 세우고 장마다 "올리는 중" 막을 씌운다. 서버가 다시 그린 목록이 오면 그 자리를 넘겨받는다
+//   (router.refresh 와 같은 전환 안에서 미리보기를 걷어, 사이에 빈 칸이 끼지 않는다)
+// - 지우기, 대표로는 누른 순간 갤러리가 먼저 바뀐다(useOptimistic). 실패하면 전환이 끝날 때 저절로 되돌아가고 사유를 띄운다(AGENTS 6장)
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { makeIndieCoverAction, removeIndieImageAction } from "@/app/(user)/indie/actions";
+import { ImageGallery, type GalleryItem } from "@/components/indie/image-gallery";
 import { uploadIndieImages } from "@/components/indie/upload-images";
-import { buttonClass } from "@/components/ui/button";
-import { FadeImage } from "@/components/ui/fade-image";
-import { XIcon } from "@/components/ui/icons";
+import { FormMessage } from "@/components/ui/form-message";
 import { INDIE_IMAGE_MAX } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 import type { IndieImageDto } from "@/lib/indie/dto";
 
-/** 작은 그림 한 칸의 폭(px). 카드 커버와 같은 가로 비율로 보여야 "대표로" 골랐을 때 어떻게 잘릴지 보인다 */
-const THUMB_W = 160;
-const THUMB_H = Math.round((THUMB_W * 215) / 460);
+type Act = { kind: "remove" | "cover"; id: string };
+type Upload = { key: number; src: string; order: number };
 
-export function IndieImageManager({ postId, title, images }: { postId: string; title: string; images: IndieImageDto[] }) {
+function applyAct(cur: IndieImageDto[], a: Act): IndieImageDto[] {
+  if (a.kind === "remove") return cur.filter((x) => x.id !== a.id);
+  return [...cur.filter((x) => x.id === a.id), ...cur.filter((x) => x.id !== a.id)];
+}
+
+export function IndieImageManager({ postId, images, label }: { postId: string; images: IndieImageDto[]; label?: string | null }) {
   const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [shown, apply] = useOptimistic(images, applyAct);
+  const [uploads, setUploads] = useState<Upload[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [busy, startBusy] = useTransition();
-  const room = INDIE_IMAGE_MAX - images.length;
+  const [, start] = useTransition();
+  const nextKey = useRef(0);
+  // 올리는 동안 세운 미리보기 주소는 걷을 때 풀어 준다
+  useEffect(() => () => uploads.forEach((u) => URL.revokeObjectURL(u.src)), [uploads]);
 
-  async function onPick(files: FileList | null) {
-    if (!files || files.length === 0) return;
-    setError(null);
-    const picked = Array.from(files).slice(0, Math.max(room, 0));
-    if (files.length > room) setError(M.imageFull(INDIE_IMAGE_MAX));
-
-    const failed = await uploadIndieImages(postId, picked, (done, total) => setProgress({ done, total }));
+  async function onAdd(files: File[], overflow: boolean) {
+    setError(overflow ? M.imageFull(INDIE_IMAGE_MAX) : null);
+    if (files.length === 0) return;
+    setUploads(files.map((f, i) => ({ key: nextKey.current++, src: URL.createObjectURL(f), order: i })));
+    const failed = await uploadIndieImages(postId, files);
     if (failed) setError(failed);
-    setProgress(null);
-    if (inputRef.current) inputRef.current.value = "";
-    router.refresh();
+    start(() => {
+      router.refresh();
+      setUploads([]);
+    });
   }
 
-  function run(fn: () => Promise<{ ok: boolean; error?: string }>) {
+  function run(a: Act, fn: () => Promise<{ ok: boolean; error?: string }>) {
     setError(null);
-    startBusy(async () => {
-      const r = await fn();
+    start(async () => {
+      apply(a);
+      const r = await fn().catch(() => ({ ok: false, error: M.imageFailed }));
       if (!r.ok) setError(r.error ?? M.imageFailed);
       router.refresh();
     });
   }
 
+  // 이미 올린 장은 화면을 열 때 차례로 떠오르게 순번을 그대로 쓴다. 새로 든 장은 묶음 안 순번
+  const items: GalleryItem[] = [
+    ...shown.map((img, i) => ({ key: img.id, src: img.url, order: i, fresh: false, busy: false })),
+    ...uploads.map((u) => ({ key: `up-${u.key}`, src: u.src, order: u.order, fresh: true, busy: true })),
+  ];
+
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-wrap gap-3">
-        {images.map((img, i) => (
-          <li key={img.id} className="flex flex-col gap-1.5" style={{ width: THUMB_W }}>
-            <div className="relative" style={{ width: THUMB_W, height: THUMB_H }}>
-              <FadeImage
-                src={img.url}
-                alt={i === 0 ? M.imageCover : `${title} ${i + 1}`}
-                width={THUMB_W}
-                height={THUMB_H}
-                sizes={`${THUMB_W}px`}
-                className="h-full w-full rounded-[var(--radius-sm)] object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => run(() => removeIndieImageAction(postId, img.id))}
-                disabled={busy}
-                aria-label={`${M.imageRemove} ${i + 1}`}
-                // 누르는 영역은 44px(AGENTS §6), 보이는 동그라미는 그림을 덜 가리게 작게
-                className="press absolute -top-4 -right-4 flex h-11 w-11 items-center justify-center"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-bg text-ink">
-                  <XIcon size={14} aria-hidden />
-                </span>
-              </button>
-            </div>
-            {i === 0 ? (
-              <span className="text-[12px] font-semibold text-acc">{M.imageCover}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => run(() => makeIndieCoverAction(postId, img.id))}
-                disabled={busy}
-                className="tap self-start text-[12px] text-mut hover:text-ink"
-              >
-                {M.imageMakeCover}
-              </button>
-            )}
-          </li>
-        ))}
-        {room > 0 && (
-          <li>
-            <label
-              className={buttonClass({ variant: "secondary", size: "sm", className: "relative cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink" })}
-              style={{ width: THUMB_W, height: THUMB_H }}
-              aria-disabled={progress !== null}
-            >
-              {progress ? M.imageUploading(progress.done + 1, progress.total) : M.imageAdd}
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                disabled={progress !== null}
-                className="sr-only"
-                onChange={(e) => void onPick(e.currentTarget.files)}
-              />
-            </label>
-          </li>
-        )}
-      </ul>
+      <ImageGallery
+        items={items}
+        label={label}
+        locked={uploads.length > 0}
+        onAdd={(files, overflow) => void onAdd(files, overflow)}
+        onRemove={(i) => {
+          const img = shown[i];
+          if (img) run({ kind: "remove", id: img.id }, () => removeIndieImageAction(postId, img.id));
+        }}
+        onCover={(i) => {
+          const img = shown[i];
+          if (img) run({ kind: "cover", id: img.id }, () => makeIndieCoverAction(postId, img.id));
+        }}
+      />
       {error && (
-        <p role="alert" className="text-[12.5px] text-danger">
+        <FormMessage tone="error" replayKey={error}>
           {error}
-        </p>
+        </FormMessage>
       )}
     </div>
   );

@@ -3,7 +3,10 @@
 //
 // 새 글은 그림을 이 폼에서 고른다(기획서 v2.0 S-23 "대표 이미지", 목업 indreg). 다만 그림은 Blob 경로에 글 id 를 박아야
 // 올릴 수 있어서(lib/indie/schemas 주석) 글부터 저장하고, 받은 id 로 고른 그림을 이어 올린 뒤 등록현황(S-22)으로 간다.
-// 올리다 실패하면 고치기 화면으로 보내 그 그림 칸에서 다시 올리게 한다. 고치기는 그림 칸(image-manager)이 따로 선다.
+// 올리다 실패하면 고치기 화면으로 보내 그 그림 칸에서 다시 올리게 한다. 고치기는 같은 자리에 고르는 순간 올리는 이미지 칸(image-manager)이 선다.
+// 2026-12-03(사용자 "여긴 왜 등록이랑 위치들이 다르지?"): 고치기 화면은 이미지를 폼 위 따로 된 판에 두고 개발 단계를 장르 아래에 두어
+//   등록과 순서가 달랐다. 이제 두 화면이 한 폼, 한 순서다 — 개발 단계(등록은 1단계 판, 고치기는 기본 정보 맨 앞), 기본 정보, 소개 뒤 이미지, 링크.
+//   이미지 칸의 단추는 모두 type="button" 이고 파일 칸에 name 이 없어 폼 제출에 섞이지 않는다.
 //
 // 2026-12-03 사용자 점검("서비스 기획 관점으로, 쓸데없는 문구 지우고 컴팩트하게"): 넷이던 묶음을 셋으로, 칩은 이름표 옆 한 줄로, 예시는 자리글로.
 // 2026-11-30 라운지 고도화 기획안 v0.3 화면 4: 새 글은 등록 흐름(indie/register-flow)이 이 폼을 "3. 소개 보완하고 제출" 로 품는다.
@@ -15,11 +18,11 @@ import { useActionState, useEffect, useState } from "react";
 import { createIndiePostAction, updateIndiePostAction, type IndieFormState } from "@/app/(user)/indie/actions";
 import { ActionForm, useActionFormPending } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
-import { chipClass } from "@/components/ui/chip";
 import { FormMessage } from "@/components/ui/form-message";
 import { TEXTAREA_CLASS, TextField } from "@/components/ui/text-field";
 import { FIELD_LABEL_CLASS } from "@/components/ui/field-classes";
 import { GameLinkPicker } from "@/components/indie/game-link-picker";
+import { IndieImageManager } from "@/components/indie/image-manager";
 import { IndieImagePicker } from "@/components/indie/image-picker";
 import { uploadIndieImages } from "@/components/indie/upload-images";
 import {
@@ -39,8 +42,13 @@ import { FormChipRow } from "@/components/indie/form-chip-row";
 import { IndieLinkFields } from "@/components/indie/link-fields";
 import { FormStep } from "@/components/indie/form-step";
 import { RequiredMark } from "@/components/ui/required-mark";
+import { INDIE_IMAGES_ANCHOR } from "@/lib/routes";
+import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { StageChips } from "@/components/indie/stage-chips";
+import { ToggleChip } from "@/components/indie/choice-chips";
 import type { IndieStage } from "@/server/db/schema";
+import { cn } from "@/lib/cn";
+import { fitToContent } from "@/lib/fit-to-content";
 
 /** 스토어에서 불러온 값(services/indie/store-import 의 StoreImportDto 에서 폼이 쓰는 것만) */
 export type IndieFormSeed = { title: string | null; tagline: string | null; body: string | null; developer: string | null; platform: IndiePlatform; storeUrl: string; genres: readonly string[] };
@@ -59,8 +67,6 @@ export type IndieFormOuter = {
 };
 
 const LABEL = FIELD_LABEL_CLASS;
-/** 칩 고르기의 키보드 초점 고리(플랫폼, 장르) */
-const CHIP_FOCUS = "cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink";
 /** 저장 검사가 비우지 못하게 하는 칸의 표시(lib/indie/schemas 의 min(1), AGENTS 6장) */
 const REQ = <RequiredMark>{M.requiredMark}</RequiredMark>;
 
@@ -68,7 +74,7 @@ const REQ = <RequiredMark>{M.requiredMark}</RequiredMark>;
 function SubmitButton({ label, sending }: { label: string; sending: string | null }) {
   const pending = useActionFormPending();
   return (
-    <Button type="submit" size="lg" fullWidth loading={pending || sending !== null} loadingLabel={sending ?? M.saving}>
+    <Button type="submit" size="lg" fullWidth className={REGISTER_BUTTON_CLASS} loading={pending || sending !== null} loadingLabel={sending ?? M.saving}>
       {label}
     </Button>
   );
@@ -180,6 +186,15 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
       {/* 셋으로 묶는다: 카드에 보일 정보, 상세에 보일 소개, 해 볼 수 있는 곳(indie/form-step 머리 주석).
           예시는 도움말 줄 대신 칸 안 자리글로 — 칸마다 한 줄씩 세로가 준다(2026-12-03 사용자 "컴팩트하지 못하네", "쓸데없는 문구 지워") */}
       <FormStep n={1} title={M.stepBasic}>
+        {/* 개발 단계: 등록 화면은 1단계 판에서 고르고(indie/register) 여기는 숨은 칸만 싣는다. 고치기 화면은 같은 순서가 되게 기본 정보 맨 앞에서 고른다 */}
+        {outer ? (
+          <input type="hidden" name="stage" value={outer.stage} />
+        ) : (
+          <FormChipRow label={M.stageLabel}>
+            <StageChips name="stage" value={stage} onChange={setStage} label={M.stageLabel} />
+          </FormChipRow>
+        )}
+
         {/* key 가 바뀌면(스토어 불러오기) 칸을 불러온 값으로 다시 세운다 — 제어하지 않는 칸의 기본값은 처음 한 번만 먹는다 */}
         <div key={`basic-${outer?.seedKey ?? 0}`} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -191,29 +206,18 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
 
         <FormChipRow label={M.platformsLabel} required={M.requiredMark}>
           {INDIE_PLATFORMS.map((p) => (
-            <label key={p} className={chipClass({ active: platforms.has(p), outline: true, className: CHIP_FOCUS })}>
-              <input type="checkbox" name="platforms" value={p} checked={platforms.has(p)} onChange={() => togglePlatform(p)} className="sr-only" />
+            <ToggleChip key={p} name="platforms" value={p} on={platforms.has(p)} onToggle={() => togglePlatform(p)}>
               {INDIE_PLATFORM_LABEL[p]}
-            </label>
+            </ToggleChip>
           ))}
         </FormChipRow>
         <FormChipRow label={M.genresLabel} required={M.requiredMark} note={M.genresHint}>
           {INDIE_GENRES.map((g) => (
-            <label key={g} className={chipClass({ active: genres.has(g), outline: true, className: CHIP_FOCUS })}>
-              <input type="checkbox" name="genres" value={g} checked={genres.has(g)} onChange={() => toggleGenre(g)} className="sr-only" />
+            <ToggleChip key={g} name="genres" value={g} on={genres.has(g)} onToggle={() => toggleGenre(g)}>
               {INDIE_GENRE_LABEL[g]}
-            </label>
+            </ToggleChip>
           ))}
         </FormChipRow>
-
-        {/* 개발 단계: 등록 화면은 1단계 판에서 고르고(indie/register) 여기는 숨은 칸만 싣는다. 고치기 화면은 여기서 고른다 */}
-        {outer ? (
-          <input type="hidden" name="stage" value={outer.stage} />
-        ) : (
-          <FormChipRow label={M.stageLabel}>
-            <StageChips name="stage" value={stage} onChange={setStage} label={M.stageLabel} />
-          </FormChipRow>
-        )}
 
         {/* 출시 예정은 아직 안 나온 게임에만 묻는다 — 출시한 게임에 "언제 나오나요" 는 군말이다. 숨길 때도 저장된 값은 실어 지우지 않는다 */}
         {currentStage === "released" ? (
@@ -229,6 +233,8 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
             {M.bodyLabel}
             <RequiredMark>{M.requiredMark}</RequiredMark>
           </label>
+          {/* 적힌 글 높이만큼 늘어난다(2026-12-03 사용자 "게임 소개는 실제 글 높이만큼 커져 보이게, 스크롤 안 생기게").
+              고치기 화면은 긴 소개가 다섯 줄 칸 안에서 스크롤로 숨어, 무엇을 고치는지 한눈에 안 보였다 */}
           <textarea
             id="indie-body"
             name="body"
@@ -238,11 +244,18 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
             rows={5}
             required
             placeholder={M.bodyPlaceholder}
-            className={TEXTAREA_CLASS}
+            ref={fitToContent}
+            onInput={(e) => fitToContent(e.currentTarget)}
+            className={cn(TEXTAREA_CLASS, "overflow-hidden")}
           />
         </div>
 
-        {!post && (
+        {/* 고치기 화면은 "다음에 할 일" 의 이미지 할 일이 이 자리로 바로 내린다(INDIE_IMAGES_ANCHOR, ladder/next-actions) */}
+        {post ? (
+          <div id={INDIE_IMAGES_ANCHOR} className="scroll-mt-[calc(var(--header-h)+16px)]">
+            <IndieImageManager postId={post.id} images={post.images} />
+          </div>
+        ) : (
           <IndieImagePicker
             files={files}
             onChange={(next) => {

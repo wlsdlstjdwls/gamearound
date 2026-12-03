@@ -9,12 +9,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteIndiePostAction } from "@/app/(user)/indie/actions";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ROUTES } from "@/lib/routes";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 
-export function DeleteIndiePost({ postId, title, label = M.delete, onConfirm }: { postId: string; title?: string; label?: string; onConfirm?: () => void }) {
+/** size, className: 고치기 화면은 등록 화면 단추 모양(register/constants 의 REGISTER_BUTTON_CLASS)에 맞춰 넘긴다. 기본값은 공개 상세의 작은 단추 */
+export function DeleteIndiePost({ postId, title, label = M.delete, onConfirm, size = "sm", className }: { postId: string; title?: string; label?: string; onConfirm?: () => void; size?: ButtonSize; className?: string }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,8 @@ export function DeleteIndiePost({ postId, title, label = M.delete, onConfirm }: 
     <div className="flex flex-wrap items-center gap-2">
       <Button
         variant="danger"
-        size="sm"
+        size={size}
+        className={className}
         loading={pending}
         onClick={() => {
           setError(null);

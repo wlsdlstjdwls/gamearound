@@ -4,8 +4,10 @@
 // 매장 GamePicker 를 그대로 쓰지 않는 이유: 저쪽은 "못 찾으면 직접 등록" 까지가 한 몸이다(매장은 우리가 모르는
 // 물건을 판다). 홍보 글은 못 찾으면 안 이으면 그만이다 — 여기서 게임을 만들 수 있게 두면 아무나 카탈로그를 늘린다.
 // 질의는 같은 것을 쓴다(searchShopGames).
+// 단추 모서리는 등록 화면 단추와 같다(REGISTER_BUTTON_CLASS) — 고치기 화면 폼 안에만 서고, 그 폼이 등록 화면과 한 모양이어야 해서다.
 import { useState, useTransition } from "react";
 import { searchIndieGamesAction } from "@/app/(user)/indie/actions";
+import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
@@ -43,7 +45,7 @@ export function GameLinkPicker({ initial }: { initial: IndieGameLinkDto | null }
           <span className="text-[13px] text-mut">{M.gamePicked}</span>
           <span className="text-[14px] font-semibold text-ink">{picked.title}</span>
           <span className={picked.verified ? "text-[12px] text-ok" : "text-[12px] text-dim"}>{picked.verified ? M.gameVerified : M.gamePending}</span>
-          <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
+          <Button className={REGISTER_BUTTON_CLASS} variant="ghost" size="sm" onClick={() => setPicked(null)}>
             {M.gameClear}
           </Button>
         </div>
@@ -65,7 +67,7 @@ export function GameLinkPicker({ initial }: { initial: IndieGameLinkDto | null }
               }}
               wrapperClassName="flex-1"
             />
-            <Button variant="secondary" onClick={runSearch} loading={pending} loadingLabel={M.gameSearch}>
+            <Button className={REGISTER_BUTTON_CLASS} variant="secondary" onClick={runSearch} loading={pending} loadingLabel={M.gameSearch}>
               {M.gameSearch}
             </Button>
           </div>

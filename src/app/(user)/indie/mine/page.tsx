@@ -12,6 +12,7 @@ import Link from "next/link";
 import { NEWS_BOX } from "@/components/community/news-blocks";
 import { WriteLink } from "@/components/community/write-link";
 import { EmptyState } from "@/components/empty-state";
+import { GamepadIcon } from "@/components/ui/icons";
 import { DailyBars } from "@/components/indie/daily-bars";
 import { MyBadges } from "@/components/indie/ladder/my-badges";
 import { NextActions } from "@/components/indie/ladder/next-actions";
@@ -69,7 +70,7 @@ export default async function IndieMinePage({ searchParams }: Props) {
       {firstParam(sp.full) && full && <FormMessage tone="info">{M.tooManyPosts(INDIE_POSTS_PER_USER_MAX)}</FormMessage>}
 
       {posts.length === 0 ? (
-        <EmptyState title={M.mineEmpty} description={RV.emptyLead} action={{ href: ROUTES.indieNew, label: INDIE_MESSAGES.register }} />
+        <EmptyState icon={<GamepadIcon size={22} />} title={M.mineEmpty} description={RV.emptyLead} action={{ href: ROUTES.indieNew, label: INDIE_MESSAGES.register }} />
       ) : (
         <NavPendingScope>
           {/* 게임 고르기 — 게임 이름만 단 탭(2026-11-30 사용자 "구분이 안 되고 | 구분자도 그렇다"). 상태(승인 대기, 반려, 단계)는 아래 현재 단계 판이 말한다.
@@ -97,9 +98,11 @@ export default async function IndieMinePage({ searchParams }: Props) {
                     <DailyBars title={MM.weekTitle} totalLabel={MM.weekTotal} points={week} />
                   </div>
                 )}
-                {/* 잠긴 통계(목업 05 의 3번). 메이커 멤버십이면 잠금 대신 날짜별 통계로 바로 간다 */}
+                {/* 잠긴 통계(목업 05 의 3번). 메이커 멤버십이면 잠금 대신 날짜별 통계로 바로 간다.
+                    유료 상품을 숨긴 동안(lib/payments/flags)은 잠금 판을 세우지 않는다 — 2026-12-03 사용자 "멤버십 아직 오픈 아니라 숨겨줘".
+                    가입할 길이 없는 잠금은 영영 못 여는 문이라, 그동안은 누구나 날짜별 통계로 바로 간다(flags 머리 주석과 같은 약속) */}
                 {picked &&
-                  (isMaker ? (
+                  (isMaker || !PAID_PRODUCTS_ON ? (
                     <Link href={indieStatsDetailPath(picked.id)} className={buttonClass({ variant: "secondary", size: "md", className: "self-start" })}>
                       {MM.openStats}
                     </Link>
@@ -111,7 +114,7 @@ export default async function IndieMinePage({ searchParams }: Props) {
                         <span className="text-[12.5px] text-mut">{MM.lockBody}</span>
                       </span>
                       {/* 멤버십은 아직 열지 않았다 — 누르면 준비 중 팝업(2026-11-30 사용자) */}
-                      <ComingSoonButton label={MM.lockAction} title={MM.soonTitle} body={MM.soonBody} ok={MM.soonOk} className="shrink-0" />
+                      <ComingSoonButton label={MM.lockAction} lead={MM.soonLead} body={MM.soonBody} className="shrink-0" />
                     </div>
                   ))}
               </div>

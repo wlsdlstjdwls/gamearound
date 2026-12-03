@@ -17,7 +17,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { IndieCard } from "@/components/indie/indie-card";
 import { Pagination } from "@/components/pagination";
-import { ChevronLeftIcon, SearchIcon, TrophyIcon, GamepadIcon } from "@/components/ui/icons";
+import { SearchIcon, TrophyIcon, ChevronLeftIcon, GamepadIcon, SproutIcon } from "@/components/ui/icons";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
 import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
@@ -161,9 +161,9 @@ export default async function IndiePage({ searchParams }: Props) {
         <PendingRegion>
           {result.items.length === 0 ? (
             q ? (
-              <EmptyState title={M.emptySearch} description={M.emptySearchLead} />
+              <EmptyState icon={<SearchIcon size={22} />} title={M.emptySearch} description={M.emptySearchLead} />
             ) : (
-              <EmptyState title={stage ? M.emptyStage : M.empty} description={M.emptyDescription} action={{ href: ROUTES.indieNew, label: M.register }} />
+              <EmptyState icon={<SproutIcon size={22} />} title={stage ? M.emptyStage : M.empty} description={M.emptyDescription} action={{ href: ROUTES.indieNew, label: M.register }} />
             )
           ) : (
             <ul className={HOME_GRID_CLASS}>

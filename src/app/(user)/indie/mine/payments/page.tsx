@@ -3,8 +3,9 @@
 // 영수증은 토스가 주는 주소로 연다 — 우리가 영수증을 따로 만들지 않는다.
 // 승인된 결제에는 "환불 요청" 을 둔다(요청만, 돈은 관리자가 돌려준다). 환불된 결제는 돌려준 금액을 적는다.
 import type { Metadata } from "next";
-import Link from "next/link";
+import { HeadLink } from "@/components/community/news-blocks";
 import { EmptyState } from "@/components/empty-state";
+import { ClockIcon } from "@/components/ui/icons";
 import { FormMessage } from "@/components/ui/form-message";
 import { Page, PageHead, ROWS } from "@/components/ui/page";
 import { Tag, type TagTone } from "@/components/ui/tag";
@@ -39,14 +40,14 @@ export default async function IndiePaymentsPage({ searchParams }: Props) {
 
   return (
     <Page gap={20} width="tight">
-      <PageHead title={M.historyTitle} action={<Link href={ROUTES.indieStats} className="tap inline-flex items-center text-[13.5px] font-semibold text-acc hover:underline">{M.toStats}</Link>}>
+      <PageHead title={M.historyTitle} action={<HeadLink href={ROUTES.indieStats} className="tap inline-flex items-center">{M.toStats}</HeadLink>}>
         <p className="text-[14px] text-mut">{M.historyLead}</p>
       </PageHead>
       {paid && <FormMessage tone="success">{M.paidBanner}</FormMessage>}
       {failed && <FormMessage tone="error">{M.failedBanner(failed)}</FormMessage>}
 
       {rows.length === 0 ? (
-        <EmptyState title={M.historyEmpty} action={{ href: ROUTES.indieStats, label: M.toStats }} />
+        <EmptyState icon={<ClockIcon size={22} />} title={M.historyEmpty} action={{ href: ROUTES.indieStats, label: M.toStats }} />
       ) : (
         <ul className={ROWS}>
           {rows.map((r) => (

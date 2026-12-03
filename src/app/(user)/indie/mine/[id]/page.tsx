@@ -2,15 +2,22 @@
 //
 // 주인이 아니면 403 이 아니라 404 다 — 남의 글 id 를 넣어 보는 사람에게 "있긴 하다" 를 알려 줄 이유가 없다.
 // 관리자는 통과한다(숨기기 전에 손볼 일이 있다). 실제 쓰기 권한은 서비스가 질의 조건으로 다시 본다.
+// 판 모양은 내 게임 등록 3단계와 같다(흰 판 하나, 같은 폼, 같은 순서, 같은 이미지 갤러리) — 내 게임 관리의 "다음에 할 일" 에서 건너오는 화면이라
+// 등록할 때 본 손놀림 그대로 고치게 한다(2026-12-03 사용자 "내 게임 등록 화면처럼", "여긴 왜 등록이랑 위치들이 다르지?").
+// 예전에는 이미지가 폼 위 따로 된 판이었다. 이제 등록처럼 소개 칸 아래에 선다 — INDIE_IMAGES_ANCHOR 는 폼 안 그 자리에 붙는다(post-form).
+// 글 지우기는 판 밖 맨 아래 줄로 뗀다 — 저장 단추와 나란히 눈에 들지 않게, 무엇이 사라지는지 한 줄을 곁들인다.
+// 머리의 공개 페이지 링크는 회색 밑줄 글자(HeadLink)다 — 파란 글자는 화면의 주 동작처럼 읽혔다.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteIndiePost } from "@/components/indie/delete-post";
-import { IndieImageManager } from "@/components/indie/image-manager";
 import { IndiePostForm } from "@/components/indie/post-form";
+import { HeadLink } from "@/components/community/news-blocks";
+import { REGISTER_BUTTON_CLASS, REGISTER_PANEL_CLASS } from "@/components/indie/register/constants";
 import { BackLink } from "@/components/ui/back-link";
 import { FormMessage } from "@/components/ui/form-message";
-import { Page, PageHead, SectionHead } from "@/components/ui/page";
+import { Page, PageHead } from "@/components/ui/page";
+import { cn } from "@/lib/cn";
+import { stagger } from "@/lib/motion";
 import { firstParam } from "@/lib/games-query";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 import { indiePath, ROUTES } from "@/lib/routes";
@@ -40,24 +47,20 @@ export default async function IndieEditPage({ params, searchParams }: Props) {
       <PageHead
         title={M.editTitle}
         action={
-          <Link href={indiePath(post.slug)} className="tap inline-flex items-center text-[13px] text-acc hover:underline">
-            {M.view}
-          </Link>
+          <HeadLink href={indiePath(post.slug)} className="tap inline-flex items-center">
+            {M.viewPublic}
+          </HeadLink>
         }
       />
       {firstParam(sp.created) && <FormMessage tone="success">{M.created}</FormMessage>}
 
-      <section aria-labelledby="indie-images" className="flex flex-col gap-3">
-        <SectionHead id="indie-images" title={M.imagesTitle} note={M.imagesLead} />
-        <IndieImageManager postId={post.id} title={post.title} images={post.images} />
-      </section>
-
-      <section className="flex flex-col gap-3 border-t border-line pt-6">
+      <div className={cn("enter-item", REGISTER_PANEL_CLASS)} style={stagger(0)}>
         <IndiePostForm post={post} />
-      </section>
+      </div>
 
-      <section className="border-t border-line pt-6">
-        <DeleteIndiePost postId={post.id} title={post.title} />
+      <section aria-label={M.delete} className="enter-item flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-5" style={stagger(1)}>
+        <p className="text-[12.5px] text-mut">{M.deleteLead}</p>
+        <DeleteIndiePost postId={post.id} title={post.title} size="md" className={REGISTER_BUTTON_CLASS} />
       </section>
     </Page>
   );

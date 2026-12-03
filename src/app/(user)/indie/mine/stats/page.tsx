@@ -20,6 +20,7 @@ import { bestRank, type RankKey } from "@/lib/indie/stats-rank";
 import type { IndieStatsRowDto } from "@/lib/indie/dto";
 import { cn } from "@/lib/cn";
 import { EmptyState } from "@/components/empty-state";
+import { ChartIcon } from "@/components/ui/icons";
 import { MineTabs } from "@/components/indie/mine-tabs";
 import { Page, PageHead, sectionCardClass } from "@/components/ui/page";
 import { INDIE_MESSAGES } from "@/lib/indie/messages";
@@ -72,7 +73,7 @@ export default async function IndieStatsPage() {
       {PAID_PRODUCTS_ON && liveRows.length > 0 && <PlanNudge />}
 
       {stats.rows.length === 0 ? (
-        <EmptyState title={M.statsEmpty} description={M.statsEmptyLead} action={{ href: ROUTES.indieNew, label: INDIE_MESSAGES.register }} />
+        <EmptyState icon={<ChartIcon size={22} />} title={M.statsEmpty} description={M.statsEmptyLead} action={{ href: ROUTES.indieNew, label: INDIE_MESSAGES.register }} />
       ) : (
         <>
           <StatsTrend

@@ -102,6 +102,8 @@ export const INDIE_MESSAGES = {
   genres: "장르",
   buyTitle: "플랫폼별 구매하러 가기",
   storeOf: (platform: string) => `${platform} 스토어`,
+  /** 스토어 단추 끝의 짧은 행동 말(새 창으로 스토어를 연다) */
+  storeGo: "열기",
   countSuffix: "개",
   cta: "내 게임 소개하기",
   mine: "내가 쓴 글",
@@ -134,7 +136,7 @@ export const INDIE_MESSAGES = {
   hiddenNotice: "이 글은 지금 숨겨져 있어서 나만 볼 수 있어요.",
   noCoverShort: "대표 이미지를 올려야 목록에 보여요",
   hiddenShort: "숨겨져 있어 나만 볼 수 있어요",
-  noCoverNotice: "대표 이미지가 없어서 목록과 홈에는 아직 안 보여요. 고치기 화면에서 이미지를 올려 주세요.",
+  noCoverNotice: "대표 이미지가 없어서 목록과 홈에는 아직 안 보여요. 수정 화면에서 이미지를 올려 주세요.",
   notFound: "글을 찾을 수 없어요",
   /** 목록 머리 판 */
   heroLabel: "인디 쇼케이스",
@@ -196,7 +198,8 @@ export const INDIE_FORM_MESSAGES = {
   linkAdd: "링크 추가",
   linkRoom: (used: number, max: number) => `${used}/${max}`,
   gameLabel: "우리 카탈로그에 이미 있는 게임인가요?",
-  gameHint: "이으면 게임 상세 화면에 이 글이 붙어요. 관리자가 개발자 본인인지 확인한 뒤에 보여요.",
+  // 2026-12-03 사용자 "뭔 말임": "이으면 붙어요" 대신 무엇이 보이는지, 언제 보이는지만 짧게
+  gameHint: "고르면 그 게임 페이지에도 이 소개가 보여요. 운영진 확인 뒤에 보여요.",
   gameSearchLabel: "게임 이름으로 찾기",
   gameSearch: "찾기",
   gameNone: "찾는 게임이 없어요",
@@ -205,7 +208,8 @@ export const INDIE_FORM_MESSAGES = {
   gamePending: "관리자 확인을 기다리고 있어요",
   gameVerified: "확인됨",
   submitNew: "게임 등록",
-  submitEdit: "고친 내용 저장",
+  /** 2026-12-03 사용자 "고친 내용 저장, 문구 변경좀" — 단추는 짧은 동사 하나로 */
+  submitEdit: "저장하기",
   saving: "저장하는 중",
   created: "등록을 신청했어요. 운영진이 확인하고 승인해요.",
   /** 새 글 폼에서 고른 그림을 저장 뒤 이어서 올리는 동안 */
@@ -218,6 +222,8 @@ export const INDIE_FORM_MESSAGES = {
   deleteNo: "그만두기",
   /** 등록 화면 "내가 올린 게임" 줄의 짧은 단추(목업 indreg 의 .rm) */
   deleteShort: "삭제",
+  /** 고치기 화면 맨 아래 지우기 줄 — 저장과 떨어진 자리에서 무엇이 사라지는지 먼저 말한다 */
+  deleteLead: "지운 소개 글은 되돌릴 수 없어요.",
   deleted: "게임을 삭제했어요.",
   imagesTitle: "이미지",
   imagesLead: "첫 이미지가 대표 이미지예요.",
@@ -243,6 +249,8 @@ export const INDIE_FORM_MESSAGES = {
   imageFull: (max: number) => `이미지는 ${max}장까지 올릴 수 있어요.`,
   imageUnreadable: "이미지를 읽지 못했어요. 다른 파일로 해 주세요.",
   imageFailed: "이미지를 올리지 못했어요. 잠시 뒤 다시 해 주세요.",
+  /** 고치기 화면 머리의 링크. view 는 게시판 화면도 쓰는 문구라 따로 둔다 */
+  viewPublic: "공개 페이지 보기",
   view: "공개 화면 보기",
   // 검증
   titleRequired: "게임 이름을 적어 주세요.",
@@ -261,7 +269,7 @@ export const INDIE_FORM_MESSAGES = {
   tooManyLinks: (max: number) => `링크는 ${max}개까지 적을 수 있어요.`,
   tooManyPosts: (max: number) => `소개 글은 한 사람이 ${max}개까지 올릴 수 있어요. 안 쓰는 글을 지우고 다시 해 주세요.`,
   rateLimited: "오늘은 글을 더 올릴 수 없어요. 내일 다시 해 주세요.",
-  forbidden: "이 글을 고칠 권한이 없어요.",
+  forbidden: "이 글을 수정할 권한이 없어요.",
   badRequest: "요청을 처리하지 못했어요. 다시 해 주세요.",
 } as const;
 
@@ -341,9 +349,9 @@ export const INDIE_REVIEW_MESSAGES = {
   views: "조회",
   likes: "찜",
   pendingNotice: "운영진이 확인하고 있어요. 승인되면 모든 인디 게임, 명예의 전당, 슈퍼루키에 올라가요.",
-  rejectedNotice: "등록이 반려됐어요. 사유를 보고 고쳐서 다시 신청해 주세요.",
+  rejectedNotice: "등록이 반려됐어요. 사유를 확인하고 수정해서 다시 신청해 주세요.",
   reason: "반려 사유",
-  resubmit: "고쳐서 다시 신청",
+  resubmit: "다시 신청하기",
   /** 반려 사유를 바닥 시트로 여는 단추(components/indie/rejection-sheet) */
   viewReason: "사유 보기",
   reasonMissing: "운영진이 사유를 남기지 않았어요. 문의해 주시면 알려 드릴게요.",

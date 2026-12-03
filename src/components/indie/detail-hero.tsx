@@ -17,7 +17,7 @@ import { CoverImage } from "@/components/game-card";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { IndieDetailDto } from "@/lib/indie/dto";
-import { INDIE_MESSAGES as M, INDIE_PLATFORM_LABEL, linkLabel } from "@/lib/indie/messages";
+import { INDIE_MESSAGES as M, linkLabel } from "@/lib/indie/messages";
 import { INDIE_PROMO_MESSAGES as PM } from "@/lib/indie/promo-messages";
 import { FAME_MESSAGES as FM, ymLabel } from "@/lib/indie/fame";
 import { gamePath, hallOfFamePath } from "@/lib/routes";
@@ -109,13 +109,7 @@ export function IndieDetailHero({
           </ul>
         )}
 
-        <ul aria-label={M.platforms} className="flex flex-wrap gap-1.5">
-          {post.platforms.map((p) => (
-            <li key={p} className={PILL}>
-              {INDIE_PLATFORM_LABEL[p]}
-            </li>
-          ))}
-        </ul>
+        {/* 플랫폼 알약 줄은 걷었다 — 바로 아래 사실 줄의 "플랫폼" 칸이 같은 값을 말해 한 화면에 두 번 섰다(2026-12-03 사용자 "중복으로 또 나옴") */}
 
         {/* 게임 정보 사실 줄 — 플랫폼 알약 아래 두 칸 격자(넓은 화면은 세 칸). 이름표 위, 값 아래. 값은 자르지 않는다(같은 날 "날짜도 다 짤리고" 지적) — 길면 낱말 단위로 줄을 바꾼다 */}
         {facts.length > 0 && (

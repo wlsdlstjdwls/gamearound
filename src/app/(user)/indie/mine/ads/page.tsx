@@ -3,7 +3,9 @@
 // (기간 잡는 법은 services/promotions/performance 머리 주석). 대기 중인 광고는 숫자 대신 "시작하면 쌓여요" 를 적는다 — 0 은 "효과 없음" 으로 읽힌다.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeadLink } from "@/components/community/news-blocks";
 import { EmptyState } from "@/components/empty-state";
+import { TrendUpIcon } from "@/components/ui/icons";
 import { BoostStateTag } from "@/components/promo/boost-state-tag";
 import { Page, PageHead, sectionCardClass } from "@/components/ui/page";
 import { Tag } from "@/components/ui/tag";
@@ -30,9 +32,9 @@ export default async function IndieAdsPage() {
   const user = await requireUserOrRedirect();
   const [rows, book] = await Promise.all([listMyBoostPerformance(user.id), getCodeBook()]);
   const statsLink = (
-    <Link href={ROUTES.indieStats} className="tap inline-flex items-center text-[13.5px] font-semibold text-acc hover:underline">
+    <HeadLink href={ROUTES.indieStats} className="tap inline-flex items-center">
       {M.toStats}
-    </Link>
+    </HeadLink>
   );
 
   return (
@@ -42,7 +44,7 @@ export default async function IndieAdsPage() {
       </PageHead>
 
       {rows.length === 0 ? (
-        <EmptyState title={M.empty} description={M.emptyLead} action={{ href: ROUTES.indieStats, label: M.toStats }} />
+        <EmptyState icon={<TrendUpIcon size={22} />} title={M.empty} description={M.emptyLead} action={{ href: ROUTES.indieStats, label: M.toStats }} />
       ) : (
         <>
           <ul className="flex flex-col gap-3">

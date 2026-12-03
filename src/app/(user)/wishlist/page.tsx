@@ -26,7 +26,7 @@ import { listMyIndieWishes } from "@/server/services/indie";
 import { IndieWishes } from "@/components/wishlist/indie-wishes";
 import { StoreMore, type StoreMoreRow } from "@/components/wishlist/store-more";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
-import { BellIcon } from "@/components/ui/icons";
+import { BellIcon, HeartIcon } from "@/components/ui/icons";
 import { RememberPref } from "@/components/remember-pref";
 import { PREF_COOKIES, readPref } from "@/lib/prefs";
 import { cookies } from "next/headers";
@@ -103,6 +103,7 @@ export default async function WishlistPage({ searchParams }: Props) {
       <SectionHead title={WISHLIST_MESSAGES.gamesSection} note={items.length > 0 ? `${items.length}개` : undefined} size="sub" />
       {items.length === 0 ? (
         <EmptyState
+          icon={<HeartIcon size={22} />}
           title="아직 찜한 게임이 없어요"
           description="게임 상세에서 찜하면 할인 소식을 이 자리에서 먼저 보여 드려요."
           // 단추 이름대로 할인 중인 게임만 걸러 연다(게임 탐색 > 할인 게임 칸과 같은 sale=1). 전체 목록으로 가면 이름과 딴 화면이다

@@ -11,6 +11,7 @@ import { isPlainClick } from "@/components/ui/chip-nav";
 import { ImageFallback } from "@/components/ui/image-fallback";
 import { ConfirmPanel } from "@/components/indie/register/confirm-panel";
 import { FindPanel } from "@/components/indie/register/find-panel";
+import { REGISTER_PANEL_CLASS } from "@/components/indie/register/constants";
 import { IndiePostForm, type IndieFormPreview, type IndieFormSeed } from "@/components/indie/post-form";
 import { cn } from "@/lib/cn";
 import { genreLabels, INDIE_PLATFORM_LABEL, INDIE_STAGE_LABEL } from "@/lib/indie/messages";
@@ -184,7 +185,7 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
               onProof={setProof}
             />
           </div>
-          <div id={SECTION_IDS[2]} className="min-w-0 scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-6">
+          <div id={SECTION_IDS[2]} className={cn("min-w-0 scroll-mt-[calc(var(--header-h)+var(--reg-tabs-h)+16px)]", REGISTER_PANEL_CLASS)}>
             <IndiePostForm outer={{ seed, seedKey, stage, gameId: claimed?.id ?? null, ownerProof: proof, seedImage, onPreview: setPreview, onCover: setPickedCover }} />
           </div>
         </div>

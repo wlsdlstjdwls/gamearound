@@ -12,7 +12,7 @@ import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { Button } from "@/components/ui/button";
 import { FadeImage } from "@/components/ui/fade-image";
 import { FormMessage } from "@/components/ui/form-message";
-import { CheckIcon, SearchIcon } from "@/components/ui/icons";
+import { SearchIcon, CheckIcon, StoreIcon, InfoIcon } from "@/components/ui/icons";
 import { TextField } from "@/components/ui/text-field";
 import { cn } from "@/lib/cn";
 import { STORE_IMPORT_MESSAGES as M } from "@/lib/indie/store-import-messages";
@@ -102,7 +102,7 @@ export function ConfirmPanel({
         {shown ? (
           <CandidateCard c={shown} claimed={claimed?.id === shown.id} onClaim={() => onClaim(shown)} />
         ) : (
-          <EmptyNote>{M.matchEmpty}</EmptyNote>
+          <EmptyNote icon={<SearchIcon size={17} />}>{M.matchEmpty}</EmptyNote>
         )}
         <div className="flex flex-wrap gap-2">
           <Button className={REGISTER_BUTTON_CLASS} variant="secondary" size="sm" onClick={() => setSearching((v) => !v)}>
@@ -136,7 +136,7 @@ export function ConfirmPanel({
                 {M.matchSearch}
               </Button>
             </div>
-            {results && results.length === 0 && <EmptyNote>{M.matchNone}</EmptyNote>}
+            {results && results.length === 0 && <EmptyNote icon={<SearchIcon size={17} />}>{M.matchNone}</EmptyNote>}
             {results && results.length > 0 && (
               <ul className="flex max-h-[240px] flex-col gap-1 overflow-y-auto">
                 {results.map((g) => (
@@ -168,9 +168,9 @@ export function ConfirmPanel({
         {proof ? (
           <FormMessage tone="success">{M.ownDone}</FormMessage>
         ) : !claimed ? (
-          <EmptyNote>{M.ownNeedLink}</EmptyNote>
+          <EmptyNote icon={<InfoIcon size={17} />}>{M.ownNeedLink}</EmptyNote>
         ) : !storeUrl ? (
-          <EmptyNote>{M.ownNeedStore}</EmptyNote>
+          <EmptyNote icon={<StoreIcon size={17} />}>{M.ownNeedStore}</EmptyNote>
         ) : null}
         <div className="grid gap-2 sm:grid-cols-2">
           <div className={cn("flex flex-col gap-2 rounded-[var(--radius-md)] bg-surface-2/70 p-3.5", !canVerify && "opacity-60")}>
