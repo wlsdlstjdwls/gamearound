@@ -41,12 +41,12 @@ function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src
             <span className="thumb-bar block h-full rounded-full bg-acc" />
           </span>
         </span>
-        {cover && <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--radius-xs)] bg-acc px-2 py-0.5 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
+        {cover && <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--radius-badge)] bg-acc px-2 py-0.5 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
         {!cover && !disabled && (
           <button
             type="button"
             onClick={onCover}
-            className="press absolute bottom-1.5 left-1.5 rounded-[var(--radius-xs)] bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+            className="press absolute bottom-1.5 left-1.5 rounded-[var(--radius-badge)] bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
           >
             {M.imageMakeCover}
           </button>
