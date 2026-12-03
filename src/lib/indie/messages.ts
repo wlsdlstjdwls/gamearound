@@ -226,7 +226,7 @@ export const INDIE_FORM_MESSAGES = {
   imagePick: "이미지 고르기",
   imageDrop: "여기에 끌어다 놓거나 눌러서 골라 주세요",
   /** 형식을 적지 않는다 — 브라우저가 열 수 있는 이미지는 무엇이든 올리기 전에 webp, jpeg 로 굽는다(lib/shops/photo-resize) */
-  imageDropHint: (max: number) => `가로 16:9가 잘 맞아요 | ${max}장까지`,
+  imageDropHint: "가로 16:9 이미지가 잘 맞아요.",
   imageMore: "이미지 더하기",
   /** 이 브라우저가 열지 못한 파일(예: 크롬의 HEIC). 올릴 때 실패하기 전에 고른 자리에서 알린다 */
   imageBroken: "열 수 없는 이미지예요",

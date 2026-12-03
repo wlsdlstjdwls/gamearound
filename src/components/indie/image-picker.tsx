@@ -4,8 +4,8 @@
 //
 // 2026-12-03 두 번째 손질(사용자 "이미지 고르기는 여전히 못생기고, 이미지 로딩도 없고"):
 // - 비어 있을 때는 폭을 다 쓰는 점선 판 하나다(큰 아이콘, 끌어다 놓기 안내, 형식과 장 수). 썸네일 크기의 작은 칸은 단추로 읽히지 않았다
-// - 고른 뒤에는 갤러리다: 대표(첫 장)가 두 칸 너비로 크게, 나머지가 옆에 작게, 끝에 같은 크기의 "더하기" 칸.
-//   대표가 따로 크면 "첫 장이 대표" 를 글로 길게 말하지 않아도 된다. 다른 장은 "대표로" 한 번이면 앞으로 온다 — 다시 고르지 않아도 된다
+// - 고른 뒤에는 모든 장이 같은 크기로 두 줄씩 선다(같은 날 사용자 "다 동일한 크기로, 지금 대표 이미지 크기 좋은데").
+//   어느 장이 대표인지는 첫 장의 "대표" 꼬리표가 말한다 — 안내 글은 걷었다. 다른 장은 "대표로" 한 번이면 앞으로 온다
 // - 읽어 들이기 표시: 브라우저 안 파일은 한두 프레임이면 읽혀 반짝이는 자리(.skeleton)가 보이기도 전에 끝났다.
 //   새로 든 장마다 막대가 차오르고 막이 걷히며 이미지가 뜬다(globals.css 의 .thumb-cover, .thumb-bar, .thumb-img — 타이머 없이 CSS 지연)
 // - 끌어다 놓는 동안 이미지 칸 전체가 받는 자리다. 색만 파랗게 물들고 문구는 그대로 둔다 — 문구를 바꾸면 자식 요소를 넘나들 때마다
@@ -23,7 +23,7 @@ import { stagger } from "@/lib/motion";
 import { INDIE_IMAGE_MAX } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 
-/** 칸 비율 — 카드 커버(460×215)와 같다. 대표 칸도 같은 비율로 두 칸 너비라 높이도 두 줄만큼 선다(뒤 장이 하나뿐이어도 대표가 납작해지지 않는다) */
+/** 칸 비율 — 카드 커버(460×215)와 같다 */
 const COVER_RATIO = "aspect-[460/215]";
 
 function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src: string; index: number; order: number; disabled?: boolean; onRemove: () => void; onCover: () => void; onView: () => void }) {
@@ -32,7 +32,7 @@ function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src
   const cover = index === 0;
   const label = cover ? M.imageCover : `${M.imagesTitle} ${index + 1}`;
   return (
-    <li className={cn("group relative animate-scale-in [animation-delay:var(--stagger)]", cover && "col-span-2 row-span-2")} style={stagger(order)}>
+    <li className="group relative animate-scale-in [animation-delay:var(--stagger)]" style={stagger(order)}>
       <div className={cn("relative w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair", COVER_RATIO)} aria-busy={!loaded || disabled}>
         {!loaded && <span className="skeleton absolute inset-0" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob: 주소)라 next/image 최적화가 닿지 않는다 */}
@@ -92,18 +92,16 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
   const [batchOrder, setBatchOrder] = useState<ReadonlyMap<File, number>>(new Map());
   const room = INDIE_IMAGE_MAX - files.length;
 
-  // 같은 파일을 또 고르면 건너뛴다(2026-12-03 사용자 "same key 오류"). 열쇠를 이름, 시각, 크기로 지었는데 같은 파일을 두 번 고르면
-  // 열쇠가 겹쳐 React 가 칸을 잃었다. 같은 이미지를 두 장 올릴 까닭도 없다
-  const fileKey = (f: File) => `${f.name}-${f.lastModified}-${f.size}`;
+  // 칸 열쇠는 고를 때 붙인 번호다. 예전에는 이름, 시각, 크기로 지어 같은 파일을 두 번 고르면 열쇠가 겹쳤고(2026-12-03 "same key" 오류),
+  // 그래서 같은 파일을 막았더니 "동일한 이미지가 안 올라간다" 가 됐다(같은 날 사용자). 같은 파일도 고를 때마다 새 File 객체라 객체마다 번호를 단다
+  const [ids, setIds] = useState<ReadonlyMap<File, number>>(new Map());
+  const nextId = useRef(0);
+  const fileKey = (f: File) => ids.get(f) ?? `${f.name}-${f.lastModified}`;
   function add(picked: File[]) {
-    const have = new Set(files.map(fileKey));
-    const images: File[] = [];
-    for (const f of picked) {
-      if (!f.type.startsWith("image/") || have.has(fileKey(f)) || images.length >= room) continue;
-      have.add(fileKey(f));
-      images.push(f);
-    }
+    const images = picked.filter((f) => f.type.startsWith("image/")).slice(0, room);
     if (images.length === 0) return;
+    const fresh = images.map((f) => [f, nextId.current++] as const);
+    setIds((cur) => new Map([...cur, ...fresh]));
     setBatchOrder((cur) => new Map([...cur, ...images.map((f, i) => [f, i] as const)]));
     onChange([...files, ...images]);
   }
@@ -145,20 +143,22 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
 
   return (
     <div className="flex flex-col gap-1.5" {...(disabled ? {} : dropProps)}>
-      <span className="text-[12.5px] font-medium text-mut">{M.imagesTitle}</span>
+      {/* 이름표 줄 오른쪽에 비율, 장 수 안내(2026-12-03 사용자 "이미지 타이틀 옆이나 맨 오른쪽에, | 쓰지 말고 자연스럽게") */}
+      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span className="text-[12.5px] font-medium text-mut">{M.imagesTitle}</span>
+        <span className="text-[12px] text-dim">{M.imageDropHint}</span>
+      </span>
       {files.length === 0 ? (
         <label className={zone(true)}>
           <span className={cn("flex size-12 items-center justify-center rounded-full bg-surface text-acc shadow-hair transition-transform duration-base group-hover:-translate-y-0.5", dragging && "-translate-y-0.5 scale-110")}>
             <ImageIcon size={22} aria-hidden />
           </span>
           <span className="mt-1 text-[14px] font-bold text-ink">{M.imageDrop}</span>
-          <span className="text-[12px] text-dim">{M.imageDropHint(INDIE_IMAGE_MAX)}</span>
           {fileInput}
         </label>
       ) : (
         <>
-          <p className="text-[12.5px] text-dim">{M.imagesLead}</p>
-          <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
+          <ul className="grid gap-2.5 pt-1 sm:grid-cols-2">
             {files.map((f, i) => (
               <Thumb
                 key={fileKey(f)}
