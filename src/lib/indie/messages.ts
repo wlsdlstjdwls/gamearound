@@ -322,7 +322,9 @@ export const INDIE_ADMIN_MESSAGES = {
 
 /** 등록 승인 상태(기획서 v2.0 4.4: 승인 대기 주황, 등록 완료 라임, 화면에서는 브랜드색). 반려는 빨강 */
 export const INDIE_REVIEW_LABEL = { pending: "승인 대기", approved: "등록 완료", rejected: "반려" } as const;
-export const INDIE_REVIEW_TONE = { pending: "warn", approved: "acc", rejected: "danger" } as const;
+// 승인 대기는 색 없는 먹색(2026-12-03 사용자 "승인대기, 반려 색이 똑같네, 승인대기는 검은색으로"). 주황과 빨강이 나란히 서면 같은 색으로 읽혔다.
+// 기다리는 중은 사람이 할 일이 없는 상태라 색을 쓰지 않고, 멈춰야 하는 반려만 빨강을 남긴다
+export const INDIE_REVIEW_TONE = { pending: "neutral", approved: "acc", rejected: "danger" } as const;
 export const INDIE_REVIEW_MESSAGES = {
   /** 등록 완료 줄의 성적 딱지(2026-10-28) */
   fameRank: (rank: number) => `명예의 전당 ${rank}위`,

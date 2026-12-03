@@ -47,11 +47,11 @@ export default async function IndieNewPage() {
                 ))}
               </ul>
             </section>
-            {/* 내가 올린 게임(2026-10-28 사용자: "좀 더 강조"). 머리에 개수를 단다 */}
+            {/* 내가 올린 게임(2026-10-28 사용자: "좀 더 강조"). 머리에 개수를 단다 — 뱃지 없이 숫자만(2026-12-03 사용자) */}
             <aside aria-labelledby="mine-aside" className="flex flex-col gap-3 rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair">
               <h2 id="mine-aside" className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
                 {M.mineAside}
-                <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12.5px] font-bold tabular-nums text-ink-2">{mine.length}</span>
+                <span className="text-[15px] font-extrabold tabular-nums text-acc">{mine.length}</span>
               </h2>
               <IndieMineAsideList rows={mine} />
             </aside>
