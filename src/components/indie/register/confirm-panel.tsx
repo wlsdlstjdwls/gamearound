@@ -104,7 +104,6 @@ export function ConfirmPanel({
         ) : (
           <EmptyNote>{M.matchEmpty}</EmptyNote>
         )}
-        <p className="text-[12px] leading-[1.6] text-dim">{M.matchNote}</p>
         <div className="flex flex-wrap gap-2">
           <Button className={REGISTER_BUTTON_CLASS} variant="secondary" size="sm" onClick={() => setSearching((v) => !v)}>
             <SearchIcon size={14} aria-hidden />

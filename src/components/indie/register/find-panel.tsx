@@ -36,7 +36,7 @@ export function FindPanel({ stage, onStage, onImported, detailId }: { stage: Ind
     <div className="flex flex-col gap-3">
       <section aria-labelledby="reg-store" className={cn(NEWS_BOX, "flex flex-col gap-3 p-4 sm:p-5")}>
         <h2 id="reg-store" className="text-[15px] font-extrabold text-ink">
-          {M.storeTitle} <span className="text-[13px] font-medium text-dim">{M.storeTitleNote}</span>
+          {M.storeTitle}
         </h2>
         <p className="text-[12.5px] leading-[1.6] text-mut">{M.storeHint}</p>
         <div className="flex gap-2">
@@ -72,7 +72,7 @@ export function FindPanel({ stage, onStage, onImported, detailId }: { stage: Ind
           <StageChips value={stage} onChange={onStage} label={M.stageTitle} />
         </div>
         <p className="text-[12.5px] text-mut">
-          <b className="font-bold text-ink-2">{M.noStoreTitle}</b> {M.noStoreBody}{" "}
+          <b className="font-bold text-ink-2">{M.noStoreTitle}</b>{" "}
           <a href={`#${detailId}`} className="font-semibold text-acc underline-offset-[3px] hover:underline">
             {M.noStoreAction}
           </a>
