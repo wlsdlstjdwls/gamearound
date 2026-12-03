@@ -45,7 +45,7 @@ export default async function RookiesPage() {
       {!rookies ? (
         <DbUnavailable retryHref={ROUTES.rookies} />
       ) : rookies.length === 0 ? (
-        <EmptyState title={M.rookieEmpty} description={M.rookieEmptyLead} action={{ href: ROUTES.indieNew, label: M.rookieCta }} />
+        <EmptyState icon={<SproutIcon size={22} />} title={M.rookieEmpty} description={M.rookieEmptyLead} action={{ href: ROUTES.indieNew, label: M.rookieCta }} />
       ) : (
         <ul className={HOME_GRID_CLASS}>
           {rookies.map((r, i) => (

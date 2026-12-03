@@ -25,13 +25,13 @@ export const metadata: Metadata = { title: M.title, description: M.lead };
 /** 조건 상자(회색 면, 빈 동그라미)와 혜택 상자(옅은 파랑 면, 체크). 상자 면이 둘의 성격을 먼저 가른다 */
 function Box({ label, items, tone }: { label: string; items: readonly string[]; tone: "cond" | "gain" }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2 rounded-[var(--radius-md)] px-3.5 py-3", tone === "gain" ? "bg-acc-soft" : "bg-surface-2/70")}>
-      <span className={cn("text-[12px] font-bold", tone === "gain" ? "text-acc" : "text-ink-2")}>{label}</span>
+    <div className={cn("flex min-w-0 flex-col gap-2 rounded-[var(--radius-md)] px-3.5 py-3", "bg-surface-2/70")}>
+      <span className={cn("text-[12px] font-bold", "text-ink-2")}>{label}</span>
       <ul className="flex flex-col gap-1.5 text-[13.5px] leading-snug text-ink">
         {items.map((t) => (
           <li key={t} className="flex gap-2">
             {tone === "gain" ? (
-              <CheckIcon size={14} className="mt-[3px] shrink-0 text-acc" aria-hidden />
+              <CheckIcon size={14} className="mt-[3px] shrink-0 text-ok" aria-hidden />
             ) : (
               <span aria-hidden className="mt-[5px] size-2 shrink-0 rounded-full border-[1.5px] border-dim" />
             )}
@@ -50,16 +50,15 @@ export default function LadderPage() {
       {/* 목업 머리 문장과 설명 그대로(2026-11-30 사용자 "타이틀이랑 설명이 빠졌다", "작은 글자 왜 빼니") */}
       <ScreenIntro eyebrow={M.title} headline={M.headTitle} lead={M.lead} />
 
-      <ol className="relative flex flex-col gap-3" aria-label={M.headTitle}>
-        {/* 네 칸을 세로로 잇는 길 — 그림 가운데를 지난다. 칸이 그 위에 얹혀 칸 사이에서만 보인다 */}
-        <span aria-hidden className="absolute bottom-10 left-[39px] top-10 w-0.5 rounded-full bg-line-strong sm:left-[47px]" />
+      {/* 진행 막대(위 가로 막대, 칸 사이 세로 막대)는 걷었다 — 2026-12-03 사용자 "이상한 바, 끝까지 차지도 않고 이상하다, 없애".
+          이 화면은 내 위치가 없는 안내판이라 막대가 늘 마지막 칸 앞에서 멈춘 채로 서서, 진행이 아니라 덜 찬 막대로 읽혔다 */}
+      <ol className="flex flex-col gap-3" aria-label={M.headTitle}>
         {LADDER.map((s, i) => (
           <li
             key={s.key}
             className={cn(
               NEWS_BOX,
               "enter-item relative grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-5",
-              s.key === "fame" && "shadow-[inset_0_0_0_1.5px_var(--acc)]",
             )}
             style={stagger(i)}
           >
@@ -87,7 +86,7 @@ export default function LadderPage() {
             {M.flow.map((f, i) => (
               // 목업 03 의 세 줄 그대로: 언제(이름표), 무엇(굵게), 설명. 번호 동그라미까지 네 층으로 쌓았더니 "보기 불편" 했다(2026-11-30 사용자)
               <li key={f.title} className="enter-item flex flex-col items-start gap-2 px-4 py-4" style={stagger(i)}>
-                <span className="rounded-md bg-acc-soft px-2 py-1 text-[12px] font-bold leading-none text-acc">{f.when}</span>
+                <span className="rounded-md bg-surface-2 px-2 py-1 text-[12px] font-bold leading-none text-ink-2">{f.when}</span>
                 <span className="flex flex-col gap-1">
                   <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">{f.title}</span>
                   <span className="text-[13px] leading-[1.55] text-mut">{f.body}</span>

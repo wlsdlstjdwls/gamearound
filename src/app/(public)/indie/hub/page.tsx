@@ -11,7 +11,7 @@ import { IndieCard } from "@/components/indie/indie-card";
 import { ChallengerRows, HubFameRow, HubStatTile, RecentRows } from "@/components/indie/ladder/hub-blocks";
 import { buttonClass } from "@/components/ui/button";
 import { InvitePanel } from "@/components/ui/invite-panel";
-import { SproutIcon } from "@/components/ui/icons";
+import { SproutIcon, TrophyIcon, ClockIcon, TrendUpIcon } from "@/components/ui/icons";
 import { Page, PageHead } from "@/components/ui/page";
 import { ScreenIntro } from "@/components/ui/screen-intro";
 import { Tag } from "@/components/ui/tag";
@@ -65,7 +65,7 @@ export default async function IndieHubPage() {
             <NewsHead id="hub-fame-heading" title={M.fameTitle} note={M.fameNote} action={<HeadLink href={ROUTES.hallOfFame}>{M.fameAll}</HeadLink>} />
             {hub.ranking.length === 0 ? (
               <div className={NEWS_BOX}>
-                <EmptyNote className="m-3" title={M.fameEmpty}>{M.fameEmptyLead}</EmptyNote>
+                <EmptyNote icon={<TrophyIcon size={17} />} className="m-3" title={M.fameEmpty}>{M.fameEmptyLead}</EmptyNote>
               </div>
             ) : (
               <ol className={cn(NEWS_BOX, "divide-y divide-line-soft")}>
@@ -89,7 +89,7 @@ export default async function IndieHubPage() {
             <NewsHead id="hub-rookie-heading" title={M.rookieTitle} note={M.rookieNote} action={<HeadLink href={ROUTES.rookies}>{M.rookieAll}</HeadLink>} />
             {hub.rookies.length === 0 ? (
               <div className={NEWS_BOX}>
-                <EmptyNote className="m-3" title={M.rookieEmpty}>{M.rookieEmptyLead}</EmptyNote>
+                <EmptyNote icon={<SproutIcon size={17} />} className="m-3" title={M.rookieEmpty}>{M.rookieEmptyLead}</EmptyNote>
               </div>
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -130,12 +130,12 @@ export default async function IndieHubPage() {
             <section id={CHALLENGE_ID} aria-labelledby="hub-challenge-heading" className="flex min-w-0 scroll-mt-[calc(var(--header-h)+16px)] flex-col gap-2.5">
               <NewsHead id="hub-challenge-heading" title={M.challengeTitle} note={M.challengeNote} />
               <div className={cn(NEWS_BOX, "flex-1")}>
-                {hub.challengers.length === 0 ? <EmptyNote className="m-3" title={M.challengeEmpty}>{M.challengeEmptyLead}</EmptyNote> : <ChallengerRows items={hub.challengers} />}
+                {hub.challengers.length === 0 ? <EmptyNote icon={<TrendUpIcon size={17} />} className="m-3" title={M.challengeEmpty}>{M.challengeEmptyLead}</EmptyNote> : <ChallengerRows items={hub.challengers} />}
               </div>
             </section>
             <section aria-labelledby="hub-recent-heading" className="flex min-w-0 flex-col gap-2.5">
               <NewsHead id="hub-recent-heading" title={M.recentTitle} action={<HeadLink href={ROUTES.indie}>{M.recentAll}</HeadLink>} />
-              <div className={cn(NEWS_BOX, "flex-1")}>{hub.recent.length === 0 ? <EmptyNote className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote> : <RecentRows items={hub.recent} now={now} />}</div>
+              <div className={cn(NEWS_BOX, "flex-1")}>{hub.recent.length === 0 ? <EmptyNote icon={<ClockIcon size={17} />} className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote> : <RecentRows items={hub.recent} now={now} />}</div>
             </section>
           </div>
         </>

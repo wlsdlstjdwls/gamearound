@@ -13,6 +13,7 @@ import { HeadLink, NEWS_BOX, NewsHead, RisingRows } from "@/components/community
 import { RisingTabs } from "@/components/lounge/rising-tabs";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { EmptyNote } from "@/components/empty-state";
+import { ChatIcon, TrendUpIcon } from "@/components/ui/icons";
 import { LoungeHero } from "@/components/indie/ladder/lounge-hero";
 import { LadderStrip } from "@/components/indie/ladder/strip";
 import { MyLadderCard } from "@/components/indie/ladder/my-status";
@@ -140,7 +141,7 @@ export default async function LoungeHomePage() {
                     <NewsHead id="ladder-news-heading" title={LM.newsTitle} />
                     <div className={NEWS_BOX}>
                       {news.length === 0 ? (
-                        <EmptyNote className="m-3" title={LM.newsEmpty}>
+                        <EmptyNote icon={<TrendUpIcon size={17} />} className="m-3" title={LM.newsEmpty}>
                           {LM.newsEmptyLead}
                         </EmptyNote>
                       ) : (
@@ -159,7 +160,7 @@ export default async function LoungeHomePage() {
                     </div>
                     <div className={NEWS_BOX}>
                       {waiting.length === 0 ? (
-                        <EmptyNote className="m-3">{LM.waitingEmpty}</EmptyNote>
+                        <EmptyNote icon={<ChatIcon size={17} />} className="m-3">{LM.waitingEmpty}</EmptyNote>
                       ) : (
                         <ul className="divide-y divide-line-soft py-1">
                           {waiting.map((p, i) => (

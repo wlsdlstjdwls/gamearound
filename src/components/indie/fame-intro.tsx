@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { FameIntroSettings } from "@/lib/indie/fame-intro";
+import { pageZoom } from "@/lib/page-zoom";
 
 /** 마지막으로 본 1위의 seenKey(mode once). 값 하나만 둔다 — 지난 1위 목록을 쌓을 까닭이 없다 */
 const SEEN_KEY = "fame-intro-seen-top";
@@ -60,12 +61,15 @@ type Box = { top: string; left: string; width: string; height: string; borderRad
 function cardBox(target: HTMLElement): Box {
   const r = target.getBoundingClientRect();
   const cs = getComputedStyle(target);
-  return { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: cs.borderTopLeftRadius || "0px", boxShadow: cs.boxShadow === "none" ? "0 0 0 0 transparent" : cs.boxShadow };
+  // 화면 좌표를 확대된 문서의 fixed 좌표로(lib/page-zoom). 안 나누면 넓은 화면에서 판이 카드 오른쪽 아래로 비껴 날아간다
+  const z = pageZoom();
+  return { top: `${r.top / z}px`, left: `${r.left / z}px`, width: `${r.width / z}px`, height: `${r.height / z}px`, borderRadius: cs.borderTopLeftRadius || "0px", boxShadow: cs.boxShadow === "none" ? "0 0 0 0 transparent" : cs.boxShadow };
 }
 
 function fullBox(card: Box): Box {
   // 그림자 모양(겹 수)을 판과 맞춰 둔다 — 겹 수가 다르면 브라우저가 사이를 못 이어 그림자가 툭 바뀐다
-  return { top: "0px", left: "0px", width: `${window.innerWidth}px`, height: `${window.innerHeight}px`, borderRadius: "0px", boxShadow: card.boxShadow.replace(/rgba?\([^)]*\)|#[0-9a-f]+|var\([^)]*\)/gi, "transparent") };
+  const z = pageZoom();
+  return { top: "0px", left: "0px", width: `${window.innerWidth / z}px`, height: `${window.innerHeight / z}px`, borderRadius: "0px", boxShadow: card.boxShadow.replace(/rgba?\([^)]*\)|#[0-9a-f]+|var\([^)]*\)/gi, "transparent") };
 }
 
 /** seenKey: 이 1위를 가리키는 값(게임 slug). 같은 값을 이미 봤으면 mode once 에서 안 튼다 */

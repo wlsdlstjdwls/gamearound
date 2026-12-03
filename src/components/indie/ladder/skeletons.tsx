@@ -52,7 +52,7 @@ export function LadderSkeleton() {
   );
 }
 
-/** 성장 사다리 한 줄(strip) 자리 — 머리 한 줄 + 칸 넷(좁은 폭 2열 두 줄 107, 넓은 폭 4열 90, 2026-11-30 실측) */
+/** 성장 사다리 한 줄(strip) 자리 — 머리 한 줄 + 같은 높이 칸 넷(넓은 화면 칸 키는 숫자를 앞세운 X-2 실측 210px) */
 export function LadderStripSkeleton() {
   return (
     <div className="flex flex-col gap-2.5">
@@ -60,9 +60,9 @@ export function LadderStripSkeleton() {
         <Bone className="h-[22px] w-32" />
         <Bone className="h-4 w-24" />
       </div>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-1">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Bone key={i} className="h-[107px] rounded-[var(--radius-md)] lg:h-[90px]" />
+          <Bone key={i} className="h-[160px] rounded-[var(--radius-md)] lg:h-[210px]" />
         ))}
       </div>
     </div>

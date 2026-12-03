@@ -116,7 +116,7 @@ export function WaitingBlock({ title, note, posts, cta, zero, now }: { title: st
                 <div className="row-beam grid grid-cols-[minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
                   <Link href={p.href} className="group flex min-w-0 flex-col gap-1 after:absolute after:inset-0">
                     <MetaLine flag={<Tag tone="neutral">{zero}</Tag>} post={p} now={now} />
-                    <TitleLine post={p} awaiting={false} />
+                    <TitleLine post={p} />
                     <span className="flex min-w-0 items-center gap-1 text-[12.5px] text-dim">
                       <AuthorName post={p} />
                       <span className="shrink-0">

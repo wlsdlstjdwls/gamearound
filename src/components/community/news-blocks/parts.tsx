@@ -30,9 +30,10 @@ export function NewsHead({ id, title, note, count, action }: { id: string; title
  * 늘 밑줄을 긋는다(2026-11-18 사용자 "클릭 가능한 버튼들은 밑줄 좀 쳐줘") — 회색 글자만으로는 누를 수 있는 말인지 안 읽혔다.
  * 색은 회색 그대로, 올리면 먹색으로 짙어진다(파랑 남발 금지)
  */
-export function HeadLink({ href, children }: { href: string; children: React.ReactNode }) {
+/** className: 화면 머리 오른쪽에 서는 되돌아가기 링크처럼 손가락 범위(tap)가 필요한 자리에서 덧붙인다 */
+export function HeadLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className="text-[13px] text-mut underline decoration-line-strong underline-offset-[3px] transition-colors hover:text-ink hover:decoration-ink">
+    <Link href={href} className={cn("text-[13px] text-mut underline decoration-line-strong underline-offset-[3px] transition-colors hover:text-ink hover:decoration-ink", className)}>
       {children}
     </Link>
   );
@@ -67,12 +68,12 @@ export function MetaLine({ flag, post, now, phoneQuiet = false, step }: { flag?:
 }
 
 /** 제목 줄 — 스포, 홍보 유형 딱지가 제목 앞에 붙는다(카테고리는 딱지 줄이 이미 말한다) */
-export function TitleLine({ post, awaiting = true }: { post: PostRowDto; awaiting?: boolean }) {
+export function TitleLine({ post }: { post: PostRowDto }) {
   return (
     // 좁은 화면은 제목을 두 줄까지 편다(2026-11-20 사용자 "라운지 홈 모바일 가독성") — 한 줄로 자르면 390px 에서
     // "1인 개발 3개월 차, 전투 시스템 갈아엎은 ..." 처럼 글의 요점이 잘려 줄마다 무슨 글인지 안 읽혔다. 딱지는 첫 줄에 붙는다(items-start)
     <span className="flex min-w-0 items-start gap-1.5 sm:items-center">
-      <PostTags post={post} showCategory={false} awaiting={awaiting} />
+      <PostTags post={post} showCategory={false} />
       <span className="line-clamp-2 min-w-0 text-[16px] font-bold sm:text-[15.5px] leading-[1.4] tracking-[-0.02em] text-ink group-hover:text-acc sm:line-clamp-1">{post.title}</span>
     </span>
   );

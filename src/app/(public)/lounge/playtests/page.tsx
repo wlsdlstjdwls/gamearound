@@ -15,7 +15,7 @@ import { EmptyNote, EmptyState } from "@/components/empty-state";
 import { IndieCard } from "@/components/indie/indie-card";
 import { PlaytestFilterScope } from "@/components/indie/playtest-filter";
 import { AdLabel } from "@/components/ui/ad-label";
-import { TicketIcon } from "@/components/ui/icons";
+import { TicketIcon, ChatIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 import { Page, PageHead, SectionHead } from "@/components/ui/page";
 import { ScreenIntro } from "@/components/ui/screen-intro";
@@ -23,7 +23,7 @@ import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/cn";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { formatDotDate } from "@/lib/format";
-import { PLAYTEST_SOON_DAYS, playtestDaysLeft } from "@/lib/indie/playtest";
+import { PLAYTEST_SOON_DAYS, playtestDaysLeft, type PlaytestFilter } from "@/lib/indie/playtest";
 import { PLAYTEST_MESSAGES as M, PLAYTEST_PHASE_LABEL } from "@/lib/indie/playtest-messages";
 import { indieDetailHref } from "@/lib/indie/query";
 import { stagger } from "@/lib/motion";
@@ -69,6 +69,15 @@ function Footer({ item, now }: { item: PlaytestCardDto; now: Date }) {
       <span className="sr-only">{M.dDay(playtestDaysLeft(p.closesAt, now))}</span>
     </div>
   );
+}
+
+/** 칩마다 붙일 개수 — 카드의 data-pt-phase, data-pt-soon 과 같은 판정이어야 칩 숫자와 남는 카드 수가 어긋나지 않는다 */
+function filterCounts(items: PlaytestCardDto[], now: Date): Record<PlaytestFilter, number> {
+  return {
+    all: items.length,
+    open: items.filter((i) => i.playtest.phase === "open").length,
+    soon: items.filter((i) => playtestDaysLeft(i.playtest.closesAt, now) < PLAYTEST_SOON_DAYS).length,
+  };
 }
 
 function Grid({ items, ad, from = 0, now }: { items: PlaytestCardDto[]; ad?: boolean; from?: number; now: Date }) {
@@ -137,7 +146,7 @@ export default async function PlaytestsPage() {
             {loaded[0].pinned.length + loaded[0].rest.length === 0 ? (
               <EmptyState icon={<TicketIcon size={22} />} title={M.listEmpty} description={M.listEmptyLead} action={{ href: ROUTES.indie, label: M.toIndie }} />
             ) : (
-              <PlaytestFilterScope labels={FILTER_LABELS}>
+              <PlaytestFilterScope labels={FILTER_LABELS} counts={filterCounts([...loaded[0].pinned, ...loaded[0].rest], now)}>
                 {loaded[0].pinned.length > 0 && (
                   <section aria-labelledby="playtests-pinned" className="flex flex-col gap-3">
                     <SectionHead id="playtests-pinned" title={PROMO_MESSAGES.featuredTitle} size="sub" />
@@ -179,7 +188,7 @@ export default async function PlaytestsPage() {
                 {loaded[1].length === 0 ? (
                   // 빈 자리도 아이콘 줄로 선다(2026-11-30 사용자 "아이콘도 없고") — 판 안 빈 자리 공용 부품(empty-state 의 EmptyNote)
                   <div className="p-3">
-                    <EmptyNote>{M.feedbackEmpty}</EmptyNote>
+                    <EmptyNote icon={<ChatIcon size={17} />}>{M.feedbackEmpty}</EmptyNote>
                   </div>
                 ) : (
                   <FeedbackRows items={loaded[1]} />

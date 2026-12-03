@@ -365,6 +365,9 @@ export function indieEditPath(id: string): string {
   return `${ROUTES.indieMine}/${encodeURIComponent(id)}`;
 }
 
+/** 고치기 화면의 이미지 판 id. 내 게임 관리 "다음에 할 일" 의 이미지 할 일이 이 판으로 바로 내린다(indie/ladder/next-actions) */
+export const INDIE_IMAGES_ANCHOR = "indie-images";
+
 /** 할 일 첨부 업로드 토큰 발급. 매장 사진과 같은 방식이다(관리자만 받는다) */
 /** 알림발송관리를 템플릿 하나로 발송 폼을 연 채 여는 주소 값(알림템플릿관리의 "이 템플릿으로 발송") */
 export const NOTIFY_COMPOSE_PARAM = "compose";

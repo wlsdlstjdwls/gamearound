@@ -30,7 +30,7 @@ export const LOUNGE_MESSAGES = {
   registeredAt: (d: string) => `등록 ${d}`,
   approvedLine: "등록 완료",
   pendingLine: "검토 중 | 운영진 확인 중",
-  rejectedLine: "반려 | 고쳐서 다시 신청해요",
+  rejectedLine: "반려 | 수정해서 다시 신청해요",
   stats: (likes: number, views: number) => `찜 ${likes.toLocaleString("ko-KR")} | 조회 ${views.toLocaleString("ko-KR")}`,
   viewPage: "페이지 보기",
   check: "확인",

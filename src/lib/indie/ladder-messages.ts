@@ -17,7 +17,7 @@ export const LADDER_MESSAGES = {
   flow: [
     { when: "매월 1일", title: "새 시즌 시작", body: "월간 점수가 0에서 다시 시작해요." },
     { when: "월말", title: "실시간 잠정 순위", body: "이번 달 순위는 매일 다시 계산돼요." },
-    { when: "다음 달 1일 03시", title: "확정, 저장", body: "지난달 순위를 확정하고 1위를 역대 선정작에 올려요." },
+    { when: "다음 달 1일", title: "확정, 저장", body: "지난달 순위를 확정하고 1위를 역대 선정작에 올려요." },
   ],
   scoreTitle: "점수는 이렇게 쌓여요",
   // 습니다체, 문장마다 줄을 바꾼다(2026-11-30 사용자). 화면은 whitespace-pre-line 으로 줄바꿈을 살린다
@@ -29,12 +29,18 @@ export const LADDER_MESSAGES = {
 
   // 사다리 한 줄(라운지 홈, 내 게임 관리)
   stripTitle: "게임 성장 사다리",
+  // 제목만으로는 무엇인지 안 읽혔다(2026-12-03 사용자 "이게 뭔지도 모르겠음, 성장 사다리라매")
+  stripLead: "등록한 게임이 반응을 모아 명예의 전당까지 올라가는 네 단계예요.",
+  stripGoal: "최종 목표",
   stepEn: (i: number) => `STEP ${i}`,
   // 칸 아래 수치 한 줄(목업 01 "이번 달 신청 12건, 등록 게임 31개, 12자리 중 6개, 역대 선정작 12개")
-  stripApplied: (k: number) => `이번 달 신청 ${n(k)}건`,
-  stripLive: (k: number) => `등록 게임 ${n(k)}개`,
-  stripRookies: (k: number) => `${ROOKIE_LIMIT}자리 중 ${n(k)}개`,
-  stripFamed: (k: number) => `역대 선정작 ${n(k)}개`,
+  // 칸 아래 수치는 이름표(작게)와 숫자(크게)를 갈라 세운다 — 한 문장에 묻히면 숫자가 안 읽혔다(2026-12-03)
+  stripApplied: { label: "이번 달 신청", value: (k: number) => n(k), unit: "건" },
+  stripLive: { label: "등록 게임", value: (k: number) => n(k), unit: "개" },
+  stripRookies: { label: "슈퍼루키 자리", value: (k: number) => n(k), unit: ` / ${ROOKIE_LIMIT}` },
+  stripFamed: { label: "역대 선정작", value: (k: number) => n(k), unit: "개" },
+  /** 낭독기용 — 숫자와 단위를 한 문장으로 */
+  stripCountLabel: (label: string, value: string, unit: string) => `${label} ${value}${unit}`,
   stripMore: "승급 조건 자세히 보기",
   myPosition: "내 게임 위치",
 
@@ -121,7 +127,7 @@ export const LADDER_MESSAGES = {
   hubEyebrow: "인디게임 허브",
   hubRegister: "내 게임 올리기",
   statConfirm: "이번 달 순위 확정까지",
-  statConfirmNote: "매월 1일 03시 확정",
+  statConfirmNote: "매월 1일 확정",
   statRookie: "슈퍼루키",
   statRookieValue: (k: number) => `${ROOKIE_LIMIT}자리 중 ${n(k)}`,
   statRookieNote: `승인 후 ${ROOKIE_WINDOW_DAYS}일 안`,
@@ -222,10 +228,9 @@ export const MINE_MESSAGES = {
   lockAction: "멤버십 보기",
   openStats: "날짜별 통계 보기",
   listTitle: "내가 올린 게임",
-  // 멤버십 보기 준비 중 팝업(2026-11-30 사용자)
-  soonTitle: "준비 중이에요",
-  soonBody: "메이커 멤버십은 곧 열려요. 열리면 날짜별 통계와 유입 경로를 볼 수 있어요.",
-  soonOk: "확인",
+  // 멤버십 보기 준비 중 판(2026-11-30 사용자). "준비 중" 딱지는 판이 따로 달아서 굵은 줄은 무엇이 준비 중인지만 말한다
+  soonLead: "메이커 멤버십을 준비하고 있어요",
+  soonBody: "곧 열려요. 열리면 날짜별 통계와 유입 경로를 볼 수 있어요.",
   reviewPending: "운영진이 확인하고 있어요. 승인되면 인디 게임 목록에 올라가요.",
-  reviewRejected: "반려됐어요. 아래에서 사유를 보고 고쳐서 다시 신청해 주세요.",
+  reviewRejected: "반려됐어요. 아래에서 사유를 확인하고 수정해서 다시 신청해 주세요.",
 } as const;

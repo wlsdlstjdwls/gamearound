@@ -17,13 +17,12 @@ import Link from "next/link";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { EmptyState } from "@/components/empty-state";
 import { FadeImage } from "@/components/ui/fade-image";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, TrophyIcon } from "@/components/ui/icons";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
 import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
 import { ScreenIntro } from "@/components/ui/screen-intro";
 import { buttonClass } from "@/components/ui/button";
-import { TrophyIcon } from "@/components/ui/icons";
 import { FameIntro } from "@/components/indie/fame-intro";
 import { MonthStepper } from "@/components/indie/month-stepper";
 import { MyFameMarks } from "@/components/indie/my-fame-marks";
@@ -60,7 +59,7 @@ const NOWRAP_CHIP = "shrink-0 justify-center whitespace-nowrap max-md:py-2 max-m
 const href = hallOfFamePath;
 
 function Ranking({ items, label, finalized, isNow, intro }: { items: RankedIndie[]; label: string; finalized: boolean; isNow: boolean; intro: { images: string[]; settings: FameIntroSettings } }) {
-  if (items.length === 0) return <EmptyState title={M.empty} description={M.emptyLead} />;
+  if (items.length === 0) return <EmptyState icon={<TrophyIcon size={22} />} title={M.empty} description={M.emptyLead} />;
   const [top, ...rest] = items;
   // 4~10위 중 지난달보다 가장 많이 오른 게임 하나. 순위는 낮아도 뜨는 중임을 말해 준다. 오른 게임이 없으면 아무도 안 단다
   const riserSlug = rest
@@ -185,7 +184,7 @@ function Top10({ ym, items }: { ym: string; items: RankedIndie[] }) {
         </NavChip>
       </div>
       {items.length === 0 ? (
-        <EmptyState title={M.empty} description={M.emptyLead} />
+        <EmptyState icon={<TrophyIcon size={22} />} title={M.empty} description={M.emptyLead} />
       ) : (
         <ol className="flex flex-col gap-2.5">
           {items.map((r, i) => (
@@ -265,7 +264,7 @@ export default async function HallOfFamePage({ searchParams }: Props) {
           ) : data.kind === "top10" ? (
             <Top10 ym={data.ym} items={data.r.items} />
           ) : data.h.length === 0 ? (
-            <EmptyState title={M.historyEmpty} description={M.historyLead} />
+            <EmptyState icon={<TrophyIcon size={22} />} title={M.historyEmpty} description={M.historyLead} />
           ) : (
             <ol className="flex flex-col gap-2.5">
               {/* 역대 줄은 게임 상세가 아니라 그 달 TOP 10 으로 간다(기획서 S-08) */}

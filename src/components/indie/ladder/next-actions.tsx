@@ -10,13 +10,14 @@ import { TrendUpIcon } from "@/components/ui/icons";
 import { indieWritePath } from "@/lib/community/constants";
 import { stagger } from "@/lib/motion";
 import { NEXT_ACTION_MESSAGES as M } from "@/lib/indie/ladder-messages";
-import { indiePlaytestPath, ROUTES } from "@/lib/routes";
+import { indieEditPath, indiePlaytestPath, INDIE_IMAGES_ANCHOR, ROUTES } from "@/lib/routes";
 
 export function NextActions({ post }: { post: { id: string; slug: string } }) {
   const rows = [
     { key: "devlog", href: indieWritePath(post.slug), ...M.items.devlog },
     { key: "playtest", href: indiePlaytestPath(post.id), ...M.items.playtest },
-    { key: "images", href: `${ROUTES.indieMine}/${encodeURIComponent(post.id)}`, ...M.items.images },
+    // 이미지 할 일은 고치기 화면의 이미지 판(INDIE_IMAGES_ANCHOR)으로 바로 내린다 — 위 머리를 지나 판을 찾지 않게
+    { key: "images", href: `${indieEditPath(post.id)}#${INDIE_IMAGES_ANCHOR}`, ...M.items.images },
     { key: "feedback", href: ROUTES.loungeQna, ...M.items.feedback },
   ];
   // 목업 05 그대로 한 줄씩 세로로 쌓고(오른쪽 좁은 칸), 아래에 "개발일지 쓰러 가기" 단추. 꼬리표의 위로 솟는 표시는 화살표 글자 대신 꺾쇠 그림이다

@@ -10,7 +10,7 @@ import { NEWS_BOX } from "@/components/community/news-blocks";
 import { EmptyNote } from "@/components/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
-import { HeartIcon, SproutIcon, TrophyIcon } from "@/components/ui/icons";
+import { SproutIcon, TrophyIcon, HeartIcon, GamepadIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { HOF_MIN_LIKES, HOF_TOP, ROOKIE_WINDOW_DAYS } from "@/lib/indie/fame";
 import { ladderInfo } from "@/lib/indie/ladder";
@@ -95,6 +95,7 @@ export function MyLadderCard({ status }: { status: MyLadderStatus | null }) {
     return (
       <section aria-label={M.myTitle} className={NEWS_BOX}>
         <EmptyNote
+          icon={<GamepadIcon size={17} />}
           className="m-3"
           title={M.noGameTitle}
           action={

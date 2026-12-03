@@ -554,3 +554,34 @@ export function TrendUpIcon(p: IconProps) {
     </svg>
   );
 }
+
+/** 체크한 신청서 — 성장 사다리 1단계(입장, 등록 신청 후 승인) */
+export function ClipboardCheckIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 2.5h6v3H9zM9 13l2 2 4-4" />
+    </svg>
+  );
+}
+
+/** 로켓 — 성장 사다리 3단계(슈퍼루키, 짧은 기간에 치고 오르는 신작) */
+export function RocketIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </svg>
+  );
+}
+
+/** 왕관 — 성장 사다리 4단계(명예의 전당, 꼭대기) */
+export function CrownIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3Z" />
+      <path d="M5 21h14" />
+    </svg>
+  );
+}
