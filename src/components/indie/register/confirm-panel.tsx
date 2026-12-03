@@ -1,13 +1,14 @@
 "use client";
 // 등록 2단계 "내 게임 확인"(목업 04 의 3번, 4번 판).
 //   혹시 이 게임이세요?: 손전등이 수집한 게임 후보 한 장(불러오기가 찾아 준 것, 또는 제목으로 찾은 것) + "내 게임으로 인증하기".
-//     후보가 틀렸으면 "다른 게임 찾기" 로 직접 고른다(기존 게임 연결 칸, indie/game-link-picker 의 검색 액션).
+//     후보가 틀렸으면 "다른 게임 찾기" 로 직접 고른다. 이 단추는 테두리 있는 보조 단추다(2026-12-03 사용자 "잘 구분이 안 됨", 전에는 글자뿐인 ghost)(기존 게임 연결 칸, indie/game-link-picker 의 검색 액션).
 //   내 게임이 맞는지 확인해요: 스토어 개발자 이메일로 인증(숫자 코드), 인증 코드 한 줄 추가(소개글에 넣고 확인).
 //     둘 다 스토어 주소와 연결한 게임이 있어야 연다. 확인되면 증표를 흐름에 넘기고, 등록할 때 연결이 "확인됨" 으로 저장된다.
 import { useState, useTransition } from "react";
 import { ownerCodeAction, searchIndieGamesAction, sendOwnerMailAction, verifyOwnerCodeAction, verifyOwnerMailAction } from "@/app/(user)/indie/actions";
 import { NEWS_BOX } from "@/components/community/news-blocks";
 import { EmptyNote } from "@/components/empty-state";
+import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { Button } from "@/components/ui/button";
 import { FadeImage } from "@/components/ui/fade-image";
 import { FormMessage } from "@/components/ui/form-message";
@@ -35,7 +36,7 @@ function CandidateCard({ c, claimed, onClaim }: { c: CatalogCandidate; claimed: 
           {M.matchClaimed}
         </span>
       ) : (
-        <Button variant="secondary" size="sm" onClick={onClaim}>
+        <Button className={REGISTER_BUTTON_CLASS} variant="secondary" size="sm" onClick={onClaim}>
           {M.matchClaim}
         </Button>
       )}
@@ -105,12 +106,12 @@ export function ConfirmPanel({
         )}
         <p className="text-[12px] leading-[1.6] text-dim">{M.matchNote}</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setSearching((v) => !v)}>
+          <Button className={REGISTER_BUTTON_CLASS} variant="secondary" size="sm" onClick={() => setSearching((v) => !v)}>
             <SearchIcon size={14} aria-hidden />
             {M.matchSearch}
           </Button>
           {claimed && (
-            <Button variant="ghost" size="sm" onClick={onUnclaim}>
+            <Button className={REGISTER_BUTTON_CLASS} variant="ghost" size="sm" onClick={onUnclaim}>
               {M.matchUnclaim}
             </Button>
           )}
@@ -132,7 +133,7 @@ export function ConfirmPanel({
                 }}
                 wrapperClassName="flex-1"
               />
-              <Button variant="secondary" onClick={search} loading={pending}>
+              <Button className={REGISTER_BUTTON_CLASS} variant="secondary" onClick={search} loading={pending}>
                 {M.matchSearch}
               </Button>
             </div>
@@ -190,13 +191,13 @@ export function ConfirmPanel({
                     placeholder={M.ownMailCodePlaceholder}
                     wrapperClassName="flex-1"
                   />
-                  <Button size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => verifyOwnerMailAction(claimed.id, storeUrl, mailCode), onProof)}>
+                  <Button className={REGISTER_BUTTON_CLASS} size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => verifyOwnerMailAction(claimed.id, storeUrl, mailCode), onProof)}>
                     {M.ownMailVerify}
                   </Button>
                 </div>
               </>
             ) : (
-              <Button
+              <Button className={REGISTER_BUTTON_CLASS}
                 variant="secondary"
                 size="sm"
                 disabled={!canVerify || !maskedEmail || pending}
@@ -214,17 +215,17 @@ export function ConfirmPanel({
               <>
                 <span className="flex items-center gap-2">
                   <code className="rounded-md bg-surface px-2.5 py-1.5 text-[14px] font-bold tracking-[0.06em] text-ink shadow-hair">{code}</code>
-                  <Button variant="ghost" size="sm" onClick={() => void navigator.clipboard.writeText(code).then(() => setNote({ tone: "info", text: M.ownCodeCopied }))}>
+                  <Button className={REGISTER_BUTTON_CLASS} variant="ghost" size="sm" onClick={() => void navigator.clipboard.writeText(code).then(() => setNote({ tone: "info", text: M.ownCodeCopied }))}>
                     {M.ownCodeCopy}
                   </Button>
                 </span>
                 <span className="text-[12px] leading-snug text-dim">{M.ownCodeGuide}</span>
-                <Button size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => verifyOwnerCodeAction(claimed.id, storeUrl), onProof)}>
+                <Button className={REGISTER_BUTTON_CLASS} size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => verifyOwnerCodeAction(claimed.id, storeUrl), onProof)}>
                   {M.ownCodeVerify}
                 </Button>
               </>
             ) : (
-              <Button variant="secondary" size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => ownerCodeAction(claimed.id, storeUrl), setCode)}>
+              <Button className={REGISTER_BUTTON_CLASS} variant="secondary" size="sm" disabled={!canVerify || pending} onClick={() => claimed && storeUrl && act(() => ownerCodeAction(claimed.id, storeUrl), setCode)}>
                 {M.ownCodeShow}
               </Button>
             )}

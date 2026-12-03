@@ -24,7 +24,7 @@ export const STORE_IMPORT_MESSAGES = {
   noStoreAction: "직접 입력하기",
 
   matchTitle: "혹시 이 게임이세요?",
-  matchLead: "손전등이 이미 수집해 둔 게임 중에 내 게임이 있다면 인증하고 직접 관리하세요.",
+  matchLead: "이미 수집해 둔 게임 중에 내 게임이 있다면 인증하고 직접 관리하세요.",
   matchNote: "인증하면 게임 탐색의 게임과 연결되고, 설명, 이미지, 링크를 직접 고칠 수 있어요. 후보 자동 추천",
   matchClaim: "내 게임으로 인증하기",
   matchClaimed: "연결했어요",

@@ -4,6 +4,7 @@
 import { useState, useTransition } from "react";
 import { importStoreAction } from "@/app/(user)/indie/actions";
 import { NEWS_BOX } from "@/components/community/news-blocks";
+import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { StageChips } from "@/components/indie/stage-chips";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
@@ -57,7 +58,7 @@ export function FindPanel({ stage, onStage, onImported, detailId }: { stage: Ind
             placeholder={M.storePlaceholder}
             wrapperClassName="flex-1"
           />
-          <Button onClick={load} loading={pending} loadingLabel={M.storeLoading}>
+          <Button className={REGISTER_BUTTON_CLASS} onClick={load} loading={pending} loadingLabel={M.storeLoading}>
             {M.storeLoad}
           </Button>
         </div>
