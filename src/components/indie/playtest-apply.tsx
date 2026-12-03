@@ -11,13 +11,13 @@ import { applyPlaytestAction, withdrawPlaytestAction } from "@/app/(public)/loun
 import { useLoginGate } from "@/components/auth/login-gate";
 import { useSession } from "@/components/auth/session-provider";
 import { Button, buttonClass } from "@/components/ui/button";
-import { FIELD_HINT_CLASS, FIELD_LABEL_CLASS } from "@/components/ui/field-classes";
-import { Tag } from "@/components/ui/tag";
+import { FIELD_LABEL_CLASS } from "@/components/ui/field-classes";
 import { TEXTAREA_CLASS } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/format";
 import { PLAYTEST_MESSAGE_MAX, playtestPhase } from "@/lib/indie/playtest";
-import { PLAYTEST_MESSAGES as M, PLAYTEST_PHASE_LABEL } from "@/lib/indie/playtest-messages";
+import { PlaytestPhaseBadge } from "@/components/indie/playtest-phase-badge";
+import { PLAYTEST_MESSAGES as M } from "@/lib/indie/playtest-messages";
 import { indiePlaytestPath } from "@/lib/routes";
 
 type Props = {
@@ -66,7 +66,7 @@ export function PlaytestApply({ postId, isOwner, playtest: p }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Tag tone={phase === "open" ? "ok" : "warn"}>{PLAYTEST_PHASE_LABEL[phase]}</Tag>
+        <PlaytestPhaseBadge phase={phase} />
         <span className="text-[15px] font-bold text-ink">{p.title}</span>
       </div>
       <p className="text-[12.5px] tabular-nums text-dim">{[M.closesAt(formatDate(p.closesAt)), M.applicants(count, p.slots)].join(" | ")}</p>
@@ -109,13 +109,12 @@ export function PlaytestApply({ postId, isOwner, playtest: p }: Props) {
                 maxLength={PLAYTEST_MESSAGE_MAX}
                 rows={3}
                 required
-                aria-describedby={error ? "playtest-message-hint playtest-error" : "playtest-message-hint"}
+                // 연락처, 기기 안내는 칸 안 예시 글로 둔다(2026-12-03 사용자 "placeholder 로 보여 주자") — 칸 아래 한 줄이 칸보다 길었다
+                placeholder={M.messagePlaceholder}
+                aria-describedby={error ? "playtest-error" : undefined}
                 aria-invalid={error ? true : undefined}
                 className={TEXTAREA_CLASS}
               />
-              <p id="playtest-message-hint" className={FIELD_HINT_CLASS}>
-                {M.messageHint}
-              </p>
             </>
           )}
           {error && (
