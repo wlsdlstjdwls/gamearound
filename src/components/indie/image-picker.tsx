@@ -1,37 +1,55 @@
 "use client";
 // 새 글 폼의 이미지 고르기(기획서 v2.0 S-23, 목업 indreg 의 "대표 이미지"). 고르기만 하고 올리지는 않는다 —
 // 이미지는 글 id 가 Blob 경로에 박혀야 올릴 수 있어서(lib/indie/schemas 주석) 폼이 글을 저장한 뒤 ./upload-images 로 올린다.
-// 고친 화면의 이미지 칸(./image-manager)과 같은 크기, 같은 "첫 장이 대표" 규칙으로 보여 준다 — 올린 뒤 그 칸에서 같은 순서로 다시 만난다.
 //
-// 2026-12-03(사용자 "이미지 고르기 버튼도 안 예쁘고, 모션도 없고, 이미지 로딩도 안 보인다"):
-// - 고르기 칸은 회색 글자 버튼이 아니라 이미지 한 장 크기의 점선 빈자리다. 아이콘, 글, 남은 장 수가 들고, 파일을 끌어다 놓을 수 있다
-// - 고른 이미지는 하나씩 떠오른다(scale-in + stagger). 같이 고른 묶음 안에서만 어긋나게 한다 — 목록 순번으로 늦추면 뒤에 더한 장일수록 이유 없이 늦게 뜬다
-// - 큰 이미지는 읽는 데 시간이 걸려 빈칸이 먼저 보였다. 다 읽을 때까지 반짝이는 자리(.skeleton)를 깔고, 읽으면 스르륵 뜬다
-// - 글을 저장한 뒤 이미지를 올리는 동안(disabled)은 장마다 어두운 막과 스피너를 얹는다. 몇 장째인지는 제출 단추가 말한다(post-form 의 imagesSending)
-// 움직임 줄이기 설정은 전역 킬스위치(globals.css)가 끈다.
+// 2026-12-03 두 번째 손질(사용자 "이미지 고르기는 여전히 못생기고, 이미지 로딩도 없고"):
+// - 비어 있을 때는 폭을 다 쓰는 점선 판 하나다(큰 아이콘, 끌어다 놓기 안내, 형식과 장 수). 썸네일 크기의 작은 칸은 단추로 읽히지 않았다
+// - 고른 뒤에는 갤러리다: 대표(첫 장)가 두 칸 너비로 크게, 나머지가 옆에 작게, 끝에 같은 크기의 "더하기" 칸.
+//   대표가 따로 크면 "첫 장이 대표" 를 글로 길게 말하지 않아도 된다. 다른 장은 "대표로" 한 번이면 앞으로 온다 — 다시 고르지 않아도 된다
+// - 읽어 들이기 표시: 브라우저 안 파일은 한두 프레임이면 읽혀 반짝이는 자리(.skeleton)가 보이기도 전에 끝났다.
+//   새로 든 장마다 막대가 차오르고 막이 걷히며 이미지가 뜬다(globals.css 의 .thumb-cover, .thumb-bar, .thumb-img — 타이머 없이 CSS 지연)
+// - 끌어다 놓는 동안 판 전체가 파랗게 물들고 문구가 "여기에 놓아 주세요" 로 바뀐다(놓는다고 바로 올라가지는 않는다 — 저장할 때 올라간다)
+// - 글 저장 뒤 올리는 동안(disabled)은 장마다 어두운 막과 스피너. 몇 장째인지는 제출 단추가 말한다(post-form 의 imagesSending)
+// 움직임 줄이기 설정은 전역 킬스위치가 끈다(지연까지 0 으로, globals.css).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImageIcon, SpinnerIcon, XIcon } from "@/components/ui/icons";
+import { ImageIcon, PlusIcon, SpinnerIcon, XIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { stagger } from "@/lib/motion";
 import { INDIE_IMAGE_MAX } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 
-/** 작은 이미지 한 칸 — image-manager 와 같은 크기(카드 커버 가로 비율) */
-const THUMB_W = 160;
-const THUMB_H = Math.round((THUMB_W * 215) / 460);
+/** 칸 비율 — 카드 커버(460×215)와 같다. 대표 칸도 같은 비율로 두 칸 너비라 높이도 두 줄만큼 선다(뒤 장이 하나뿐이어도 대표가 납작해지지 않는다) */
+const COVER_RATIO = "aspect-[460/215]";
 
-function Thumb({ file, src, index, order, disabled, onRemove }: { file: File; src: string; index: number; order: number; disabled?: boolean; onRemove: () => void }) {
+function Thumb({ src, index, order, disabled, onRemove, onCover }: { src: string; index: number; order: number; disabled?: boolean; onRemove: () => void; onCover: () => void }) {
   const [loaded, setLoaded] = useState(false);
-  const label = index === 0 ? M.imageCover : `${M.imagesTitle} ${index + 1}`;
+  const cover = index === 0;
+  const label = cover ? M.imageCover : `${M.imagesTitle} ${index + 1}`;
   return (
-    <li className="animate-scale-in [animation-delay:var(--stagger)]" style={{ ...stagger(order), width: THUMB_W }} title={file.name}>
-      <div className="relative overflow-hidden rounded-[var(--radius-sm)] shadow-hair" style={{ width: THUMB_W, height: THUMB_H }} aria-busy={!loaded || disabled}>
-        {!loaded && <span className="skeleton absolute inset-0" aria-label={M.imageLoading} role="img" />}
+    <li className={cn("group relative animate-scale-in [animation-delay:var(--stagger)]", cover && "col-span-2 row-span-2")} style={stagger(order)}>
+      <div className={cn("relative w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair", COVER_RATIO)} aria-busy={!loaded || disabled}>
+        {!loaded && <span className="skeleton absolute inset-0" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob: 주소)라 next/image 최적화가 닿지 않는다 */}
-        <img src={src} alt={label} onLoad={() => setLoaded(true)} className={cn("h-full w-full object-cover", loaded ? "animate-fade-in" : "opacity-0")} />
-        {index === 0 && loaded && <span className="absolute top-1.5 left-1.5 rounded-full bg-acc px-2 py-0.5 text-[11px] font-bold text-white shadow-hair">{M.imageCover}</span>}
+        <img src={src} alt={label} onLoad={() => setLoaded(true)} className="thumb-img absolute inset-0 h-full w-full object-cover" />
+        {/* 읽어 들이기 — 막대가 차면 막이 걷힌다 */}
+        <span className="thumb-cover absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-2" role="status" aria-label={M.imageLoading}>
+          <SpinnerIcon size={cover ? 22 : 16} className="text-acc" aria-hidden />
+          <span className="h-1 w-1/2 overflow-hidden rounded-full bg-line">
+            <span className="thumb-bar block h-full rounded-full bg-acc" />
+          </span>
+        </span>
+        {cover && <span className="absolute top-2 left-2 rounded-full bg-acc px-2.5 py-1 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
+        {!cover && !disabled && (
+          <button
+            type="button"
+            onClick={onCover}
+            className="press absolute bottom-1.5 left-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            {M.imageMakeCover}
+          </button>
+        )}
         {disabled && (
-          <span className="absolute inset-0 flex animate-fade-in items-center justify-center gap-1.5 bg-ink/55 text-[12px] font-semibold text-white">
+          <span className="absolute inset-0 flex animate-fade-in items-center justify-center gap-1.5 bg-ink/55 text-[12px] font-semibold text-on-ink">
             <SpinnerIcon size={16} aria-hidden />
             {M.imageSendingOne}
           </span>
@@ -42,11 +60,10 @@ function Thumb({ file, src, index, order, disabled, onRemove }: { file: File; sr
           type="button"
           onClick={onRemove}
           aria-label={`${M.imageRemove} ${index + 1}`}
-          // 누르는 영역은 44px(AGENTS 6장), 보이는 동그라미는 이미지를 덜 가리게 작게. 칸 모서리에 걸친다
-          className="press absolute -mt-[calc(var(--thumb-h)+1rem)] ml-[calc(var(--thumb-w)-1.75rem)] flex h-11 w-11 items-center justify-center"
-          style={{ "--thumb-h": `${THUMB_H}px`, "--thumb-w": `${THUMB_W}px` } as React.CSSProperties}
+          // 누르는 영역은 44px(AGENTS 6장), 보이는 동그라미는 이미지를 덜 가리게 작게. 칸 모서리 안쪽에 앉는다
+          className="press absolute -top-1 -right-1 flex h-11 w-11 items-center justify-center"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-bg text-ink shadow-hair">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink/70 text-on-ink backdrop-blur transition-colors duration-fast hover:bg-danger">
             <XIcon size={14} aria-hidden />
           </span>
         </button>
@@ -72,63 +89,78 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
     onChange([...files, ...images]);
   }
 
+  const dropProps = {
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragging(false);
+      add(Array.from(e.dataTransfer.files));
+    },
+  };
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/*"
+      multiple
+      className="sr-only"
+      onChange={(e) => {
+        add(Array.from(e.currentTarget.files ?? []));
+        if (inputRef.current) inputRef.current.value = "";
+      }}
+    />
+  );
+  const zone = (big: boolean) =>
+    cn(
+      "press group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border-2 border-dashed text-center transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
+      big ? "px-4 py-8" : COVER_RATIO,
+      dragging ? "border-acc bg-acc-soft" : "border-line-strong bg-surface-2/60 hover:border-acc hover:bg-acc-soft",
+    );
+
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[12.5px] font-medium text-mut">{M.imagesTitle}</span>
-      <p className="text-[12.5px] leading-[1.6] text-dim">{M.imagesLead}</p>
-      <ul className="relative flex flex-wrap gap-3 pt-1">
-        {files.map((f, i) => (
-          <Thumb
-            key={`${f.name}-${f.lastModified}-${f.size}`}
-            file={f}
-            src={previews[i]}
-            index={i}
-            order={batchOrder.get(f) ?? 0}
-            disabled={disabled}
-            onRemove={() => onChange(files.filter((_, j) => j !== i))}
-          />
-        ))}
-        {room > 0 && !disabled && (
-          <li>
-            <label
-              className={cn(
-                "press group flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-dashed text-center transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-                dragging ? "border-acc bg-acc-soft" : "border-line-strong bg-surface hover:border-acc hover:bg-acc-soft",
-              )}
-              style={{ width: THUMB_W, height: THUMB_H }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                add(Array.from(e.dataTransfer.files));
-              }}
-            >
-              <span className={cn("flex size-7 items-center justify-center rounded-full bg-acc-soft text-acc transition-transform duration-fast group-hover:scale-110", dragging && "scale-110")}>
-                <ImageIcon size={16} aria-hidden />
-              </span>
-              <span className="text-[13px] font-bold text-acc">{M.imagePick}</span>
-              <span className="text-[11px] text-dim">
-                {M.imageDrop} | {M.imageCount(files.length, INDIE_IMAGE_MAX)}
-              </span>
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                onChange={(e) => {
-                  add(Array.from(e.currentTarget.files ?? []));
-                  if (inputRef.current) inputRef.current.value = "";
-                }}
+      {files.length === 0 ? (
+        <label className={zone(true)} {...dropProps}>
+          <span className={cn("flex size-12 items-center justify-center rounded-full bg-surface text-acc shadow-hair transition-transform duration-base group-hover:-translate-y-0.5", dragging && "-translate-y-0.5 scale-110")}>
+            <ImageIcon size={22} aria-hidden />
+          </span>
+          <span className="mt-1 text-[14px] font-bold text-ink">{dragging ? M.imageDropActive : M.imageDrop}</span>
+          <span className="text-[12px] text-dim">{M.imageDropHint(INDIE_IMAGE_MAX)}</span>
+          {fileInput}
+        </label>
+      ) : (
+        <>
+          <p className="text-[12.5px] text-dim">{M.imagesLead}</p>
+          <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4" {...dropProps}>
+            {files.map((f, i) => (
+              <Thumb
+                key={`${f.name}-${f.lastModified}-${f.size}`}
+                src={previews[i]}
+                index={i}
+                order={batchOrder.get(f) ?? 0}
+                disabled={disabled}
+                onRemove={() => onChange(files.filter((_, j) => j !== i))}
+                onCover={() => onChange([f, ...files.filter((_, j) => j !== i)])}
               />
-            </label>
-          </li>
-        )}
-      </ul>
+            ))}
+            {room > 0 && !disabled && (
+              <li>
+                <label className={zone(false)}>
+                  <PlusIcon size={18} className="text-acc" aria-hidden />
+                  <span className="text-[12px] font-bold text-acc">{dragging ? M.imageDropActive : M.imagePick}</span>
+                  <span className="text-[11px] tabular-nums text-dim">{M.imageCount(files.length, INDIE_IMAGE_MAX)}</span>
+                  {fileInput}
+                </label>
+              </li>
+            )}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

@@ -123,6 +123,9 @@
   --duration-torch: 7s;
   /* 타이핑 제목 끝 커서가 깜빡이다 사라지는 시간(.type-caret). 세 번 깜빡일 만큼 */
   --duration-type-caret: 2.4s;
+  /* 고른 이미지를 읽어 들이는 표시(indie/image-picker). 브라우저 안 파일은 한두 프레임이면 읽혀 표시가 번쩍이고 끝났다 —
+     "받았다" 가 눈에 보일 만큼은 머문다. 더 길면 정말 느린 것으로 읽힌다 */
+  --duration-thumb-load: 700ms;
   /* 기다림 그림(ui/game-loader): 손전등이 막대 한 끝에서 다른 끝까지 달리는 한 바퀴, 한 번 깡총 뛰는 박자 */
   --duration-loader-run: 1.9s;
   --duration-loader-hop: 0.32s;
@@ -1788,6 +1791,22 @@ li:has([data-more-open]) {
   to { transform: none; }
 }
 
+/* 이미지 고르기 칸의 읽어 들이기(indie/image-picker) — 막대가 차오르는 동안 반짝이는 막이 덮고, 다 차면 막이 걷히며 이미지가 뜬다.
+   타이머 없이 CSS 지연으로만 잇는다(AGENTS 6장). 이미지가 늦게 읽혀도 막 아래 .skeleton 이 자리를 지킨다 */
+.thumb-cover {
+  animation: thumb-cover-out var(--duration-base) var(--ease-standard) var(--duration-thumb-load) forwards;
+}
+.thumb-bar {
+  animation: loader-fill var(--duration-thumb-load) var(--ease-standard) forwards;
+}
+.thumb-img {
+  opacity: 0;
+  animation: fade-in var(--duration-slow) var(--ease-standard) var(--duration-thumb-load) forwards;
+}
+@keyframes thumb-cover-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
 /* 접근성: 모션 축소 요청 시 전부 거의 즉시 */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1797,6 +1816,11 @@ li:has([data-more-open]) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* 지연은 킬스위치가 줄이지 않는다 — 읽어 들이기 막이 0.7초 머물다 툭 걷히지 않게 바로 끝낸다 */
+  .thumb-cover,
+  .thumb-img {
+    animation-delay: 0ms !important;
   }
   .press:active:not(:disabled),
   .key:active:not(:has(:disabled)) {
