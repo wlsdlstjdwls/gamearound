@@ -253,7 +253,7 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
         />
       </FormStep>
 
-      <FormStep n={3} title={M.stepLinks} hint={M.stepLinksHint}>
+      <FormStep n={3} title={M.stepLinks}>
         <IndieLinkFields platforms={platforms} links={post?.links ?? []} seed={seed} seedKey={outer?.seedKey ?? 0} />
 
         {/* 등록 화면은 "혹시 이 게임이세요?" 판이 연결을 맡는다(위 숨은 칸 gameId) */}
