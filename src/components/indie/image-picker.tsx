@@ -82,8 +82,17 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
   const [batchOrder, setBatchOrder] = useState<ReadonlyMap<File, number>>(new Map());
   const room = INDIE_IMAGE_MAX - files.length;
 
+  // 같은 파일을 또 고르면 건너뛴다(2026-12-03 사용자 "same key 오류"). 열쇠를 이름, 시각, 크기로 지었는데 같은 파일을 두 번 고르면
+  // 열쇠가 겹쳐 React 가 칸을 잃었다. 같은 이미지를 두 장 올릴 까닭도 없다
+  const fileKey = (f: File) => `${f.name}-${f.lastModified}-${f.size}`;
   function add(picked: File[]) {
-    const images = picked.filter((f) => f.type.startsWith("image/")).slice(0, room);
+    const have = new Set(files.map(fileKey));
+    const images: File[] = [];
+    for (const f of picked) {
+      if (!f.type.startsWith("image/") || have.has(fileKey(f)) || images.length >= room) continue;
+      have.add(fileKey(f));
+      images.push(f);
+    }
     if (images.length === 0) return;
     setBatchOrder((cur) => new Map([...cur, ...images.map((f, i) => [f, i] as const)]));
     onChange([...files, ...images]);
@@ -139,7 +148,7 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
           <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4" {...dropProps}>
             {files.map((f, i) => (
               <Thumb
-                key={`${f.name}-${f.lastModified}-${f.size}`}
+                key={fileKey(f)}
                 src={previews[i]}
                 index={i}
                 order={batchOrder.get(f) ?? 0}
