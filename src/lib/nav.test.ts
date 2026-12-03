@@ -17,7 +17,7 @@ describe("resolveNav", () => {
 
   it("라운지 고도화 칸: 허브, 플레이테스트, 성장 사다리(2026-11-30)", () => {
     expect([resolveNav("/indie/hub", q()).section?.key, resolveNav("/indie/hub", q()).sub?.label]).toEqual(["indie", "인디게임 허브"]);
-    expect([resolveNav("/playtests", q()).section?.key, resolveNav("/playtests", q()).sub?.label]).toEqual(["lounge", "플레이테스트"]);
+    expect([resolveNav("/lounge/playtests", q()).section?.key, resolveNav("/lounge/playtests", q()).sub?.label]).toEqual(["lounge", "플레이테스트"]);
     expect(resolveNav("/lounge/ladder", q()).sub?.label).toBe("성장 사다리");
   });
 

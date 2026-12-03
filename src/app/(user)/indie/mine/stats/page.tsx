@@ -38,7 +38,7 @@ import { PAID_PRODUCTS_ON } from "@/lib/payments/flags";
 
 export const metadata: Metadata = { title: M.statsTitle, robots: { index: false } };
 
-/** 플레이테스트 단추를 보일지(2026-11-18 사용자가 숨김). 라운지 홈 플레이테스트 줄도 같은 날 걷었다 — 화면(/playtests)과 기능은 그대로다 */
+/** 플레이테스트 단추를 보일지(2026-11-18 사용자가 숨김). 라운지 홈 플레이테스트 줄도 같은 날 걷었다 — 화면(ROUTES.playtests)과 기능은 그대로다 */
 const PLAYTEST_BUTTON_ON = false;
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");

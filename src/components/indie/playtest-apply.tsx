@@ -7,7 +7,7 @@
 // 글쓴이 본인에게는 단추 대신 관리 화면 길을 둔다.
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { applyPlaytestAction, withdrawPlaytestAction } from "@/app/(public)/playtests/actions";
+import { applyPlaytestAction, withdrawPlaytestAction } from "@/app/(public)/lounge/playtests/actions";
 import { useLoginGate } from "@/components/auth/login-gate";
 import { useSession } from "@/components/auth/session-provider";
 import { Button, buttonClass } from "@/components/ui/button";

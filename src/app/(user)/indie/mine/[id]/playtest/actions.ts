@@ -7,7 +7,7 @@ import { createPlaytestSchema, updatePlaytestSchema, type CreatePlaytestInput, t
 import { PLAYTEST_MESSAGES as M } from "@/lib/indie/playtest-messages";
 import { indiePath, ROUTES } from "@/lib/routes";
 import { closePlaytest, createPlaytest, updatePlaytest } from "@/server/services/indie";
-import type { PlaytestActionResult } from "@/app/(public)/playtests/actions";
+import type { PlaytestActionResult } from "@/app/(public)/lounge/playtests/actions";
 
 function refresh(slug: string) {
   revalidatePath(indiePath(slug));

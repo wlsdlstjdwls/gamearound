@@ -102,8 +102,11 @@ export const ROUTES = {
   makerPlans: "/indie/mine/plans",
   /** 내 광고 성과(2026-10-27, 기획서 4.4). /indie/mine/[id] 는 uuid 라 낱말과 부딪히지 않는다 */
   indieAds: "/indie/mine/ads",
-  /** 플레이테스트 모아 보기(2026-10-27). /indie 아래에 두지 않는다 — /indie/<slug> 가 인디 글 주소라 부딪힌다 */
-  playtests: "/playtests",
+  /**
+   * 플레이테스트 모아 보기(2026-10-27). /indie 아래에 두지 않는다 — /indie/<slug> 가 인디 글 주소라 부딪힌다.
+   * 2026-12-03 라운지 메뉴의 칸이 되어(기획안 v0.3 화면 2) 주소도 라운지 아래로 옮겼다. 옛 주소 /playtests 는 next.config 가 넘긴다
+   */
+  playtests: "/lounge/playtests",
   /**
    * 기획서 v2.0 의 새 갈래(2026-10-26). 화면이 생기기 전까지는 "준비 중" 화면이 선다(components/coming-soon).
    * 명예의 전당, 슈퍼루키를 /indie 아래에 두지 않은 이유: /indie/<slug> 가 인디 글 주소라 글 주소와 부딪힌다
