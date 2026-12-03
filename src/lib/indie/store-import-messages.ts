@@ -6,7 +6,7 @@ import { OWNER_MAIL_CODE_LENGTH } from "@/lib/indie/store-import";
 export const STORE_IMPORT_MESSAGES = {
   eyebrow: "내 게임 등록",
   headline: "출시 전 게임도, 출시한 게임도 올려요",
-  lead: "운영진 승인 후 인디 게임에 노출되고, 그 달 순위에 들어가요.",
+  lead: "승인 후 인디 게임에 노출되고, 그 달 순위에 들어가요.",
   steps: ["1. 게임 찾기", "2. 내 게임 확인", "3. 소개 보완하고 제출"],
   stepsLabel: "등록 단계",
 
