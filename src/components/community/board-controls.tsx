@@ -66,7 +66,7 @@ export function BoardControls({
             onChange={(v) => setScope(v as SearchScope)}
             options={SEARCH_SCOPES.map((s) => ({ value: s, label: SEARCH_SCOPE_LABEL[s] }))}
           />
-          <span className="tap flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line-strong bg-bg pl-3 pr-1 focus-within:border-acc md:w-[240px] md:flex-none">
+          <span className="tap flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-line-strong bg-bg pl-3 pr-1 focus-within:border-acc md:w-[240px] md:flex-none">
             <SearchIcon size={15} className="shrink-0 text-dim" />
             <input
               type="search"
@@ -77,7 +77,7 @@ export function BoardControls({
               className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-dim"
             />
           </span>
-          <button type="submit" className={cn("press tap h-10 shrink-0 rounded-xl bg-acc px-4 text-[14px] font-semibold text-on-ink hover:bg-acc-hover", phoneLight && "max-sm:hidden")}>
+          <button type="submit" className={cn("press tap h-10 shrink-0 rounded-[var(--radius-sm)] bg-acc px-4 text-[14px] font-semibold text-on-ink hover:bg-acc-hover", phoneLight && "max-sm:hidden")}>
             {M.search}
           </button>
         </form>
@@ -86,10 +86,12 @@ export function BoardControls({
           이제 왼쪽에 전체글/인기글(과 인기글 기간), 세로 선 너머 오른쪽에 홍보 유형이 같은 줄에 선다. 좁으면 줄이 갈린다 */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-soft pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <NavChip group="tab" href={boardHref(base, query, { tab: "all" })} active={query.tab === "all"}>
+          {/* 전체글, 인기글은 테두리 네모 칩, 고른 쪽은 먹색 면(2026-12-03 사용자 "구분이 안 되고 배경색은 검정으로") —
+              안 고른 칩이 회색 글자뿐이라 탭으로 안 읽혔다 */}
+          <NavChip group="tab" outline ink square href={boardHref(base, query, { tab: "all" })} active={query.tab === "all"}>
             {M.tabAll}
           </NavChip>
-          <NavChip group="tab" href={boardHref(base, query, { tab: "popular" })} active={query.tab === "popular"}>
+          <NavChip group="tab" outline ink square href={boardHref(base, query, { tab: "popular" })} active={query.tab === "popular"}>
             {M.tabPopular}
           </NavChip>
           {/* 인기글 기간은 드롭다운 하나(10-28 검수: 탭 칩 옆에 기간 칩 셋이 또 서서 칩 줄이 겹쳐 보였다) */}

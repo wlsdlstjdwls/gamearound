@@ -64,9 +64,10 @@ export const COMMUNITY_MESSAGES = {
   promoTypeAll: "전체",
   spoilerOn: "스포 있음",
   spoilerOff: "스포 없음",
-  awaitingAnswer: "답변 기다리는 중",
   comments: "댓글",
   views: "조회",
+  /** 게시판 목록 머리 줄(2026-12-03 시안 K) — 값 칸에 그림을 빼서 칸 이름을 머리에서 한 번만 말한다 */
+  listHead: { rank: "순위", category: "분류", title: "제목", author: "글쓴이", date: "날짜", views: "조회", likes: "추천" },
   likes: "좋아요",
   like: "좋아요",
   /**
@@ -95,6 +96,8 @@ export const COMMUNITY_MESSAGES = {
   commentEmpty: "아직 댓글이 없어요. 첫 댓글을 남겨 보세요.",
   // 글쓰기
   writeTitle: "글쓰기",
+  /** 글쓰기 화면 제목 — 고른 종류를 따라 바뀐다(post-form). "글쓰기" 한 낱말은 무엇을 쓰는지 말하지 않아 걷었다가 제목이 없어졌다(2026-12-03 사용자) */
+  writeHeading: (kind: string) => `${kind} 쓰기`,
   category: "카테고리",
   titleLabel: "제목",
   bodyLabel: "본문",
@@ -142,6 +145,13 @@ export const COMMUNITY_MESSAGES = {
   linkApply: "적용",
   linkRemove: "링크 지우기",
   attachments: "첨부파일",
+  /** 첨부 받는 자리(community/post-attachments) — 내 게임 등록 이미지 칸과 같은 점선 자리, 같은 말투 */
+  attachmentDrop: "화면 어디에든 끌어다 놓거나 눌러서 골라 주세요",
+  // 파일을 끄는 동안 받는 자리 굵은 줄. 문구를 바꿔도 깜빡이지 않는다 — 창 전체가 한 자리라 자식 사이를 넘나드는 dragleave 가 없다
+  attachmentDropNow: "놓으면 첨부돼요",
+  // 목록 줄 게임 딱지 앞에 낭독기만 읽는 이름(게임패드 그림의 뜻)
+  gameTagLabel: "관련 게임",
+  attachmentBusy: "앞 파일을 올리는 중이에요. 끝나면 다시 놓아 주세요",
   attachmentsHint: (max: number, size: string) => `파일 ${max}개까지, 한 개에 ${size}까지 올릴 수 있어요. PDF, ZIP, 글 파일, 그림을 받아요.`,
   attachmentRemove: (name: string) => `${name} 빼기`,
   uploading: "올리는 중",
@@ -172,9 +182,10 @@ export const COMMUNITY_MESSAGES = {
   promoTypeRequired: "홍보 유형을 골라 주세요",
   gameRequired: "관련 게임을 목록에서 골라 주세요",
   gameNotFound: "고른 게임을 찾을 수 없어요. 다시 골라 주세요",
-  indieLabel: "어느 게임의 글인가요(선택)",
-  indieNone: "게임 하나에 묶지 않아요",
-  indieHint: "고르면 그 인디 게임 상세의 관련 소식에 이 글이 서요. 비우면 내 모든 게임에 서요.",
+  indieLabel: "관련 게임(선택)",
+  indieNone: "고르지 않음",
+  // 2026-12-03 사용자 "뭔 말임?": "인디 게임 상세의 관련 소식에 서요" 는 화면 안쪽 이름이라 읽히지 않았다. 사용자가 보는 결과로만 말한다
+  indieHint: "고른 게임 페이지에 이 글이 함께 보여요.",
   indieNotFound: "고른 인디 게임을 찾을 수 없어요. 다시 골라 주세요",
   linkInvalid: "링크는 http 나 https 로 시작해야 해요",
   commentRequired: "댓글 내용을 입력해 주세요",
@@ -207,21 +218,21 @@ export const POST_EDIT_MESSAGES = {
   edit: "수정",
   delete: "삭제",
   save: "저장",
-  saved: "글을 고쳤어요",
+  saved: "글을 수정했어요",
   deleted: "글을 지웠어요",
   deleteTitle: "글을 지울까요?",
   deleteBody: (title: string) => `${title} 을(를) 지우면 댓글과 좋아요도 함께 사라져요. 되돌릴 수 없어요.`,
   deleteYes: "지우기",
-  forbidden: "내가 쓴 글만 고치거나 지울 수 있어요",
+  forbidden: "내가 쓴 글만 수정하거나 삭제할 수 있어요",
   /** 게임 게시판 글을 라운지로(또는 반대로) 옮기는 고치기는 받지 않는다 — 목록, 알림, 광고 대상이 통째로 바뀐다 */
   groupLocked: "게시판과 라운지 사이로는 옮길 수 없어요",
   commentEdit: "수정",
   commentDelete: "삭제",
   commentSave: "저장",
   commentCancel: "취소",
-  commentSaved: "댓글을 고쳤어요",
+  commentSaved: "댓글을 수정했어요",
   commentDeleted: "댓글을 지웠어요",
   commentDeleteTitle: "댓글을 지울까요?",
   commentDeleteBody: "답글이 달린 댓글이면 답글도 함께 사라져요. 되돌릴 수 없어요.",
-  commentForbidden: "내가 쓴 댓글만 고치거나 지울 수 있어요",
+  commentForbidden: "내가 쓴 댓글만 수정하거나 삭제할 수 있어요",
 } as const;

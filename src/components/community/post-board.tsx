@@ -141,7 +141,8 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
   const copy = BOARD_PAGE_COPY[single ?? (isLoungeCategory(family[0]) ? "loungeAll" : "boardAll")];
   const head = single ? `${CATEGORY_LABEL[single]} ${M.boardHeadSuffix}` : M.allPostsHead;
   return (
-    <Page gap={20}>
+    // board-square: 게시판 안의 단추, 셀렉트, 검색 칸, 판 모서리를 각지게(globals.css, 2026-12-03 사용자 "게시판 버튼이랑 셀렉박스가 둥글다")
+    <Page gap={20} className="board-square">
       {/* 메뉴 화면(라운지 게시판)은 머리 설명과 단추를 걷는다(2026-11-30 사용자 "문구 지우고 그 옆 버튼도 아래로") — 글쓰기 단추는 목록 판 첫 줄(글 수 옆)로 내렸다 */}
       {menuScreen ? (
         <PageHead menuScreen hideTitle title={title} />

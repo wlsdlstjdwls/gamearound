@@ -4,10 +4,14 @@
 //   개발일지, 질문: 내 인디 게임이 있으면 "어느 게임의 글인가요" 선택(2026-10-29). 없으면 추가 칸 없음.
 // 검증은 서버와 같은 zod 스키마(lib/community/schemas)로 먼저 보고, 오류는 칸 아래 빨간 글로 붙인다(aria-describedby).
 //
-// 모양(10-28 검수 "글 작성 폼이 넘 구리다"): 판 둘로 가른다 — 위 판은 글의 성격(카테고리, 스포, 홍보 유형, 관련 게임),
-// 아래 판은 내용(제목, 본문 에디터, 첨부파일). 고르는 칸은 칩 줄이 아니라 한 덩어리 세그먼트다 — 칩이 흩어져 서면
+// 모양(10-28 검수 "글 작성 폼이 넘 구리다"): 판 둘(성격, 내용)로 갈랐다가 2026-12-03 판 하나로 합쳤다(아래 JSX 주석). 고르는 칸은 칩 줄이 아니라 한 덩어리 세그먼트다 — 칩이 흩어져 서면
 // "여럿 고르기" 로 읽힌다. 등록, 취소는 화면 아래에 붙는 띠에 둔다 — 긴 글을 쓰다 맨 아래까지 내려가지 않게.
 // 본문은 HTML 에디터(rich-editor)다. 첨부파일은 본문 끝에 묶음으로 붙여 보낸다(components/community/post-media).
+//
+// 2026-12-03(사용자 "내 게임 관리 다음에 할 일 폼들도 내 게임 등록 화면처럼, 이벤트들도"): 등록 폼과 손놀림을 맞췄다.
+//   한 번 보낸 뒤로는 고쳐 치는 동안 같은 스키마로 바로 다시 본다 — 고쳤는데 빨간 글이 남으면
+//   아직 틀린 줄 안다. 서버가 돌려준 칸 오류는 다음 보내기 전까지 둔다. 첨부 칸은 끌어다 놓기를 받는다(post-attachments).
+//   판마다 등장 순번(enter-item)을 주지 않는다 — 판마다 쌓임 맥락이 생겨 위 판의 펼침(관련 게임 찾기, 게임 고르기)이 아래 판 밑에 깔린다(globals.css 의 more-toggle 주석).
 //
 // 고치기(2026-10-30): edit 를 주면 같은 폼이 저장된 값을 채워 열고 updatePostAction 으로 저장한다. 카테고리는 같은 갈래 안에서만 바뀐다(서비스가 막는다).
 //
@@ -15,12 +19,13 @@
 // 칩만 바꾸고 주소를 두면 "공략" 을 쓰는데 띠는 "리뷰" 를 켠다. 화면을 다시 받지 않게 history.replaceState 로 바꾼다.
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createPostAction, updatePostAction } from "@/app/(public)/board/actions";
 import { GamePicker, type PickedGame } from "@/components/community/game-picker";
 import { PostAttachments } from "@/components/community/post-attachments";
 import { attachmentsHtml, type UploadedFile } from "@/components/community/post-media";
 import { Button } from "@/components/ui/button";
+import { PageHead } from "@/components/ui/page";
 import { RequiredMark } from "@/components/ui/required-mark";
 import { FormSelect } from "@/components/ui/select";
 import { Bone } from "@/components/ui/skeleton";
@@ -86,16 +91,6 @@ function Segmented({ name, legend, value, options, onChange, error, hint, requir
   );
 }
 
-/** 폼의 판 하나 — 머리 글자와 칸들 */
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-5 rounded-[var(--radius-panel)] bg-surface p-5 shadow-hair sm:p-7">
-      <h2 className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 export function PostForm({ categories, initial, indieChoices = [], initialIndie = "", edit }: { categories: readonly PostCategory[]; initial: PostCategory; indieChoices?: IndieChoice[]; initialIndie?: string; edit?: PostEditValues }) {
   const router = useRouter();
   const toast = useToast();
@@ -112,9 +107,12 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
   // 주소로 넘어온 slug 가 내 게임 목록에 없으면 비운다(남의 게임 상세에서 온 손질 주소)
   const [indie, setIndie] = useState(indieChoices.some((c) => c.slug === initialIndie) ? initialIndie : "");
   const takesIndie = isLoungeCategory(category) && indieChoices.length > 0;
-  const [errors, setErrors] = useState<Errors>({});
+  const [serverErrors, setServerErrors] = useState<Errors>({});
+  const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
   const uploading = busy.editor || busy.files;
+  // 첨부 칸이 쥐여 주는 받기 함수 — 본문 에디터에 놓인 그림 아닌 파일을 첨부로 보낸다(post-attachments 머리 주석)
+  const attachRef = useRef<((files: File[]) => void) | null>(null);
 
   useEffect(() => {
     // 고치기 화면은 제 주소(글 id)를 지킨다 — 글쓰기 주소로 바꾸면 새로고침이 새 글쓰기로 연다
@@ -128,17 +126,23 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
     else router.push(CATEGORY_LIST_PATH[category]);
   };
 
+  // 관련 게임 칸이 없는 카테고리(라운지)로 바꿨으면 골라 둔 게임은 싣지 않는다 — 서버도 버리지만 검증 오류가 엉뚱한 칸에 서지 않게
+  const buildInput = () => ({ category, title, body: html + attachmentsHtml(files), spoiler, promoType, link, gameSlug: takesGame(category) ? (game?.slug ?? "") : "", indieSlug: takesIndie ? indie : "" });
+  const localErrors = (): Errors => {
+    const r = postInputSchema.safeParse(buildInput());
+    const next: Errors = {};
+    if (!r.success) for (const i of r.error.issues) next[String(i.path[0]) as keyof Errors] ??= i.message;
+    return next;
+  };
+  // 한 번 보낸 뒤로는 그릴 때마다 다시 본다(머리 주석). 서버 오류가 먼저, 고쳐 치는 칸의 지금 상태가 그 위를 덮는다
+  const errors: Errors = tried ? { ...serverErrors, ...localErrors() } : serverErrors;
+
   const submit = () => {
     if (uploading) return toast(M.waitUpload);
-    // 관련 게임 칸이 없는 카테고리(라운지)로 바꿨으면 골라 둔 게임은 싣지 않는다 — 서버도 버리지만 검증 오류가 엉뚱한 칸에 서지 않게
-    const input = { category, title, body: html + attachmentsHtml(files), spoiler, promoType, link, gameSlug: takesGame(category) ? (game?.slug ?? "") : "", indieSlug: takesIndie ? indie : "" };
-    const local = postInputSchema.safeParse(input);
-    if (!local.success) {
-      const next: Errors = {};
-      for (const i of local.error.issues) next[String(i.path[0]) as keyof Errors] ??= i.message;
-      return setErrors(next);
-    }
-    setErrors({});
+    setTried(true);
+    setServerErrors({});
+    if (Object.keys(localErrors()).length > 0) return;
+    const input = buildInput();
     start(async () => {
       const r = edit ? await updatePostAction(edit.id, input) : await createPostAction(input);
       if (r?.ok) {
@@ -146,11 +150,15 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
         router.push(r.redirectTo);
         return;
       }
-      setErrors(r && !r.ok ? { ...(r.fieldErrors ?? {}), form: r.error } : { form: M.failed });
+      setServerErrors(r && !r.ok ? { ...(r.fieldErrors ?? {}), form: r.error } : { form: M.failed });
     });
   };
 
   return (
+    <>
+      {/* 새 글은 고른 종류를 따라 바뀌는 제목을 폼이 직접 세운다(고치기 화면은 post-edit-page 가 "글 수정" 을 세운다).
+          페이지가 서버에서 세우면 종류 칸을 바꿔도 제목이 그대로라 "개발일지 쓰기" 아래에서 질문을 쓰게 된다 */}
+      {!edit && <PageHead title={M.writeHeading(CATEGORY_LABEL[category])} />}
     <form
       noValidate
       onSubmit={(e) => {
@@ -159,54 +167,10 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
       }}
       className="flex flex-col gap-4"
     >
-      <Panel title={M.sectionKind}>
-        <div className={cn("grid gap-5", category === "review" && "sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-8")}>
-          <Segmented name="category" legend={M.category} value={category} options={categories.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} onChange={(v) => setCategory(v as PostCategory)} error={errors.category} />
-          {category === "review" && (
-            <Segmented
-              name="spoiler"
-              legend={M.spoilerLabel}
-              value={spoiler}
-              options={[
-                { value: "no", label: M.spoilerOff },
-                { value: "yes", label: M.spoilerOn },
-              ]}
-              onChange={setSpoiler}
-              error={errors.spoiler}
-              hint={M.spoilerHint}
-              required
-            />
-          )}
-        </div>
-        {category === "promo" && (
-          <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-8">
-            <Segmented name="promoType" legend={M.promoTypeLabel} value={promoType} options={PROMO_TYPES.map((t) => ({ value: t, label: PROMO_TYPE_LABEL[t] }))} onChange={setPromoType} error={errors.promoType} required />
-            <TextField label={M.linkLabel} type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} error={errors.link} />
-          </div>
-        )}
-        {takesIndie && (
-          <div className="flex flex-col gap-1.5">
-            <FormSelect
-              name="indieSlug"
-              label={M.indieLabel}
-              size="md"
-              className="w-full sm:w-[320px]"
-              value={indie}
-              onChange={setIndie}
-              options={[{ value: "", label: M.indieNone }, ...indieChoices.map((c) => ({ value: c.slug, label: c.title }))]}
-            />
-            <p className="text-[12.5px] text-dim">{M.indieHint}</p>
-            {errors.indieSlug && (
-              <p role="alert" className="text-[12.5px] text-danger">
-                {errors.indieSlug}
-              </p>
-            )}
-          </div>
-        )}
-        {takesGame(category) && <GamePicker required={requiresGame(category)} value={game} onChange={setGame} error={errors.gameSlug} />}
-      </Panel>
-
-      <Panel title={M.sectionContent}>
+      {/* 판 하나에 중요한 차례대로 — 제목, 글 종류와 게임, 본문, 첨부(2026-12-03 사용자 "제목, 내용이 더 중요한데 너무 밑에 있다,
+          게임 선택이 동떨어져 나온다"). 성격 판, 내용 판 둘로 가르던 때는 제목이 화면 중간에서야 섰고,
+          게임 고르기는 위 판 맨 아래에 혼자 떠 있었다. 이제 종류와 게임은 제목 바로 아래 한 줄에 나란히 선다 */}
+      <section className="flex flex-col gap-5 rounded-[var(--radius-panel)] bg-surface p-5 shadow-hair sm:p-7">
         <TextField
           label={M.titleLabel}
           labelMark={<RequiredMark>{M.requiredMark}</RequiredMark>}
@@ -217,6 +181,50 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
           error={errors.title}
           aside={`${title.length}/${POST_TITLE_MAX}`}
         />
+        <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-x-6">
+          <Segmented name="category" legend={M.category} value={category} options={categories.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} onChange={(v) => setCategory(v as PostCategory)} error={errors.category} />
+          {takesIndie && (
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <FormSelect
+                name="indieSlug"
+                label={M.indieLabel}
+                size="md"
+                className="w-full"
+                value={indie}
+                onChange={setIndie}
+                options={[{ value: "", label: M.indieNone }, ...indieChoices.map((c) => ({ value: c.slug, label: c.title }))]}
+              />
+              <p className="text-[12.5px] text-dim">{M.indieHint}</p>
+              {errors.indieSlug && (
+                <p role="alert" className="text-[12.5px] text-danger">
+                  {errors.indieSlug}
+                </p>
+              )}
+            </div>
+          )}
+          {takesGame(category) && <GamePicker required={requiresGame(category)} value={game} onChange={setGame} error={errors.gameSlug} />}
+        </div>
+        {category === "review" && (
+          <Segmented
+            name="spoiler"
+            legend={M.spoilerLabel}
+            value={spoiler}
+            options={[
+              { value: "no", label: M.spoilerOff },
+              { value: "yes", label: M.spoilerOn },
+            ]}
+            onChange={setSpoiler}
+            error={errors.spoiler}
+            hint={M.spoilerHint}
+            required
+          />
+        )}
+        {category === "promo" && (
+          <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
+            <Segmented name="promoType" legend={M.promoTypeLabel} value={promoType} options={PROMO_TYPES.map((t) => ({ value: t, label: PROMO_TYPE_LABEL[t] }))} onChange={setPromoType} error={errors.promoType} required />
+            <TextField label={M.linkLabel} type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} error={errors.link} />
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-2">
             <label htmlFor="post-body" className="text-[12.5px] font-medium text-mut">
@@ -236,6 +244,7 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
             onBusyChange={(b) => setBusy((cur) => ({ ...cur, editor: b }))}
             onError={toast}
             initialHtml={edit?.html}
+            onOtherFiles={(f) => attachRef.current?.(f)}
           />
           {errors.body && (
             <p id="post-body-error" role="alert" className="text-[12.5px] text-danger">
@@ -243,8 +252,8 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
             </p>
           )}
         </div>
-        <PostAttachments files={files} onChange={setFiles} onBusyChange={(b) => setBusy((cur) => ({ ...cur, files: b }))} onError={toast} />
-      </Panel>
+        <PostAttachments files={files} onChange={setFiles} onBusyChange={(b) => setBusy((cur) => ({ ...cur, files: b }))} onError={toast} pickRef={attachRef} />
+      </section>
 
       {errors.form && (
         <p role="alert" className="text-[13px] text-danger">
@@ -262,5 +271,6 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
         </Button>
       </div>
     </form>
+    </>
   );
 }

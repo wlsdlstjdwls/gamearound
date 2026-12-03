@@ -6,6 +6,7 @@
 // (user) 아래에 둔 이유: 회원마다 다른 목록이라 캐시하면 안 되고(레이아웃이 force-dynamic), 로그인이 필요하다.
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/empty-state";
+import { SlidersIcon } from "@/components/ui/icons";
 import { NewsList } from "@/components/news-list";
 import { Page, PageHead, SectionHead } from "@/components/ui/page";
 import { NEWS_DIGEST_TRENDING_MESSAGES as T, NEWS_DIGEST_MESSAGES as M } from "@/lib/news/messages";
@@ -20,7 +21,7 @@ export default async function MyNewsPage() {
     <Page gap={30}>
       <PageHead title={M.pageTitle} note={hasTaste ? M.pageNote : undefined} />
       {!hasTaste ? (
-        <EmptyState title={M.noTasteTitle} description={M.noTasteBody} action={{ href: ROUTES.settings, label: M.noTasteAction }} />
+        <EmptyState icon={<SlidersIcon size={22} />} title={M.noTasteTitle} description={M.noTasteBody} action={{ href: ROUTES.settings, label: M.noTasteAction }} />
       ) : items.length === 0 ? (
         <EmptyState title={M.emptyTitle} description={M.emptyBody} action={{ href: ROUTES.news, label: M.allNews }} />
       ) : (

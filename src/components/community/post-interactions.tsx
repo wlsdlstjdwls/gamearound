@@ -335,7 +335,7 @@ export function Comments({ postId, initial, addAction = addCommentAction, mine =
         {M.comments} <span className="text-acc">{shown}</span>
       </h2>
       {roots.length === 0 ? (
-        <EmptyNote>{M.commentEmpty}</EmptyNote>
+        <EmptyNote icon={<ChatIcon size={17} />}>{M.commentEmpty}</EmptyNote>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {roots.map((c) => (

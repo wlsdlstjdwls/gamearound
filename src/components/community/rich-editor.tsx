@@ -30,6 +30,9 @@ type Props = {
   describedBy?: string;
   /** 고치기 화면이 채워 여는 본문(lib/community/post-body 의 splitPostBody). 처음 한 번만 읽는다 */
   initialHtml?: string;
+  /** 본문에 놓은 그림 아닌 파일(PDF, ZIP 등)을 넘겨받을 곳 — 폼이 첨부 목록으로 보낸다.
+   *  없던 때는 그림만 골라 넣고 나머지를 말없이 버려서 "끌어다 놓기가 안 된다" 로 읽혔다(2026-12-03 사용자) */
+  onOtherFiles?: (files: File[]) => void;
 };
 
 function countImages(editor: Editor): number {
@@ -40,7 +43,7 @@ function countImages(editor: Editor): number {
   return n;
 }
 
-export function RichEditor({ id, onChange, onBusyChange, onError, invalid, describedBy, initialHtml }: Props) {
+export function RichEditor({ id, onChange, onBusyChange, onError, invalid, describedBy, initialHtml, onOtherFiles }: Props) {
   const [uploading, setUploading] = useState(0);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
@@ -109,7 +112,10 @@ export function RichEditor({ id, onChange, onBusyChange, onError, invalid, descr
         const files = Array.from((event as DragEvent).dataTransfer?.files ?? []);
         if (files.length === 0) return false;
         event.preventDefault();
+        const isImage = (f: File) => isPostImageName(f.name) || f.type.startsWith("image/");
+        const others = files.filter((f) => !isImage(f));
         void insertImages(files);
+        if (others.length > 0) onOtherFiles?.(others);
         return true;
       },
     },

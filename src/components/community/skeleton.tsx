@@ -162,28 +162,23 @@ export function PostDetailSkeleton({ backLink = false }: { backLink?: boolean })
  * 글쓰기(post-form) — 좁은 폭, 제목, 판 둘(글의 성격 | 내용), 아래 붙는 등록 띠.
  * categories: 카테고리 세그먼트 칸 수. review: 처음 열리는 카테고리가 리뷰면(게시판 글쓰기 기본) 스포 세그먼트와 관련 게임 칸이 같이 선다
  */
+/** 글쓰기 폼(post-form) 뼈대 — 화면 제목("개발일지 쓰기"), 판 하나에 제목, 글 종류(와 게임), 본문, 첨부 차례 */
 export function PostFormSkeleton({ categories, review }: { categories: number; review: boolean }) {
   return (
     <SkeletonPage width="tight" gap={20}>
-      <PageHeadSkeleton width="w-24" />
+      <PageHeadSkeleton width="w-28" />
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-5 rounded-[var(--radius-panel)] bg-surface p-5 shadow-hair sm:p-7">
-          <Bone className="h-[22px] w-20" />
-          <div className={cn("grid gap-5", review && "sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-8")}>
-            <SegmentedSkeleton count={categories} />
-            {review && <SegmentedSkeleton count={2} label="w-20" />}
-          </div>
-          {review && <FieldSkeleton label="w-20" />}
-        </div>
-        <div className="flex flex-col gap-5 rounded-[var(--radius-panel)] bg-surface p-5 shadow-hair sm:p-7">
-          <Bone className="h-[22px] w-12" />
           <FieldSkeleton label="w-10" />
+          <div className={cn("grid gap-5", review && "sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6")}>
+            <SegmentedSkeleton count={categories} />
+            {review && <FieldSkeleton label="w-20" />}
+          </div>
+          {review && <SegmentedSkeleton count={2} label="w-20" />}
           {/* 본문 에디터 — 도구 줄 + 최소 320 높이의 쓰는 칸 */}
           <TextareaSkeleton label="w-10" height="h-[366px]" />
-          <div className="flex flex-col gap-2.5">
-            <Bone className="h-[18px] w-48" />
-            <Bone className="h-[54px] w-full rounded-[var(--radius-inset)] sm:w-1/2" />
-          </div>
+          {/* 첨부 받는 자리 — 폭을 다 쓰는 점선 판 */}
+          <Bone className="h-[132px] w-full rounded-[var(--radius-md)]" />
         </div>
         <div className="flex items-center justify-end gap-2 rounded-[var(--radius-panel)] bg-surface p-3 shadow-[var(--elev-2)]">
           <Bone className="h-[46px] w-20 rounded-xl" />

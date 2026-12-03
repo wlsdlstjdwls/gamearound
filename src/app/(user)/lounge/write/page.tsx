@@ -2,7 +2,7 @@
 // ?indie=<slug> 는 인디 상세 "개발일지 쓰기" 가 그 게임을 골라 둔 채 여는 값이다. 내 게임 목록에 없으면 폼이 버린다.
 import type { Metadata } from "next";
 import { PostForm } from "@/components/community/post-form";
-import { Page, PageHead } from "@/components/ui/page";
+import { Page } from "@/components/ui/page";
 import { LOUNGE_CATEGORIES } from "@/lib/community/constants";
 import { COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
 import { listMyIndieChoices } from "@/server/services/indie";
@@ -22,7 +22,7 @@ export default async function WritePage({ searchParams }: Props) {
   const indieChoices = await listMyIndieChoices(user.id).catch(() => []);
   return (
     <Page width="tight" gap={20}>
-      <PageHead title={M.writeTitle} />
+      {/* 화면 제목(h1)은 폼이 고른 종류를 따라 세운다 — "개발일지 쓰기"(post-form, 2026-12-03 사용자) */}
       <PostForm categories={LOUNGE_CATEGORIES} initial={initial} indieChoices={indieChoices} initialIndie={first(sp.indie) ?? ""} />
     </Page>
   );
