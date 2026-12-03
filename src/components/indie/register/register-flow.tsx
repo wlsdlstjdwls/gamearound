@@ -67,16 +67,33 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
   const [preview, setPreview] = useState<IndieFormPreview>({ title: "", developer: "", genres: [], platforms: [] });
   const [active, setActive] = useState(0);
   // 알약을 눌러 미끄러지는 동안은 지나가는 마디가 알약을 바꾸지 않는다 — 1 에서 3 으로 갈 때 2 가 깜빡 켜지지 않게
-  const jumping = useRef(false);
+  // 알약을 누른 마디. 그 마디가 띠에 들어오면(또는 이미 들어 있으면) 풀린다 — scrollend 만 기다리면 움직일 일이 없을 때
+  // (이미 그 자리) scrollend 가 오지 않아 알약이 영영 멈췄다
+  const jumping = useRef<string | null>(null);
+  const inBand = useRef(new Set<string>());
 
   // 지금 화면에 들어온 마디의 알약을 켠다
   useEffect(() => {
     const els = SECTION_IDS.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => e !== null);
+    // 띠 안에 걸친 마디를 모아 두고 그중 맨 위 마디를 켠다. 바뀐 마디(entries)만 보면 키 큰 마디(3. 소개)가 띠를 덮은 채로는
+    // 다시 알려 오지 않아, 새로고침 뒤 스크롤 복원처럼 띠가 그 안에서 시작하면 알약이 1 에 머물렀다(2026-12-03 실측)
+    const band = inBand.current;
     const io = new IntersectionObserver(
       (entries) => {
-        if (jumping.current) return;
-        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top) setActive(SECTION_IDS.indexOf(top.target.id as (typeof SECTION_IDS)[number]));
+        for (const e of entries) {
+          if (e.isIntersecting) band.add(e.target.id);
+          else band.delete(e.target.id);
+        }
+        if (jumping.current) {
+          // 누른 마디가 띠에 닿으면 그 마디로 맞추고 푼다(그 순간 앞 마디가 띠에 덜 빠졌어도 되돌아가지 않게)
+          if (band.has(jumping.current)) {
+            setActive(SECTION_IDS.indexOf(jumping.current as (typeof SECTION_IDS)[number]));
+            jumping.current = null;
+          }
+          return;
+        }
+        const top = SECTION_IDS.findIndex((id) => band.has(id));
+        if (top >= 0) setActive(top);
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
@@ -102,9 +119,9 @@ export function RegisterFlow({ aside }: { aside: React.ReactNode }) {
     if (!target) return;
     e.preventDefault();
     setActive(i);
-    jumping.current = true;
+    jumping.current = inBand.current.has(SECTION_IDS[i]) ? null : SECTION_IDS[i];
     const release = () => {
-      jumping.current = false;
+      jumping.current = null;
     };
     window.addEventListener("scrollend", release, { once: true });
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
