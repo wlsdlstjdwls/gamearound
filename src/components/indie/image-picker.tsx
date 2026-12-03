@@ -13,6 +13,7 @@
 // 움직임 줄이기 설정은 전역 킬스위치가 끈다(지연까지 0 으로, globals.css).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageIcon, PlusIcon, SpinnerIcon, XIcon } from "@/components/ui/icons";
+import { ImageViewer } from "@/components/ui/image-viewer";
 import { cn } from "@/lib/cn";
 import { stagger } from "@/lib/motion";
 import { INDIE_IMAGE_MAX } from "@/lib/indie/constants";
@@ -21,7 +22,7 @@ import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
 /** 칸 비율 — 카드 커버(460×215)와 같다. 대표 칸도 같은 비율로 두 칸 너비라 높이도 두 줄만큼 선다(뒤 장이 하나뿐이어도 대표가 납작해지지 않는다) */
 const COVER_RATIO = "aspect-[460/215]";
 
-function Thumb({ src, index, order, disabled, onRemove, onCover }: { src: string; index: number; order: number; disabled?: boolean; onRemove: () => void; onCover: () => void }) {
+function Thumb({ src, index, order, disabled, onRemove, onCover, onView }: { src: string; index: number; order: number; disabled?: boolean; onRemove: () => void; onCover: () => void; onView: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const cover = index === 0;
   const label = cover ? M.imageCover : `${M.imagesTitle} ${index + 1}`;
@@ -30,7 +31,9 @@ function Thumb({ src, index, order, disabled, onRemove, onCover }: { src: string
       <div className={cn("relative w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair", COVER_RATIO)} aria-busy={!loaded || disabled}>
         {!loaded && <span className="skeleton absolute inset-0" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 안 미리보기(blob: 주소)라 next/image 최적화가 닿지 않는다 */}
-        <img src={src} alt={label} onLoad={() => setLoaded(true)} className="thumb-img absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt={label} onLoad={() => setLoaded(true)} className="thumb-img absolute inset-0 h-full w-full object-cover transition-transform duration-base group-hover:scale-[1.03]" />
+        {/* 누르면 크게 본다(ui/image-viewer). 칸 전체가 단추 — 대표로, 지우기 단추는 그 위에 따로 앉는다 */}
+        <button type="button" onClick={onView} aria-label={M.imageView(index + 1)} className="absolute inset-0 cursor-zoom-in focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none focus-visible:ring-inset" />
         {/* 읽어 들이기 — 막대가 차면 막이 걷힌다 */}
         <span className="thumb-cover absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-2" role="status" aria-label={M.imageLoading}>
           <SpinnerIcon size={cover ? 22 : 16} className="text-acc" aria-hidden />
@@ -38,12 +41,12 @@ function Thumb({ src, index, order, disabled, onRemove, onCover }: { src: string
             <span className="thumb-bar block h-full rounded-full bg-acc" />
           </span>
         </span>
-        {cover && <span className="absolute top-2 left-2 rounded-full bg-acc px-2.5 py-1 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
+        {cover && <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--radius-xs)] bg-acc px-2 py-0.5 text-[11.5px] font-bold text-on-ink shadow-hair">{M.imageCover}</span>}
         {!cover && !disabled && (
           <button
             type="button"
             onClick={onCover}
-            className="press absolute bottom-1.5 left-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+            className="press absolute bottom-1.5 left-1.5 rounded-[var(--radius-xs)] bg-ink/70 px-2.5 py-1 text-[11.5px] font-semibold text-on-ink opacity-0 backdrop-blur transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
           >
             {M.imageMakeCover}
           </button>
@@ -75,6 +78,7 @@ function Thumb({ src, index, order, disabled, onRemove, onCover }: { src: string
 export function IndieImagePicker({ files, onChange, disabled }: { files: File[]; onChange: (files: File[]) => void; disabled?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   // 미리보기 주소는 고른 파일이 바뀔 때만 새로 만들고, 바뀌면 옛 주소를 풀어 준다(안 풀면 고를 때마다 메모리에 쌓인다)
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
@@ -155,6 +159,7 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
                 disabled={disabled}
                 onRemove={() => onChange(files.filter((_, j) => j !== i))}
                 onCover={() => onChange([f, ...files.filter((_, j) => j !== i)])}
+                onView={() => setViewing(i)}
               />
             ))}
             {room > 0 && !disabled && (
@@ -170,6 +175,13 @@ export function IndieImagePicker({ files, onChange, disabled }: { files: File[];
           </ul>
         </>
       )}
+      <ImageViewer
+        images={previews.map((src, i) => ({ src, alt: i === 0 ? M.imageCover : `${M.imagesTitle} ${i + 1}` }))}
+        index={viewing}
+        onIndex={setViewing}
+        onClose={() => setViewing(null)}
+        messages={M.imageViewer}
+      />
     </div>
   );
 }

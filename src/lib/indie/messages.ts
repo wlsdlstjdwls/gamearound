@@ -234,6 +234,9 @@ export const INDIE_FORM_MESSAGES = {
   imageRemove: "이미지 지우기",
   imageMakeCover: "대표로",
   imageCover: "대표",
+  /** 크게 보기(ui/image-viewer) */
+  imageView: (n: number) => `이미지 ${n} 크게 보기`,
+  imageViewer: { close: "닫기", prev: "이전 이미지", next: "다음 이미지", counter: (n: number, total: number) => `${n} / ${total}` },
   imageFull: (max: number) => `이미지는 ${max}장까지 올릴 수 있어요.`,
   imageUnreadable: "이미지를 읽지 못했어요. 다른 파일로 해 주세요.",
   imageFailed: "이미지를 올리지 못했어요. 잠시 뒤 다시 해 주세요.",
