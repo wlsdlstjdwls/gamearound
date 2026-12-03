@@ -31,15 +31,28 @@ export const INDIE_PLATFORM_LABEL: Record<IndiePlatform, string> = {
   web: "웹",
 };
 
+/** 카탈로그에도 있는 장르는 카탈로그 이름과 글자까지 같아야 한다 — 스토어 불러오기가 이름으로 맞춘다(lib/indie/genre-match) */
 export const INDIE_GENRE_LABEL: Record<IndieGenre, string> = {
   action: "액션",
-  rpg: "RPG",
   adventure: "어드벤처",
-  puzzle: "퍼즐",
+  rpg: "RPG",
   simulation: "시뮬레이션",
+  strategy: "전략",
+  casual: "캐주얼",
+  puzzle: "퍼즐",
+  shooting: "슈팅",
   platformer: "플랫포머",
+  roguelike: "로그라이크",
+  horror: "호러",
+  visual_novel: "비주얼 노벨",
   card: "카드",
+  board: "보드",
+  sports: "스포츠",
   racing: "레이싱",
+  fighting: "격투",
+  arcade: "아케이드",
+  music: "음악",
+  party: "파티",
   other: "기타",
 };
 

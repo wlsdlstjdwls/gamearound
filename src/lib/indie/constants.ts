@@ -14,10 +14,37 @@ export const INDIE_PLATFORMS = ["pc", "playstation", "xbox", "switch", "mobile",
 export type IndiePlatform = (typeof INDIE_PLATFORMS)[number];
 
 /**
- * 장르 키(기획서 S-23 "장르 필수, 복수 선택"). 카탈로그 게임의 장르(lib/genres)를 안 쓰는 이유: 저쪽은 스토어가 주는
- * 낱말을 모은 긴 목록이라 등록 폼에서 고르기엔 너무 많다. 목업 등록 폼의 여덟 갈래에 목업 표본에 있던 레이싱을 더했다.
+ * 장르 키(기획서 S-23 "장르 필수, 복수 선택"). 카탈로그 게임의 장르(lib/genres)를 그대로 안 쓰는 이유: 저쪽은 스토어가 주는
+ * 낱말을 모은 긴 목록(무료 플레이, 대규모 멀티플레이어, 유틸리티 등)이라 등록 폼에서 고르기엔 섞인 것이 많다.
+ * 처음에는 목업의 여덟 갈래와 레이싱 아홉이었는데, 2026-12-03 사용자 "장르는 왜케 적은거야" 로 넓혔다:
+ *   카탈로그에 많은 장르 중 고를 만한 것(전략, 캐주얼, 슈팅, 스포츠, 격투, 아케이드, 보드, 음악, 파티) — 이름표를 카탈로그 이름과
+ *   글자 그대로 맞춰 스토어 불러오기가 저절로 고른다(lib/indie/genre-match), 그리고 인디에 흔하지만 스토어 장르 축에 없는 것
+ *   (로그라이크, 호러, 비주얼 노벨)을 더했다. 순서는 카탈로그에 흔한 것부터, 기타는 맨 끝.
+ * 저장은 text[] 라 키를 더해도 DB 는 그대로다. 키를 빼면 그 키로 저장된 글의 장르가 화면에서 사라진다(genreLabels 가 버린다).
  */
-export const INDIE_GENRES = ["action", "rpg", "adventure", "puzzle", "simulation", "platformer", "card", "racing", "other"] as const;
+export const INDIE_GENRES = [
+  "action",
+  "adventure",
+  "rpg",
+  "simulation",
+  "strategy",
+  "casual",
+  "puzzle",
+  "shooting",
+  "platformer",
+  "roguelike",
+  "horror",
+  "visual_novel",
+  "card",
+  "board",
+  "sports",
+  "racing",
+  "fighting",
+  "arcade",
+  "music",
+  "party",
+  "other",
+] as const;
 export type IndieGenre = (typeof INDIE_GENRES)[number];
 // 고를 수 있는 장르 수에 상한을 두지 않는다(2026-10-26). 예전에는 셋까지였지만 기획서 S-23 은 "필수, 복수 선택" 만 말하고,
 // 카드의 장르 알약은 줄을 넘기면 다음 줄로 접혀(indie-card 의 IndieTagPills) 셋을 넘어도 화면이 깨지지 않는다.
