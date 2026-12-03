@@ -8,7 +8,7 @@ export const PROMO_MESSAGES = {
   featuredTitle: "주목할 게임",
   /** 홍보 게시판 위 고정 카드 묶음의 머리(2026-10-29) */
   pinnedTitle: "지금 주목받는 홍보",
-  pinnedCover: (title: string) => `${title} 대표 그림`,
+  pinnedCover: (title: string) => `${title} 대표 이미지`,
 
   /** 관리자 화면 문구는 lib/admin/messages/promotions 에 있다. 여기는 서비스, 산 사람 화면과 같이 쓰는 말만 */
   period: (from: string, to: string) => `${from} ~ ${to}`,
