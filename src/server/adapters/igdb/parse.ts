@@ -4,6 +4,7 @@
 // 그 회사 게임과 하나라도 겹치는 것이 **딱 하나**일 때만 고른다. "Gaming Limited", "Happy Player" 같은 흔한 이름은
 // 이름만으로 고르면 남의 나라, 남의 소개가 박힌다(위키데이터 쪽 company-writer 와 같은 원칙).
 import { normalizeCompanyName } from "@/lib/company-name";
+import { plausibleFoundedDate } from "@/lib/companies/founded";
 import { IGDB_LOGO_URL, IGDB_WEBSITE_OFFICIAL, ISO_NUMERIC_TO_ALPHA2 } from "./constants";
 
 export interface IgdbCompanyRaw {
@@ -52,7 +53,8 @@ export function toCompanyInfo(raw: IgdbCompanyRaw): IgdbCompanyInfo {
     igdbId: raw.id,
     countryCode: alpha2,
     countryNameKo: alpha2 ? SHORT_REGION_KO[alpha2] ?? REGION_NAMES_KO.of(alpha2) ?? null : null,
-    foundedAt: raw.start_date ? new Date(raw.start_date * 1000).toISOString().slice(0, 10) : null,
+    // "모름" 자리 값(0년)이 오면 버린다 — DB 에 못 들어가고 회사 행 갱신 전체를 깨뜨린다(lib/companies/founded)
+    foundedAt: raw.start_date ? plausibleFoundedDate(new Date(raw.start_date * 1000).toISOString().slice(0, 10)) : null,
     websiteUrl: official,
     description: raw.description?.trim() || null,
     logoUrl: raw.logo?.image_id ? IGDB_LOGO_URL(raw.logo.image_id) : null,

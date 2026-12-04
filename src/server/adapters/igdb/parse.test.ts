@@ -44,6 +44,11 @@ describe("toCompanyInfo", () => {
     });
   });
 
+  it("0년으로 풀리는 설립일은 비운다(2026-12-04 Northend Games 실측)", () => {
+    // 0000-12-31T00:00:00Z. 이 값이 들어가면 회사 행 UPDATE 가 통째로 실패한다
+    expect(toCompanyInfo({ id: 1, name: "x", start_date: -62135683200 }).foundedAt).toBeNull();
+  });
+
   it("표에 없는 나라 번호는 비운다", () => {
     expect(toCompanyInfo({ id: 1, name: "x", country: 999 }).countryCode).toBeNull();
   });

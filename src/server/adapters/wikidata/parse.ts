@@ -1,5 +1,6 @@
 // 위키데이터 응답(검색 API, SPARQL)을 CompanyInfo 로 바꾸는 순수 파서. 네트워크를 모른다.
 import { normalizeCompanyName } from "@/lib/company-name";
+import { plausibleFoundedDate } from "@/lib/companies/founded";
 import type { CompanyInfo, CompanyLookup } from "../types";
 
 /** SPARQL JSON 결과의 최소 형태만 본다 — 나머지 필드는 쓰지 않는다 */
@@ -91,7 +92,8 @@ export function groupCompanies(payload: unknown): Map<string, CompanyInfo> {
       nameKo: prev?.nameKo ?? humanLabel(str(b, "labelKo")),
       countryCode: prev?.countryCode ?? str(b, "countryCode")?.toUpperCase() ?? null,
       countryNameKo: prev?.countryNameKo ?? humanLabel(str(b, "countryLabel")),
-      foundedAt: prev?.foundedAt ?? toIsoDate(str(b, "inception")),
+      // 기원전, 0년 같은 값은 DB date 에 못 들어가 회사 행 갱신 전체를 깨뜨린다(lib/companies/founded)
+      foundedAt: prev?.foundedAt ?? plausibleFoundedDate(toIsoDate(str(b, "inception"))),
       hqNameKo: prev?.hqNameKo ?? humanLabel(str(b, "hqLabel")),
       websiteUrl: prev?.websiteUrl ?? str(b, "website"),
       description: prev?.description ?? humanLabel(str(b, "descKo")),
