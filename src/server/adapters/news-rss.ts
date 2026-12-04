@@ -12,7 +12,37 @@ import { newsSummaryOf } from "@/lib/news/summary";
  * 공식 RSS 를 공개한 매체만 넣는다(§10: 제목, 링크, 공식 썸네일만 저장). 응답이 끊기면 sync_logs 에 partial 로 남으니 거기서 정리.
  * 제외: VG247(최신 항목 3개월 전), Polygon(피드 응답 실패), 인벤, 디스이즈게임, 게임포커스(404), Xbox Wire(403).
  */
-export const RSS_FEEDS: ReadonlyArray<{ name: string; url: string }> = [
+export interface RssFeed {
+  name: string;
+  url: string;
+  /** 원 주소로 못 가는 피드만 켠다. 중계(JINA_READER_URL)를 거쳐 원본 XML 을 그대로 받는다 */
+  viaReader?: boolean;
+}
+
+/**
+ * 데이터센터 IP 를 막는 피드를 대신 받아 주는 중계. 주소 뒤에 원 주소를 붙이면 원본을 돌려준다.
+ *
+ * 왜 필요한가(2026-12-04 실측): 루리웹(103.24.8.4)은 AWS 대역의 연결을 받지 않는다.
+ * 수집 크론(Vercel 서울, AWS)에서 UND_ERR_CONNECT_TIMEOUT, Vercel Sandbox(AWS 미국)에서도 12초 연결 시간 초과.
+ * 가정용 회선은 200 이다. bbs., m. 모두 같은 IP 라 주소를 바꿔도 소용없다.
+ * 같은 AWS 환경에서 이 중계는 200, 0.9초에 원본 RSS XML 을 그대로 줬다(링크, 썸네일 그대로).
+ * 견준 대안: Google News RSS 는 링크가 구글 중계 주소로 바뀌고 썸네일이 없다, allorigins 는 시간 초과.
+ * 키 없이 분당 20회까지라 하루 4회 도는 수집에는 넉넉하다. 중계가 막히면 이 피드만 partial 로 남는다.
+ */
+export const JINA_READER_URL = "https://r.jina.ai/";
+const JINA_READER_HEADERS: Readonly<Record<string, string>> = {
+  // 글로 바꾸지 말고 받은 그대로 달라는 뜻. 기본값(markdown)이면 XML 이 깨진다
+  "X-Return-Format": "html",
+  // 중계 쪽 캐시를 건너뛴다 — 6시간 간격 수집이 옛 피드를 받으면 새 글을 놓친다
+  "X-No-Cache": "true",
+};
+
+/** 피드 하나를 어디로 어떤 헤더로 요청할지. 중계 여부만 여기서 가른다 */
+export function feedRequest(feed: RssFeed): { url: string; headers?: Record<string, string> } {
+  return feed.viaReader ? { url: `${JINA_READER_URL}${feed.url}`, headers: { ...JINA_READER_HEADERS } } : { url: feed.url };
+}
+
+export const RSS_FEEDS: ReadonlyArray<RssFeed> = [
   { name: "PC Gamer", url: "https://www.pcgamer.com/rss/" },
   { name: "Eurogamer", url: "https://www.eurogamer.net/feed" },
   { name: "Rock Paper Shotgun", url: "https://www.rockpapershotgun.com/feed" },
@@ -24,7 +54,8 @@ export const RSS_FEEDS: ReadonlyArray<{ name: string; url: string }> = [
   { name: "PlayStation Blog", url: "https://blog.playstation.com/feed/" },
   { name: "Steam 뉴스", url: "https://store.steampowered.com/feeds/news/" },
   { name: "게임메카", url: "https://www.gamemeca.com/rss.php" },
-  { name: "루리웹 뉴스", url: "https://bbs.ruliweb.com/news/rss" },
+  // 데이터센터 IP 차단이라 중계로 받는다(JINA_READER_URL 주석, 2026-12-04 실측)
+  { name: "루리웹 뉴스", url: "https://bbs.ruliweb.com/news/rss", viaReader: true },
 ];
 
 const http = createHttpClient({
@@ -186,7 +217,7 @@ export function parseFeed(xml: string, sourceName: string, now: Date = new Date(
   throw new AdapterError(`지원하지 않는 피드 형식 (${sourceName})`, "rss", false);
 }
 
-export function findFeed(name: string): { name: string; url: string } | undefined {
+export function findFeed(name: string): RssFeed | undefined {
   return RSS_FEEDS.find((f) => f.name === name);
 }
 
@@ -205,6 +236,7 @@ export const rssAdapter: NewsAdapter = {
   async fetch(feedName: string): Promise<NewsItem[]> {
     const feed = findFeed(feedName);
     if (!feed) throw new AdapterError(`알 수 없는 피드: ${feedName}`, "rss", false);
-    return parseFeed(await http.text(feed.url, { context: feed.name }), feed.name);
+    const req = feedRequest(feed);
+    return parseFeed(await http.text(req.url, { context: feed.name, headers: req.headers }), feed.name);
   },
 };

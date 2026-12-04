@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { AdapterError } from "./types";
-import { parseFeed, RSS_FEEDS } from "./news-rss";
+import { feedRequest, JINA_READER_URL, parseFeed, RSS_FEEDS } from "./news-rss";
 
 const fixture = (name: string): string => readFileSync(fileURLToPath(new URL(`./__fixtures__/${name}`, import.meta.url)), "utf8");
 const NOW = new Date("2026-09-11T00:00:00Z");
@@ -69,5 +69,20 @@ describe("parseFeed (오류)", () => {
   });
   it("피드 목록에는 이름이 중복되지 않는다", () => {
     expect(new Set(RSS_FEEDS.map((f) => f.name)).size).toBe(RSS_FEEDS.length);
+  });
+});
+
+// 데이터센터 IP 를 막는 피드(루리웹)만 중계를 거친다. 나머지는 원 주소 그대로
+describe("feedRequest", () => {
+  it("viaReader 피드는 중계 주소에 원 주소를 붙이고 원본 그대로 달라는 헤더를 단다", () => {
+    const req = feedRequest({ name: "루리웹 뉴스", url: "https://bbs.ruliweb.com/news/rss", viaReader: true });
+    expect(req.url).toBe(`${JINA_READER_URL}https://bbs.ruliweb.com/news/rss`);
+    expect(req.headers?.["X-Return-Format"]).toBe("html");
+  });
+  it("보통 피드는 원 주소 그대로", () => {
+    expect(feedRequest({ name: "게임메카", url: "https://www.gamemeca.com/rss.php" })).toEqual({ url: "https://www.gamemeca.com/rss.php" });
+  });
+  it("루리웹은 중계를 거친다", () => {
+    expect(RSS_FEEDS.find((f) => f.name === "루리웹 뉴스")?.viaReader).toBe(true);
   });
 });
