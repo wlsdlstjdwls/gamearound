@@ -1783,11 +1783,19 @@ li:has([data-more-open]) {
 .sheet[data-side="right"][data-fit][open] {
   align-items: flex-start;
 }
+/* 2026-12-03 사용자 "모바일에서 내 프로필 누르면 메뉴 아래가 잘려 있는 듯이 나온다": 화면 위, 오른쪽 끝에 붙은 채
+   내용 높이에서 뚝 끊기니 아래 가장자리가 "판이 더 이어지는데 잘린 것" 으로 읽혔다(모서리가 4px 이라 둥근 끝도 안 보였다).
+   네 변 모두 화면에서 띄우고 테두리와 그림자를 둘러, 끝이 있는 떠 있는 카드로 읽히게 한다 */
 .sheet[data-side="right"][data-fit] .sheet__panel {
   height: auto;
-  max-height: 100%;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0 0 0 var(--radius-md);
+  max-height: calc(100% - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-3);
 }
 
 /* 손잡이는 바닥 시트의 물건이다 — 가로로 미는 서랍에서 가로 막대는 방향을 거짓말한다 */
