@@ -184,8 +184,6 @@ export const COMMUNITY_MESSAGES = {
   gameNotFound: "고른 게임을 찾을 수 없어요. 다시 골라 주세요",
   indieLabel: "관련 게임(선택)",
   indieNone: "고르지 않음",
-  // 2026-12-03 사용자 "뭔 말임?": "인디 게임 상세의 관련 소식에 서요" 는 화면 안쪽 이름이라 읽히지 않았다. 사용자가 보는 결과로만 말한다
-  indieHint: "고른 게임 페이지에 이 글이 함께 보여요.",
   indieNotFound: "고른 인디 게임을 찾을 수 없어요. 다시 골라 주세요",
   linkInvalid: "링크는 http 나 https 로 시작해야 해요",
   commentRequired: "댓글 내용을 입력해 주세요",

@@ -194,7 +194,6 @@ export function PostForm({ categories, initial, indieChoices = [], initialIndie 
                 onChange={setIndie}
                 options={[{ value: "", label: M.indieNone }, ...indieChoices.map((c) => ({ value: c.slug, label: c.title }))]}
               />
-              <p className="text-[12.5px] text-dim">{M.indieHint}</p>
               {errors.indieSlug && (
                 <p role="alert" className="text-[12.5px] text-danger">
                   {errors.indieSlug}
