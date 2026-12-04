@@ -5,6 +5,7 @@ import { getDb } from "@/server/db/client";
 import { gamePlatforms, games, HOME_REGION, news } from "@/server/db/schema";
 import { visiblePlatformsOnly } from "@/server/db/visibility";
 import type { HomeData } from "./dto";
+import { newsRowToDto } from "./news-row";
 import { fillGenres, fillPlatforms, groupSummaries } from "./mappers";
 import { mainGamesOnly } from "./filters";
 import { showcaseReady } from "./exposure";
@@ -110,7 +111,7 @@ async function getHomeDataRaw(): Promise<HomeData> {
     .limit(HOME_LIMIT * 4);
 
   const newsRowsQ = db
-    .select({ n: news, slug: games.slug, titleKo: games.titleKo, titleEn: games.titleEn })
+    .select({ n: news, slug: games.slug, titleKo: games.titleKo, titleEn: games.titleEn, coverUrl: games.coverUrl, portraitUrl: games.portraitUrl })
     .from(news)
     .leftJoin(games, eq(news.gameId, games.id))
     .orderBy(desc(news.publishedAt))
@@ -149,16 +150,7 @@ async function getHomeDataRaw(): Promise<HomeData> {
     storeDeals: unseen(extras.storeDeals),
     popular: extras.popular,
     budget: unseen(extras.budget),
-    latestNews: newsRows.map(({ n, slug, titleKo, titleEn }) => ({
-      id: n.id,
-      title: n.title,
-      url: n.url,
-      sourceName: n.sourceName,
-      thumbnailUrl: n.thumbnailUrl,
-      summary: n.summary,
-      publishedAt: n.publishedAt.toISOString(),
-      game: slug && titleEn ? { slug, title: titleKo ?? titleEn } : null,
-    })),
+    latestNews: newsRows.map(({ n, ...g }) => newsRowToDto(n, g)),
   };
 }
 

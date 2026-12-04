@@ -121,7 +121,8 @@
 // v38(2026-11-11): DlcDto.uncheckedPlatforms(가격 확인 전 줄). v37 과 같은 날이지만 v37 꼴로 쌓인 캐시가 새 칸 없이 남아 올린다
 // v39(2026-11-16): PlatformDto 에 perfFeatures(성능 표지)
 // v40(2026-11-23): 할인율순이 알려진 게임(인기 자리 있음)을 먼저 세운다(services/games/list). 모양은 같고 순서만 — v17 처럼 안 올리면 옛 순서가 한 시간을 더 산다
-export const DTO_CACHE_VERSION = "v40";
+// v41(2026-12-04): NewsDto.game.coverUrl(썸네일을 못 쓰는 매체 기사의 대신 그림). 옛 캐시엔 이 칸이 없어 루리웹 기사가 빈 면으로 남는다
+export const DTO_CACHE_VERSION = "v41";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;

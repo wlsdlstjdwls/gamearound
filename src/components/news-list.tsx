@@ -26,7 +26,11 @@ import { ROW, ROWS } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
 import { NEWS_MESSAGES } from "@/lib/news/messages";
 
-export function NewsList({ items, showGame = false }: { items: NewsDto[]; showGame?: boolean }) {
+/**
+ * @param fallbackImage 기사 썸네일을 못 쓸 때 대신 그릴 이미지. 게임 상세는 그 게임의 대표 이미지를 넘긴다 —
+ *   목록 화면은 기사마다 연결 게임(n.game.coverUrl)이 따로라 이 값 없이 기사 쪽 값을 쓴다
+ */
+export function NewsList({ items, showGame = false, fallbackImage = null }: { items: NewsDto[]; showGame?: boolean; fallbackImage?: string | null }) {
   if (items.length === 0) {
     return <p className="py-3 text-[13px] text-dim">관련 뉴스가 아직 없습니다.</p>;
   }
@@ -36,7 +40,10 @@ export function NewsList({ items, showGame = false }: { items: NewsDto[]; showGa
       {items.map((n) => {
         // 주소는 서명해 우리 출처로 바꾼다 — 핫링크를 막는 매체가 있어 브라우저가 직접 받으면 403 이다.
         // 우리 쪽에서도 안 열리는 호스트면 null 이 와서 아예 요청하지 않는다(lib/news/thumbnail)
-        const thumbnail = n.thumbnailUrl ? newsThumbnailSrc(n.thumbnailUrl) : null;
+        // 썸네일을 쓸 수 없으면(없음, 우리 쪽에서 안 열리는 호스트) 연결된 게임의 대표 이미지를 그린다.
+        // 2026-12-04: 루리웹 이미지는 서버도 브라우저도 받을 수 없다(lib/news/thumbnail). 게임 이미지는 우리 카탈로그 것이라 막힐 일이 없다
+        const own = n.thumbnailUrl ? newsThumbnailSrc(n.thumbnailUrl) : null;
+        const thumbnail = own ?? n.game?.coverUrl ?? fallbackImage;
         return (
           <li key={n.id} className={cn(ROW, "relative flex gap-3 py-[13px]")}>
             <div className="relative h-12 w-[72px] shrink-0 overflow-hidden rounded-[7px] bg-surface-3">

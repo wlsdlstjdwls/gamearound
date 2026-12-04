@@ -11,6 +11,7 @@ import { getDb } from "@/server/db/client";
 import { games, news } from "@/server/db/schema";
 import { DTO_CACHE_VERSION, LIST_REVALIDATE_SECONDS } from "@/lib/cache";
 import type { NewsDto } from "./dto";
+import { newsRowToDto } from "./news-row";
 
 /**
  * 한 페이지에 몇 줄. 뉴스 한 줄은 썸네일 72px 높이라 30줄이 대략 두 화면이다 —
@@ -30,7 +31,7 @@ async function listNewsRaw(page: number): Promise<NewsListResult> {
 
   const [rows, [countRow]] = await Promise.all([
     db
-      .select({ n: news, slug: games.slug, titleKo: games.titleKo, titleEn: games.titleEn })
+      .select({ n: news, slug: games.slug, titleKo: games.titleKo, titleEn: games.titleEn, coverUrl: games.coverUrl, portraitUrl: games.portraitUrl })
       .from(news)
       .leftJoin(games, eq(news.gameId, games.id))
       .orderBy(desc(news.publishedAt))
@@ -41,16 +42,7 @@ async function listNewsRaw(page: number): Promise<NewsListResult> {
 
   const total = countRow?.total ?? 0;
   return {
-    items: rows.map(({ n, slug, titleKo, titleEn }) => ({
-      id: n.id,
-      title: n.title,
-      url: n.url,
-      sourceName: n.sourceName,
-      thumbnailUrl: n.thumbnailUrl,
-      summary: n.summary,
-      publishedAt: n.publishedAt.toISOString(),
-      game: slug && titleEn ? { slug, title: titleKo ?? titleEn } : null,
-    })),
+    items: rows.map(({ n, ...g }) => newsRowToDto(n, g)),
     total,
     page,
     totalPages: Math.max(Math.ceil(total / NEWS_PAGE_SIZE), 1),

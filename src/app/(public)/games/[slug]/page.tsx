@@ -235,7 +235,7 @@ export default async function GameDetailPage({ params }: Props) {
       {game.news.length > 0 ? (
         <div id={GAME_NEWS_SECTION_ID} className={sectionCardClass("min-w-0 scroll-mt-24")}>
           <NewsMore count={game.news.length}>
-            <NewsList items={game.news} />
+            <NewsList items={game.news} fallbackImage={game.coverUrl ?? game.portraitUrl} />
           </NewsMore>
         </div>
       ) : null /* 뉴스가 없으면 마디째 숨긴다(2026-11-23 사용자 "뉴스 없으면 해당 영역 숨기기") */}

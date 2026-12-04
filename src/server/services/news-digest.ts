@@ -24,12 +24,12 @@ export type DigestNews = DigestCandidate & {
   sourceName: string;
   thumbnailUrl: string | null;
   summary: string | null;
-  game: { slug: string; title: string };
+  game: { slug: string; title: string; coverUrl: string | null };
 };
 
 type CandidateRow = {
   id: string; title: string; title_ko: string | null; url: string; source_name: string; thumbnail_url: string | null; summary: string | null;
-  published_at: string | Date; game_id: string; slug: string; game_title: string; platforms: string[] | null; genre_ids: number[] | null;
+  published_at: string | Date; game_id: string; slug: string; game_title: string; game_cover: string | null; platforms: string[] | null; genre_ids: number[] | null;
 };
 
 /** since 뒤에 난, 게임과 이어진 기사 전부(최신 순). 한 주에 수백 건이라 회원마다 다시 묻지 않고 한 번 읽어 나눠 쓴다 */
@@ -37,7 +37,7 @@ export async function loadDigestCandidates(db: Db, since: Date): Promise<DigestN
   const visible = visiblePlatformsOnly();
   const res = await db.execute<CandidateRow>(sql`
     select n.id, n.title, n.title_ko, n.url, n.source_name, n.thumbnail_url, n.summary, n.published_at, n.game_id,
-      g.slug, coalesce(g.title_ko, g.title_en) as game_title,
+      g.slug, coalesce(g.title_ko, g.title_en) as game_title, coalesce(g.cover_url, g.portrait_url) as game_cover,
       (select array_agg(distinct game_platforms.platform::text) from game_platforms
         where game_platforms.game_id = n.game_id ${visible ? sql`and ${visible}` : sql``}) as platforms,
       (select array_agg(gg.genre_id) from game_genres gg where gg.game_id = n.game_id) as genre_ids
@@ -58,7 +58,7 @@ export async function loadDigestCandidates(db: Db, since: Date): Promise<DigestN
     gameId: r.game_id,
     platforms: (r.platforms ?? []) as Platform[],
     genreIds: r.genre_ids ?? [],
-    game: { slug: r.slug, title: r.game_title },
+    game: { slug: r.slug, title: r.game_title, coverUrl: r.game_cover },
   }));
 }
 

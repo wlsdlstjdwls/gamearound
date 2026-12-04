@@ -54,7 +54,8 @@ function mailItem(n: DigestNews, base: string, summaryKo: ReadonlyMap<string, st
     title: shownTitle(n),
     link: `${base}${gameNewsPath(n.game.slug)}`,
     sourceName: n.sourceName,
-    thumbnailUrl: mailThumbnail(n.thumbnailUrl, base),
+    // 막힌 매체(루리웹 등)면 그 게임의 대표 이미지로 — 사이트 목록(components/news-list)과 같은 규칙
+    thumbnailUrl: mailThumbnail(n.thumbnailUrl, base) ?? n.game.coverUrl,
     summary: summaryKo.get(n.newsId) ?? n.summary,
     gameTitle: n.game.title,
     publishedAt: n.publishedAt,

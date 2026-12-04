@@ -75,8 +75,12 @@ export type NewsDto = {
   /** 피드 소개글 한 줄(schema 의 news.summary). 없으면 줄을 세우지 않는다 */
   summary: string | null;
   publishedAt: string;
-  /** 홈 뉴스 목록에서 연결 게임 표시용 */
-  game?: { slug: string; title: string } | null;
+  /**
+   * 홈 뉴스 목록에서 연결 게임 표시용.
+   * coverUrl 은 기사 썸네일을 못 쓸 때 대신 그리는 그 게임의 대표 이미지다(components/news-list).
+   * 2026-12-04: 루리웹은 이미지 서버가 우리 쪽 연결을 받지 않고 핫링크도 막아서 썸네일을 그릴 수 없다
+   */
+  game?: { slug: string; title: string; coverUrl?: string | null } | null;
 };
 
 /** 패치 기록 한 건. 본문은 담지 않는다 — 이유는 schema 의 patch_notes 주석(§10 저작권) */
