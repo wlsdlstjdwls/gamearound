@@ -6,7 +6,7 @@
 // SQL 로 후보를 좁힌 뒤 같은 판정 함수(meetsCondition)로 한 번 더 거른다 — 화면의 "지금 조건에 맞아요" 와 발송이 갈리지 않게.
 // 밤(한국 22~08시, lib/notify/quiet-hours)에는 알림함에만 적고 메일, 웹푸시는 보내지 않는다. 받을 길을 알림함 줄(held_channel)에 남겨
 // 아침 8시 크론(sync/morning-alerts)이 사람마다 한 통으로 모아 보낸다. 가격 회차가 한국 02, 03시에도 돌아 새벽에 기기가 울리고 있었다.
-import { and, eq, or, isNull, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, or, isNotNull } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { alertDeliveries, gamePlatforms, games, notifications, priceAlerts, users } from "@/server/db/schema";
 import { NOTIFICATION_MESSAGES } from "@/lib/notifications/messages";
@@ -62,47 +62,57 @@ export async function dispatchPriceAlerts(changes: PriceChange[], now: Date = ne
   const db = getDb();
   const night = !isMemberSendHour(now);
 
-  for (const change of changes) {
-    if (!isPriceDrop(change.previousPrice, change.newPrice)) continue;
-    summary.drops++;
+  const drops = changes.filter((c) => isPriceDrop(c.previousPrice, c.newPrice));
+  summary.drops = drops.length;
+  if (drops.length === 0) return summary;
 
-    const [gp] = await db
-      .select({
-        id: gamePlatforms.id,
-        gameId: gamePlatforms.gameId,
-        platform: gamePlatforms.platform,
-        currentPrice: gamePlatforms.currentPrice,
-        currency: gamePlatforms.currency,
-        discountPct: gamePlatforms.discountPct,
-        slug: games.slug,
-        titleKo: games.titleKo,
-        titleEn: games.titleEn,
-      })
-      .from(gamePlatforms)
-      .innerJoin(games, eq(games.id, gamePlatforms.gameId))
-      .where(eq(gamePlatforms.id, change.gamePlatformId));
+  // 바뀐 행과 그 게임들의 켜진 알림을 한 번씩만 묻는다. 2026-12-04 전에는 하락마다 두 번씩 물었는데,
+  // 크롤 함수(서울)에서 DB(미국 동부)까지 한 왕복이 약 0.2초라 큰 세일 회차(스팀 하락 816건)에 이 단계만 5분이 걸렸다.
+  // 그 뒤 찜 알림까지 이어지면 함수 한도 800초에 잘려 sync_logs 가 끝을 못 적고 캐시 무효화도 빠졌다
+  const rows = await db
+    .select({
+      id: gamePlatforms.id,
+      gameId: gamePlatforms.gameId,
+      platform: gamePlatforms.platform,
+      currency: gamePlatforms.currency,
+      discountPct: gamePlatforms.discountPct,
+      slug: games.slug,
+      titleKo: games.titleKo,
+      titleEn: games.titleEn,
+    })
+    .from(gamePlatforms)
+    .innerJoin(games, eq(games.id, gamePlatforms.gameId))
+    .where(inArray(gamePlatforms.id, [...new Set(drops.map((d) => d.gamePlatformId))]));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const activeAlerts =
+    rows.length === 0
+      ? []
+      : await db
+          .select()
+          .from(priceAlerts)
+          .where(
+            and(
+              inArray(priceAlerts.gameId, [...new Set(rows.map((r) => r.gameId))]),
+              eq(priceAlerts.isActive, true),
+              or(isNotNull(priceAlerts.minDiscountPct), isNotNull(priceAlerts.targetPrice)),
+            ),
+          );
+  const alertsByGame = new Map<string, typeof activeAlerts>();
+  for (const a of activeAlerts) alertsByGame.set(a.gameId, [...(alertsByGame.get(a.gameId) ?? []), a]);
+
+  for (const change of drops) {
+    const gp = byId.get(change.gamePlatformId);
     if (!gp) continue;
 
     const discountPct = gp.discountPct ?? 0;
-    const alerts = await db
-      .select()
-      .from(priceAlerts)
-      .where(
-        and(
-          eq(priceAlerts.gameId, gp.gameId),
-          eq(priceAlerts.isActive, true),
-          or(isNull(priceAlerts.platform), eq(priceAlerts.platform, gp.platform)),
-          or(isNotNull(priceAlerts.minDiscountPct), isNotNull(priceAlerts.targetPrice)),
+    const alerts = (alertsByGame.get(gp.gameId) ?? []).filter(
+      (a) =>
+        (a.platform === null || a.platform === gp.platform) &&
+        meetsCondition(
+          { minDiscountPct: a.minDiscountPct, targetPrice: a.targetPrice },
+          { platform: gp.platform, currentPrice: change.newPrice, currency: gp.currency, discountPct },
         ),
-      )
-      .then((list) =>
-        list.filter((a) =>
-          meetsCondition(
-            { minDiscountPct: a.minDiscountPct, targetPrice: a.targetPrice },
-            { platform: gp.platform, currentPrice: change.newPrice, currency: gp.currency, discountPct },
-          ),
-        ),
-      );
+    );
     summary.alertsMatched += alerts.length;
     if (alerts.length === 0) continue;
 

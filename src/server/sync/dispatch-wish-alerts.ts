@@ -11,7 +11,7 @@
 // 역대 최저가는 그 값마다 한 번 — 세일 중에 더 내려 최저를 새로 찍으면 한 번 더 알 가치가 있다.
 // "역대" 는 기록이 60일 넘게 쌓인 상품에만 말한다(lib/games/historic-low). 짧으면 할인 시작으로만 알린다.
 // 밤(한국 22~08시)에는 알림함에만 적고 웹푸시는 아침 8시로 미룬다(held_channel, sync/morning-alerts). 이유는 dispatch-alerts 머리 주석과 같다.
-import { and, eq, inArray, isNull, min, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, min, notInArray, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { createdBy } from "@/server/db/audit";
 import { gamePlatforms, games, HOME_REGION, notifications, priceAlerts, priceSnapshots, users, wishlists } from "@/server/db/schema";
@@ -59,19 +59,32 @@ export async function dispatchWishSaleAlerts(changes: PriceChange[], now: Date =
     .innerJoin(games, eq(games.id, gamePlatforms.gameId))
     .where(and(inArray(gamePlatforms.id, drops.map((d) => d.gamePlatformId)), eq(gamePlatforms.region, HOME_REGION), eq(gamePlatforms.currency, DISPLAY_CURRENCY)));
   const byId = new Map(rows.map((r) => [r.id, r]));
+  // 할인 딱지가 없으면 최저가를 묻지도 않는다 — 판정이 어차피 null 이다
+  const discounted = drops.filter((c) => (byId.get(c.gamePlatformId)?.discountPct ?? 0) > 0);
+  if (discounted.length === 0) return summary;
 
-  for (const change of drops) {
-    const gp = byId.get(change.gamePlatformId);
-    if (!gp) continue;
+  // 최저가와 받는 사람도 변동마다가 아니라 한 번씩 묻는다. 2026-12-04 전에는 할인마다 두 번씩 물어
+  // 큰 세일 회차(스팀 새 할인 785건)에 이 단계가 함수 한도 800초를 넘겨 잘렸다(dispatch-alerts 의 같은 주석)
+  const lows = await db
+    .select({ id: priceSnapshots.gamePlatformId, v: min(priceSnapshots.price), first: min(priceSnapshots.capturedAt) })
+    .from(priceSnapshots)
+    // 이번 회차가 쓴 스냅샷은 뺀다 — 그 값과 견줄 "이전" 최저가를 구한다.
+    // 0 은 값을 못 읽은 회차다(ps-zero-price-snapshots) — 최저가로 세면 어떤 값도 기록을 못 깬다
+    .where(
+      and(
+        inArray(priceSnapshots.gamePlatformId, [...new Set(discounted.map((c) => c.gamePlatformId))]),
+        notInArray(priceSnapshots.id, discounted.map((c) => c.snapshotId)),
+        sql`${priceSnapshots.price} > 0`,
+      ),
+    )
+    .groupBy(priceSnapshots.gamePlatformId);
+  const lowById = new Map(lows.map((l) => [l.id, l]));
+
+  const candidates: Array<{ change: PriceChange; gp: (typeof rows)[number]; discountPct: number; reason: WishSaleReason }> = [];
+  for (const change of discounted) {
+    const gp = byId.get(change.gamePlatformId)!;
     const discountPct = gp.discountPct ?? 0;
-    // 할인 딱지가 없으면 최저가를 묻지도 않는다 — 판정이 어차피 null 이다
-    if (discountPct <= 0) continue;
-
-    const [low] = await db
-      .select({ v: min(priceSnapshots.price), first: min(priceSnapshots.capturedAt) })
-      .from(priceSnapshots)
-      // 0 은 값을 못 읽은 회차다(ps-zero-price-snapshots) — 최저가로 세면 어떤 값도 기록을 못 깬다
-      .where(and(eq(priceSnapshots.gamePlatformId, gp.id), ne(priceSnapshots.id, change.snapshotId), sql`${priceSnapshots.price} > 0`));
+    const low = lowById.get(gp.id);
     const reason = wishSaleReason({
       previousPrice: change.previousPrice,
       newPrice: change.newPrice,
@@ -79,21 +92,28 @@ export async function dispatchWishSaleAlerts(changes: PriceChange[], now: Date =
       priorLowest: low?.v ?? null,
       longHistory: longEnoughHistory(low?.first ?? null, now),
     });
-    if (!reason) continue;
-    summary.candidates++;
+    if (reason) candidates.push({ change, gp, discountPct, reason });
+  }
+  summary.candidates = candidates.length;
+  if (candidates.length === 0) return summary;
 
-    // 찜한 사람 중 끄지 않았고, 이 게임에 켜진 가격 알림이 없는 사람
-    const recipients = await db
-      .select({ userId: wishlists.userId })
-      .from(wishlists)
-      .innerJoin(users, eq(users.id, wishlists.userId))
-      .where(
-        and(
-          eq(wishlists.gameId, gp.gameId),
-          isNull(users.wishSaleAlertsOffAt),
-          sql`not exists (select 1 from ${priceAlerts} where ${priceAlerts.userId} = ${wishlists.userId} and ${priceAlerts.gameId} = ${gp.gameId} and ${priceAlerts.isActive})`,
-        ),
-      );
+  // 찜한 사람 중 끄지 않았고, 그 게임에 켜진 가격 알림이 없는 사람
+  const wished = await db
+    .select({ gameId: wishlists.gameId, userId: wishlists.userId })
+    .from(wishlists)
+    .innerJoin(users, eq(users.id, wishlists.userId))
+    .where(
+      and(
+        inArray(wishlists.gameId, [...new Set(candidates.map((c) => c.gp.gameId))]),
+        isNull(users.wishSaleAlertsOffAt),
+        sql`not exists (select 1 from ${priceAlerts} where ${priceAlerts.userId} = ${wishlists.userId} and ${priceAlerts.gameId} = ${wishlists.gameId} and ${priceAlerts.isActive})`,
+      ),
+    );
+  const recipientsByGame = new Map<string, Array<{ userId: string }>>();
+  for (const w of wished) recipientsByGame.set(w.gameId, [...(recipientsByGame.get(w.gameId) ?? []), { userId: w.userId }]);
+
+  for (const { change, gp, discountPct, reason } of candidates) {
+    const recipients = recipientsByGame.get(gp.gameId) ?? [];
     if (recipients.length === 0) continue;
 
     const priceText = formatPrice(change.newPrice, gp.currency);
