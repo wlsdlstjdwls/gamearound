@@ -45,6 +45,8 @@ describe("newsThumbnailSrc", () => {
   it("우리 쪽에서도 안 열리는 호스트는 그리지 않는다", () => {
     expect(newsThumbnailSrc("https://www.videogameschronicle.com/files/a.webp", SECRET)).toBeNull();
     expect(newsThumbnailSrc("https://images.nintendolife.com/a.jpg", SECRET)).toBeNull();
+    // 루리웹은 프로토콜 없이 저장된다 — 정규화한 뒤에도 걸러야 한다
+    expect(newsThumbnailSrc("//img.ruliweb.com/data/news/tn/a.webp", SECRET)).toBeNull();
   });
 
   it("쓸 수 없는 주소도 그리지 않는다", () => {
@@ -81,8 +83,8 @@ describe("sniffImageType", () => {
 
 describe("newsThumbnailSrc 정규화", () => {
   it("프로토콜 없는 주소도 우리 출처로 바꾼다", () => {
-    const src = newsThumbnailSrc("//img.ruliweb.com/a.webp", SECRET) ?? "";
+    const src = newsThumbnailSrc("//img.example-news.com/a.webp", SECRET) ?? "";
     const params = new URLSearchParams(src.split("?")[1]);
-    expect(params.get("u")).toBe("https://img.ruliweb.com/a.webp");
+    expect(params.get("u")).toBe("https://img.example-news.com/a.webp");
   });
 });

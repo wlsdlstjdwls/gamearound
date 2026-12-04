@@ -29,6 +29,8 @@ export const THUMBNAIL_SIGNATURE_PARAM = "s";
  *   nintendolife, videogameschronicle, steamdb: 헤더를 어떻게 바꿔도 403 (매체 쪽 차단)
  *   netease: 500 (원본이 죽었다)
  *   staticflickr: 우리 크롤러 UA 를 403 으로 막는다 — 브라우저 흉내를 내면 열리지만 신원을 속이지 않는다(§10)
+ *   img.ruliweb.com(2026-12-04 실측): AWS 대역 연결을 받지 않아 프록시(Vercel)에서 12초 시간 초과,
+ *     브라우저가 직접 받으면 다른 사이트 Referer 에 403(핫링크 차단). Referer 를 지우면 열리지만 매체가 막아 둔 것을 피해 가지 않는다
  */
 const BLOCKED_THUMBNAIL_HOSTS: ReadonlySet<string> = new Set([
   "images.nintendolife.com",
@@ -36,6 +38,7 @@ const BLOCKED_THUMBNAIL_HOSTS: ReadonlySet<string> = new Set([
   "steamdb.info",
   "office.netease.com",
   "live.staticflickr.com",
+  "img.ruliweb.com",
 ]);
 
 /**
