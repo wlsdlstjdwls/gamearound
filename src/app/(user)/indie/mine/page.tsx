@@ -119,7 +119,7 @@ export default async function IndieMinePage({ searchParams }: Props) {
                   ))}
               </div>
               <div className="flex flex-col gap-5">
-                {live && <NextActions post={live} />}
+                {picked && <NextActions post={picked} live={!!live} rejected={picked.review === "rejected"} />}
                 {badges && <MyBadges slug={badges.slug} title={badges.title} badges={badges.badges} visits={badges.badgeVisits} />}
               </div>
             </div>
