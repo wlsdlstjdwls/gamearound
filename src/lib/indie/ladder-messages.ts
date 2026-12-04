@@ -205,7 +205,7 @@ export const NEXT_ACTION_MESSAGES = {
   prelive: {
     note: "공개되기 전에 해 두면 첫 반응이 빨라져요.",
     items: {
-      fix: { title: "반려 사유 보고 다시 신청하기", body: "고쳐서 저장하면 바로 다시 심사를 받아요.", tag: "심사", up: false },
+      fix: { title: "반려 사유 보고 다시 신청하기", body: "수정해서 저장하면 바로 다시 심사를 받아요.", tag: "심사", up: false },
       images: { title: "스크린샷 3장 이상 올리기", body: "공개되자마자 게임 페이지가 더 오래 읽혀요.", tag: "조회", up: true },
       intro: { title: "소개글과 링크 채우기", body: "스토어, 데모 링크가 있으면 찜이 더 붙어요.", tag: "찜", up: true },
       feedback: { title: "다른 개발자 글에 피드백 남기기", body: "내 이름이 먼저 알려져요.", tag: "노출", up: true },
