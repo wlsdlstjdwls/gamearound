@@ -56,7 +56,9 @@ export default async function IndieMinePage({ searchParams }: Props) {
     getMyMonthRanks(posts.filter((p) => p.review === "approved").map((p) => p.id)).catch(() => new Map<string, number>()),
   ]);
   const picked = status ? posts.find((p) => p.slug === status.slug) ?? null : null;
-  const live = picked && picked.review === "approved" && picked.status === "published" ? picked : null;
+  // 공개 = 서비스의 isPublic 과 같은 셋(승인, 공개, 대표 이미지). 이미지 조건을 빼면 이미지 없는 게임에 "플레이테스트 모집 열기" 가 서고,
+  // 들어가면 "게임이 공개된 뒤에 모집을 열 수 있어요" 로 막혔다(2026-12-04 사용자). 그 게임은 공개 전 할 일(스크린샷 올리기)을 본다
+  const live = picked && picked.review === "approved" && picked.status === "published" && picked.hasCover ? picked : null;
   const badges = live ? await getIndieBadges(live.slug).catch(() => null) : null;
   const row = picked && stats ? stats.rows.find((r) => r.id === picked.id) : undefined;
   const week = row && stats ? stats.days.slice(-WEEK_DAYS).map((d, i) => ({ day: d.day, value: row.viewsByDay.slice(-WEEK_DAYS)[i] ?? 0 })) : null;
