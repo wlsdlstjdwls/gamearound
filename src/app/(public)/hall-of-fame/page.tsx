@@ -237,13 +237,14 @@ export default async function HallOfFamePage({ searchParams }: Props) {
       <NavPendingScope>
         {/* 좁은 화면: 탭과 달 고르기를 흰 판 하나에 묶는다(2026-11-20 사용자 "상단 탭도 불편, 날짜 이동도 어색"). 전에는 알약 둘과
             폭이 반쯤인 달 상자가 따로 떠서 무엇이 무엇을 바꾸는지 한 덩어리로 안 읽혔다. 탭은 반반 나눈 칸, 달은 판 폭을 다 쓰는 한 줄이다.
-            넓은 화면은 예전 그대로(판 없이 한 줄, md: 로 걷는다) */}
+            넓은 화면은 예전 그대로(판 없이 한 줄, md: 로 걷는다).
+            두 탭은 각진 네모(square)다 — 판은 각졌는데 고른 탭만 알약이라 누르면 둥글어졌다(2026-12-03 사용자) */}
         <div className="flex flex-col gap-1.5 rounded-[var(--radius-panel)] bg-surface p-1.5 shadow-hair md:flex-row md:items-center md:justify-between md:gap-3 md:bg-transparent md:p-0 md:shadow-none">
           <div role="group" aria-label={M.hofTitle} className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] bg-surface-2 p-1 md:flex md:gap-1.5 md:bg-transparent md:p-0">
-            <NavChip group="tab" current="page" href={href("month")} active={tab === "month"} className={NOWRAP_CHIP}>
+            <NavChip group="tab" current="page" square href={href("month")} active={tab === "month"} className={NOWRAP_CHIP}>
               {M.tabMonth}
             </NavChip>
-            <NavChip group="tab" current="page" href={href("history")} active={tab === "history"} className={NOWRAP_CHIP}>
+            <NavChip group="tab" current="page" square href={href("history")} active={tab === "history"} className={NOWRAP_CHIP}>
               {M.tabHistory}
             </NavChip>
           </div>
