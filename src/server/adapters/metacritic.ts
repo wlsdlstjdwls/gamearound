@@ -3,7 +3,7 @@
 //   apiKey 는 사이트 HTML 에 공개된 프론트엔드 키(비밀 아님). 키가 바뀌면 이 파일 상수만 갱신(§10). 차단 시 §11-5: OpenCritic 만 표기.
 // PoC(2026-09-11): elden-ring / baldurs-gate-3 / hades / hollow-knight-silksong 4건 점수 확인.
 import { z } from "zod";
-import { AdapterError, type MetaAdapter, type MetaSnapshot, type SearchCandidate } from "./types";
+import { AdapterError, NotFoundError, type MetaAdapter, type MetaSnapshot, type SearchCandidate } from "./types";
 import { createHttpClient, notFoundAs } from "./http";
 
 export const METACRITIC_BACKEND_URL = "https://backend.metacritic.com";
@@ -72,7 +72,9 @@ export function parseMetacriticGame(raw: unknown, slug: string): MetaSnapshot {
   const parsed = composerSchema.safeParse(raw);
   if (!parsed.success) throw new AdapterError(`Metacritic 응답 형식 오류: ${parsed.error.message}`, "metacritic", false);
   const item = parsed.data.components.find((c) => c.meta?.componentName === "product")?.data?.item;
-  if (!item) throw new AdapterError(`Metacritic 게임 없음: ${slug}`, "metacritic", false);
+  // 없다고 분명히 답한 것이라 NotFoundError 로 던진다 — 연속으로 세어 대상에서 뺀다(sync/missing-refs).
+  // 2026-12-04 실측: 사이트에서 다른 주소로 합쳐진 게임(the-last-camp-dawn, 301)도 API 는 이렇게 답한다
+  if (!item) throw new NotFoundError(`Metacritic 게임 없음: ${slug}`, "metacritic");
   const score = item.criticScoreSummary?.score;
   const metacritic = typeof score === "number" && score > 0 ? Math.round(score) : null;
   const genres = (item.genres ?? []).map((g) => g.name?.trim() ?? "").filter(Boolean);

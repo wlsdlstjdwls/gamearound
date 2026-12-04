@@ -1,5 +1,5 @@
 // 메타 소스 실행 — 플레이타임(HLTB)과 평점(OpenCritic, Metacritic).
-import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, not, sql, type SQL } from "drizzle-orm";
 import { gamePlatforms, gameSourceRefs, games, playtimes } from "@/server/db/schema";
 import { getMetaAdapter, type MetaSource } from "@/server/adapters";
 import type { MetaSnapshot } from "@/server/adapters/types";
@@ -10,6 +10,8 @@ import { applyAliases } from "./alias-writer";
 import { usefulAliases } from "@/server/adapters/wikidata/game";
 import { fetchWithRetry } from "./retry";
 import { noteTouched } from "./touched";
+import { applyMissingRefs, missingRefExcluded } from "./missing-refs";
+import { isStoreMissing } from "./store-fetch";
 
 export interface MetaTarget {
   gameId: string;
@@ -46,7 +48,7 @@ export async function listMetaTargets(ctx: Ctx, source: MetaSource, limit: numbe
   if (source === "hltb") {
     return base
       .leftJoin(playtimes, eq(playtimes.gameId, gameSourceRefs.gameId))
-      .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC)))
+      .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC), not(missingRefExcluded())))
       // 갓 출시한 게임 먼저(freshFirst), 그다음 오래 안 본 순
       .orderBy(...freshFirst(sql`${playtimes.mainStoryHours} is not null`, sql`${playtimes.lastSyncedAt}`), sql`${playtimes.lastSyncedAt} asc nulls first`)
       .limit(limit);
@@ -55,7 +57,7 @@ export async function listMetaTargets(ctx: Ctx, source: MetaSource, limit: numbe
     // 별칭은 소스별 동기화 시각을 따로 두지 않는다 — ref 의 checked_at 이 "마지막으로 이 소스를 본 때"다.
     // 오래된 것부터 도니 한 바퀴가 끝나기 전에는 같은 게임을 다시 묻지 않는다.
     return base
-      .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC)))
+      .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC), not(missingRefExcluded())))
       .orderBy(gameSourceRefs.checkedAt)
       .limit(limit);
   }
@@ -71,7 +73,7 @@ export async function listMetaTargets(ctx: Ctx, source: MetaSource, limit: numbe
       : sql`${gamePlatforms.metacriticScore} is not null and ${gamePlatforms.metacriticUserScore} is not null`;
   const hasScore = sql`exists (select 1 from ${gamePlatforms} where ${gamePlatforms.gameId} = ${gameSourceRefs.gameId} and ${filled})`;
   return base
-    .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC)))
+    .where(and(eq(gameSourceRefs.source, source), inArray(gameSourceRefs.matchedBy, MATCHED_FOR_SYNC), not(missingRefExcluded())))
     .orderBy(
       // 갓 출시한 게임이 맨 앞이다(freshFirst, 2026-11-19 GTA6 출시 당일 빈칸)
       ...freshFirst(hasScore, sql`${gameSourceRefs.checkedAt}`),
@@ -208,6 +210,10 @@ export async function runMeta(ctx: Ctx, source: MetaSource, opts: RunOptions): P
   const adapter = getMetaAdapter(source);
   const targets = await listMetaTargets(ctx, source, opts.limit ?? BATCH_SIZE[source]);
   console.log(`[sync:${source}] 대상 ${targets.length}건`);
+  // "없음" 세기(sync/missing-refs). 2026-12-04 전에는 메타 소스가 이걸 안 해서, 메타크리틱이 없어진 게임 2건을
+  // 매 회차 다시 물었다 — 실패하면 checked_at 도 안 올라가 늘 줄 맨 앞에 섰다
+  const found: string[] = [];
+  const missing: string[] = [];
   for (let i = 0; i < targets.length; i++) {
     const target = targets[i];
     try {
@@ -228,10 +234,17 @@ export async function runMeta(ctx: Ctx, source: MetaSource, opts: RunOptions): P
       }
       if (source === "opencritic" || source === "metacritic") await markChecked(ctx, source, target);
       ctx.processed++;
+      found.push(target.externalId);
       noteTouched(ctx.touched, target.slug);
     } catch (e) {
       recordError(ctx, `${source}:${target.externalId}`, e);
+      if (isStoreMissing(e)) {
+        missing.push(target.externalId);
+        // 없다는 답도 "봤다" 로 친다 — 안 그러면 한계(3번)에 닿기 전까지 다른 게임 몫을 계속 먹는다
+        if (source === "opencritic" || source === "metacritic") await markChecked(ctx, source, target);
+      }
     }
     if (i < targets.length - 1) await sleep(adapter.minIntervalMs);
   }
+  await applyMissingRefs(ctx.db, source, found, missing, ctx.now);
 }

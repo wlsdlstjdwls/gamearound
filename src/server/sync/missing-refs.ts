@@ -10,7 +10,10 @@
 import { and, eq, gt, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 import { gameSourceRefs } from "@/server/db/schema";
 import type { Db } from "@/server/db/client";
-import type { StoreSource } from "@/server/adapters";
+import type { MetaSource, StoreSource } from "@/server/adapters";
+
+/** "없음" 을 세는 소스. 스토어(가격)와 평점 소스(메타크리틱 등, 2026-12-04 추가)가 같은 장치를 쓴다 */
+type CountedSource = StoreSource | MetaSource;
 import { MISSING_RETRY_DAYS, MISSING_STREAK_MAX } from "./constants";
 
 /**
@@ -27,7 +30,7 @@ export function missingRefExcluded() {
 }
 
 /** 이번 회차에 스토어가 안 준 id 들의 연속 실패 수를 하나씩 올린다 */
-export async function bumpMissingRefs(db: Db, source: StoreSource, externalIds: string[], now: Date): Promise<number> {
+export async function bumpMissingRefs(db: Db, source: CountedSource, externalIds: string[], now: Date): Promise<number> {
   if (externalIds.length === 0) return 0;
   const res = await db
     .update(gameSourceRefs)
@@ -40,7 +43,7 @@ export async function bumpMissingRefs(db: Db, source: StoreSource, externalIds: 
  * 스토어가 준 id 들의 연속 실패 수를 0 으로 되돌린다.
  * **0 보다 큰 행만** 건드린다 — 아닌 행까지 쓰면 매 회차 수천 행을 뜻 없이 UPDATE 한다.
  */
-export async function clearMissingRefs(db: Db, source: StoreSource, externalIds: string[]): Promise<number> {
+export async function clearMissingRefs(db: Db, source: CountedSource, externalIds: string[]): Promise<number> {
   if (externalIds.length === 0) return 0;
   const res = await db
     .update(gameSourceRefs)
@@ -58,7 +61,7 @@ export async function clearMissingRefs(db: Db, source: StoreSource, externalIds:
 /** 이번 회차의 결과를 한 번에 반영한다. 왕복 둘이면 충분하다(Neon 왕복이 220ms 다) */
 export async function applyMissingRefs(
   db: Db,
-  source: StoreSource,
+  source: CountedSource,
   found: string[],
   missing: string[],
   now: Date,
