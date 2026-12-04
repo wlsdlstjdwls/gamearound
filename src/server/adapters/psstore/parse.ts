@@ -2,7 +2,7 @@
 // 형식 검증은 zod 로 하고, 실패는 재시도해도 같은 결과라 retryable=false 로 올린다.
 import { z } from "zod";
 import { isCurrencyItemTitle } from "@/lib/games/content-kind";
-import { AdapterError, type PriceQuote, type SearchCandidate, type StoreSnapshot } from "../types";
+import { AdapterError, NotFoundError, type PriceQuote, type SearchCandidate, type StoreSnapshot } from "../types";
 import type { Platform } from "@/server/db/schema";
 import {
   PSSTORE_CONCEPT_URL,
@@ -264,7 +264,7 @@ export function parsePsstoreConcept(raw: unknown, conceptId: string): StoreSnaps
   const parsed = conceptSchema.safeParse(raw);
   if (!parsed.success) psstoreFail("콘셉트", parsed.error);
   const concept = parsed.data!.data.conceptRetrieve;
-  if (!concept) throw new AdapterError(`PlayStation 게임 없음: ${conceptId}`, "psstore", false);
+  if (!concept) throw new NotFoundError(`PlayStation 게임 없음: ${conceptId}`, "psstore");
 
   const dp = concept.defaultProduct;
   const price = pickPurchasePrice(dp?.webctas);
@@ -332,7 +332,7 @@ export function parsePsstoreDlc(raw: unknown, productId: string): StoreSnapshot 
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) psstoreFail("DLC 상품", parsed.error);
   const p = parsed.data!.data.productRetrieve;
-  if (!p) throw new AdapterError(`PlayStation 상품 없음: ${productId}`, "psstore", false);
+  if (!p) throw new NotFoundError(`PlayStation 상품 없음: ${productId}`, "psstore");
 
   const price = pickPurchasePrice(p.webctas);
   const listPrice = price?.basePriceValue ?? null;

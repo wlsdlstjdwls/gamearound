@@ -6,6 +6,7 @@ import { slugify } from "@/lib/slug";
 import { starsToScore } from "@/lib/user-score";
 import {
   AdapterError,
+  NotFoundError,
   type PageRetry,
   type PriceQuote,
   type SearchCandidate,
@@ -389,7 +390,7 @@ export function parseXboxProduct(raw: unknown, productId: string, rawEn?: unknow
   const products = rawProductsOf(raw);
   if (!products) throw new AdapterError(`Xbox 응답 형식 오류: 상품 배열이 없다 (${productId})`, "xbox", false);
   const rawProduct = pickRawProduct(products, productId);
-  if (rawProduct === undefined) throw new AdapterError(`Xbox 게임 없음: ${productId}`, "xbox", false);
+  if (rawProduct === undefined) throw new NotFoundError(`Xbox 게임 없음: ${productId}`, "xbox");
   const parsed = productSchema.safeParse(rawProduct);
   if (!parsed.success) throw new AdapterError(`Xbox 응답 형식 오류: ${parsed.error.message}`, "xbox", false);
   const product = parsed.data;

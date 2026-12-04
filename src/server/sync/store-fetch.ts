@@ -1,5 +1,5 @@
 // 스토어 수집 경로 — 단건 조회와 배치 조회. 어느 쪽이든 항목 하나의 실패가 실행 전체를 멈추지 않는다.
-import type { StoreAdapter, StoreSnapshot } from "@/server/adapters/types";
+import { NotFoundError, type StoreAdapter, type StoreSnapshot } from "@/server/adapters/types";
 import type { StoreSource } from "@/server/adapters";
 import { sleep } from "@/lib/async";
 import { errorMessage } from "@/lib/errors";
@@ -12,19 +12,34 @@ import type { StoreTarget } from "./store-targets";
 
 export type Fetched = Array<{ target: StoreTarget; snapshot: StoreSnapshot }>;
 
-/** 단건 조회 경로 — fetchMany 를 지원하지 않는 소스(xbox/nintendo/psstore)용 */
+/**
+ * 이 실패를 "스토어에 없음" 으로 세나. 스토어가 분명히 없다고 답한 것(NotFoundError)만 센다 —
+ * 형식 오류, 차단, 시간 초과까지 세면 일시 장애 한 번에 멀쩡한 상품이 한 달씩 빠진다.
+ */
+export function isStoreMissing(e: unknown): boolean {
+  return e instanceof NotFoundError;
+}
+
+/**
+ * 단건 조회 경로 — fetchMany 를 지원하지 않는 소스(xbox/psstore)와 배치의 폴백용.
+ * 2026-12-04 전에는 여기서 "없음" 을 세지 않아서 PlayStation 은 내려간 상품 약 100건을 매 회차(6시간마다) 다시 물었다.
+ * 그 100건이 목록 앞자리를 차지해 회차 몫의 70% 가 헛걸음이었다(sync_logs 실측, 성공 40건 대 실패 102건).
+ */
 export async function fetchStoreOneByOne(ctx: Ctx, source: StoreSource, adapter: StoreAdapter, targets: StoreTarget[]): Promise<Fetched> {
   const fetched: Fetched = [];
+  const missing: string[] = [];
   for (let i = 0; i < targets.length; i++) {
     const target = targets[i];
     try {
       fetched.push({ target, snapshot: await fetchWithRetry(() => adapter.fetch(target.externalId)) });
     } catch (e) {
       recordError(ctx, `${source}:${target.externalId}`, e);
+      if (isStoreMissing(e)) missing.push(target.externalId);
       if (target.gameId) await markPlatformFailed(ctx, target.gameId, SOURCE_PLATFORMS[source], SOURCE_REGION[source]);
     }
     if (i < targets.length - 1) await sleep(adapter.minIntervalMs);
   }
+  await settleMissingRefs(ctx, source, fetched, missing);
   return fetched;
 }
 
@@ -122,11 +137,16 @@ export async function fetchStoreBatched(ctx: Ctx, source: StoreSource, adapter: 
     if (b < batches.length - 1) await sleep(adapter.minIntervalMs);
   }
 
-  /**
-   * 안 준 id 는 세어 두고 준 id 는 되돌린다(sync/missing-refs). 한계를 넘으면 다음 회차부터
-   * 대상에서 빠지고, MISSING_RETRY_DAYS 가 지나면 한 번 다시 물어본다.
-   * 여기서 실패해도 수집을 멈추지 않는다 — 기록이 못 남으면 예전처럼 매번 묻게 될 뿐이다.
-   */
+  await settleMissingRefs(ctx, source, fetched, missing);
+  return fetched;
+}
+
+/**
+ * 안 준 id 는 세어 두고 준 id 는 되돌린다(sync/missing-refs). 한계를 넘으면 다음 회차부터
+ * 대상에서 빠지고, MISSING_RETRY_DAYS 가 지나면 한 번 다시 물어본다.
+ * 여기서 실패해도 수집을 멈추지 않는다 — 기록이 못 남으면 예전처럼 매번 묻게 될 뿐이다.
+ */
+async function settleMissingRefs(ctx: Ctx, source: StoreSource, fetched: Fetched, missing: string[]): Promise<void> {
   try {
     const { bumped, cleared } = await applyMissingRefs(
       ctx.db,
@@ -141,5 +161,4 @@ export async function fetchStoreBatched(ctx: Ctx, source: StoreSource, adapter: 
   } catch (e) {
     console.warn(`[sync:${source}] 안 준 ref 기록 실패: ${errorMessage(e)}`);
   }
-  return fetched;
 }

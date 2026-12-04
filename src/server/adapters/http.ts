@@ -2,7 +2,7 @@
 // 6개 어댑터가 거의 같은 fetchJson 을 각자 들고 있었고, 타임아웃, UA, 재시도 판정이 조금씩 어긋나 있었다
 // (같은 429 인데 어떤 소스는 retryable, 어떤 소스는 아니었다). 판정은 여기 한 곳에서만 한다.
 // 어댑터는 "무엇을 어떤 헤더로 요청할지"만 정하고, 실패를 AdapterError 로 바꾸는 일은 이 파일이 맡는다.
-import { AdapterError, CRAWLER_USER_AGENT, type Source } from "./types";
+import { AdapterError, CRAWLER_USER_AGENT, NotFoundError, type Source } from "./types";
 import { runCurl } from "./curl";
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
@@ -203,5 +203,5 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
 /** 소스별로 자주 쓰는 onStatus 조각 — "이 코드는 '대상 없음'이다"를 한 줄로 선언한다 */
 export function notFoundAs(source: Source, message: (ctx: string) => string, statuses: number[] = [404]) {
   return (status: number, ctx: string): AdapterError | undefined =>
-    statuses.includes(status) ? new AdapterError(message(ctx), source, false) : undefined;
+    statuses.includes(status) ? new NotFoundError(message(ctx), source) : undefined;
 }

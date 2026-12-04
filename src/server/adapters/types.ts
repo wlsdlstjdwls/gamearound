@@ -472,3 +472,15 @@ export class AdapterError extends Error {
     this.name = "AdapterError";
   }
 }
+
+/**
+ * 스토어가 "그런 상품은 없다" 고 분명히 답한 경우. 수집은 이것만 연속 실패로 세어 대상에서 뺀다(sync/missing-refs).
+ * retryable=false 와 따로 둔 이유: 응답 형식 오류도 재시도하지 않는데, 그걸 "없음" 으로 세면
+ * 스토어가 응답 모양을 바꾼 날 카탈로그 전체가 한 달 동안 갱신 대상에서 빠진다.
+ */
+export class NotFoundError extends AdapterError {
+  constructor(message: string, source: Source) {
+    super(message, source, false);
+    this.name = "NotFoundError";
+  }
+}
