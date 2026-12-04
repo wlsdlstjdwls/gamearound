@@ -368,6 +368,9 @@ export function indieEditPath(id: string): string {
 /** 고치기 화면의 이미지 판 id. 내 게임 관리 "다음에 할 일" 의 이미지 할 일이 이 판으로 바로 내린다(indie/ladder/next-actions) */
 export const INDIE_IMAGES_ANCHOR = "indie-images";
 
+/** 수정 화면의 소개 칸 자리. "다음에 할 일" 의 소개글과 링크 할 일이 이 자리를 화면 맨 위에 세운다(아래로 링크 칸이 이어진다) */
+export const INDIE_INTRO_ANCHOR = "indie-intro";
+
 /** 할 일 첨부 업로드 토큰 발급. 매장 사진과 같은 방식이다(관리자만 받는다) */
 /** 알림발송관리를 템플릿 하나로 발송 폼을 연 채 여는 주소 값(알림템플릿관리의 "이 템플릿으로 발송") */
 export const NOTIFY_COMPOSE_PARAM = "compose";

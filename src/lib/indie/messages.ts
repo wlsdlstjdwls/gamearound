@@ -350,7 +350,8 @@ export const INDIE_REVIEW_MESSAGES = {
   views: "조회",
   likes: "찜",
   pendingNotice: "운영진이 확인하고 있어요. 승인되면 모든 인디 게임, 명예의 전당, 슈퍼루키에 올라가요.",
-  rejectedNotice: "등록이 반려됐어요. 사유를 확인하고 수정해서 다시 신청해 주세요.",
+  /** 줄바꿈을 품는다 — 그리는 쪽은 whitespace-pre-line 이다(2026-12-04 사용자 문구) */
+  rejectedNotice: "등록이 반려되었습니다.\n사유를 확인하고 수정해서 다시 신청해 주세요.",
   reason: "반려 사유",
   resubmit: "다시 신청하기",
   /** 반려 사유를 바닥 시트로 여는 단추(components/indie/rejection-sheet) */

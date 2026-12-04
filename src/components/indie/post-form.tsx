@@ -42,7 +42,7 @@ import { FormChipRow } from "@/components/indie/form-chip-row";
 import { IndieLinkFields } from "@/components/indie/link-fields";
 import { FormStep } from "@/components/indie/form-step";
 import { RequiredMark } from "@/components/ui/required-mark";
-import { INDIE_IMAGES_ANCHOR } from "@/lib/routes";
+import { INDIE_IMAGES_ANCHOR, INDIE_INTRO_ANCHOR } from "@/lib/routes";
 import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { StageChips } from "@/components/indie/stage-chips";
 import { ToggleChip } from "@/components/indie/choice-chips";
@@ -228,7 +228,8 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
       </FormStep>
 
       <FormStep n={2} title={M.stepIntro}>
-        <div className="flex flex-col gap-1.5">
+        {/* 수정 화면은 "다음에 할 일" 의 소개글과 링크 할 일이 이 자리로 바로 내린다(INDIE_INTRO_ANCHOR, ladder/next-actions) */}
+        <div id={INDIE_INTRO_ANCHOR} className="flex scroll-mt-[calc(var(--header-h)+16px)] flex-col gap-1.5">
           <label htmlFor="indie-body" className={LABEL}>
             {M.bodyLabel}
             <RequiredMark>{M.requiredMark}</RequiredMark>

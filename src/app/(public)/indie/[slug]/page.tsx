@@ -131,7 +131,7 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
         </div>
       )}
       {canEdit && post.review !== "approved" && (
-        <div role="status" className={post.review === "rejected" ? "rounded-xl bg-danger-soft px-4 py-3 text-[13px] text-danger" : "rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn"}>
+        <div role="status" className={post.review === "rejected" ? "whitespace-pre-line rounded-xl bg-danger-soft px-4 py-3 text-[13px] text-danger" : "rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn"}>
           {post.review === "rejected" ? RV.rejectedNotice : RV.pendingNotice}
           {post.reviewReason && ` ${RV.reason}: ${post.reviewReason}`}
         </div>
