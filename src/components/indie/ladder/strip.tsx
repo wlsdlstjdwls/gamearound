@@ -6,13 +6,14 @@
 //   파랑 농도, 먹색 농도로 짙어지는 면은 걷었다 — 진한 면이 내 위치 색과 부딪혔고 사용자가 "아예 색 빼라고" 했다(같은 날).
 //   제목 옆 한 줄 설명이 이게 무엇인지 말한다(사용자 "이게 뭔지도 모르겠음").
 //   칸 아래 수치는 숫자를 크게 앞세우고 이름표를 그 밑에 작게 둔다(X-2, 같은 날) — 구분선 아래 오른쪽 끝에 두면 숫자가 안 읽혔다.
-//   내 게임이 선 칸은 브랜드 파랑으로 아이콘 동그라미를 꽉 채우고, 단계 이름과 "내 게임 위치" 딱지도 같은 색이다.
-//   칸 면은 칠하지 않는다 — 체리색 물든 면은 "별로"였고 색 면, 색 띠는 쓰지 않는다(전역 지시).
+//   내 게임이 선 칸(2026-12-04 사용자 "내 게임 위치 표기가 좀 약하다", 시안 7-3 + 배경 B8):
+//     아이콘은 흰 동그라미에 파랑 선과 후광(step-icon), "내 게임 위치" 딱지는 파랑으로 꽉 채운다. 단계 이름, 숫자는 검정 그대로다("파란색 도배" 금지).
+//     칸 면은 흰 판, 나머지 칸은 회색을 한 단 짙게 해서 밝기 차이로 띄운다 — 면에 파랑을 칠하지 않는다(체리색 물든 면은 "별로", 색 면, 색 띠 금지는 전역 지시).
 //   명예의 전당이 내 위치면 "최종 목표" 자리에 이 딱지가 선다. 로그아웃 화면과 다른 칸에는 색이 없다.
 // 걷은 것(같은 날): 칸 높이를 한 단씩 올린 계단("서로 높이는 왜 달라", "계단임?"), 진행 막대, 단계마다 다른 아이콘 색.
 // 화살표 글자는 쓰지 않는다(AGENTS 4장) — 화살 모양은 칸 자체의 생김새다.
 import { HeadLink, NewsHead } from "@/components/community/news-blocks";
-import { StepIcon } from "@/components/indie/ladder/step-icon";
+import { LADDER_GOAL_BADGE, LADDER_MINE_BADGE, StepIcon } from "@/components/indie/ladder/step-icon";
 import { cn } from "@/lib/cn";
 import { LADDER, LADDER_STEPS, type LadderStep } from "@/lib/indie/ladder";
 import { LADDER_MESSAGES as M } from "@/lib/indie/ladder-messages";
@@ -43,24 +44,24 @@ export function LadderStrip({ current, counts, showMore = true }: { current?: La
               aria-current={mine ? "step" : undefined}
               className={cn(
                 "enter-item relative flex min-w-0 flex-1 flex-col gap-2.5 rounded-[var(--radius-md)] px-4 py-4 shadow-hair",
-                "bg-[var(--ladder-face)]",
+                mine ? "bg-[var(--ladder-face-mine)]" : current ? "bg-[var(--ladder-face-rest)]" : "bg-[var(--ladder-face)]",
               )}
               style={stagger(i)}
             >
               <span className="flex items-center justify-between gap-2">
                 <StepIcon step={s.key} mine={mine} />
                 {mine ? (
-                  <span className="rounded-full bg-[var(--ladder-mine-soft)] px-2.5 py-0.5 text-[11.5px] font-bold text-[var(--ladder-mine-ink)]">
+                  <span className={LADDER_MINE_BADGE}>
                     {M.myPosition}
                   </span>
                 ) : top ? (
-                  <span className="rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold text-ink shadow-[0_0_0_1px_var(--line-strong)]">{M.stripGoal}</span>
+                  <span className={LADDER_GOAL_BADGE}>{M.stripGoal}</span>
                 ) : (
                   <span className="text-[11px] font-bold tracking-[0.04em] text-dim">{M.stepEn(i + 1)}</span>
                 )}
               </span>
               <span className="flex flex-col gap-0.5">
-                <span className={cn("text-[17px] font-extrabold tracking-[-0.02em]", mine ? "text-[var(--ladder-mine-ink)]" : "text-ink")}>{s.name}</span>
+                <span className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">{s.name}</span>
                 <span className="text-[12.5px] leading-snug text-mut">{s.short}</span>
               </span>
               {c && (

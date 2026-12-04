@@ -17,6 +17,7 @@ export function InvitePanel({
   body,
   primary,
   secondary,
+  solid = false,
   className,
 }: {
   icon: React.ReactNode;
@@ -26,12 +27,15 @@ export function InvitePanel({
   body: string;
   primary: { href: string; label: string };
   secondary?: { href: string; label: string };
+  /** 채운 파랑 판(성장 사다리 화면, 기획안 v0.3 화면 3 의 6번). 글자는 흰색, 주 단추는 옅은 파랑으로 뒤집는다 */
+  solid?: boolean;
   className?: string;
 }) {
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 rounded-[var(--radius-panel)] bg-acc-soft px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-7 sm:py-6",
+        "flex flex-col gap-4 rounded-[var(--radius-panel)] px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-7 sm:py-6",
+        solid ? "bg-acc" : "bg-acc-soft",
         className,
       )}
     >
@@ -40,9 +44,9 @@ export function InvitePanel({
           {icon}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
-          {eyebrow && <span className="text-[12.5px] font-bold text-acc">{eyebrow}</span>}
-          <h2 className="break-keep text-[16px] font-extrabold tracking-[-0.02em] text-ink sm:text-[18px]">{title}</h2>
-          <p className="break-keep text-[13.5px] leading-[1.5] text-mut sm:text-[14px]">{body}</p>
+          {eyebrow && <span className={cn("text-[12.5px] font-bold", solid ? "text-on-ink" : "text-acc")}>{eyebrow}</span>}
+          <h2 className={cn("break-keep text-[16px] font-extrabold tracking-[-0.02em] sm:text-[18px]", solid ? "text-on-ink" : "text-ink")}>{title}</h2>
+          <p className={cn("break-keep text-[13.5px] leading-[1.5] sm:text-[14px]", solid ? "text-on-ink/85" : "text-mut")}>{body}</p>
         </div>
       </div>
       <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto">
@@ -51,7 +55,7 @@ export function InvitePanel({
             {secondary.label}
           </Link>
         )}
-        <Link href={primary.href} className={buttonClass({ variant: "primary", size: "md", className: "flex-1 sm:flex-none" })}>
+        <Link href={primary.href} className={buttonClass({ variant: solid ? "tint" : "primary", size: "md", className: "flex-1 sm:flex-none" })}>
           {primary.label}
         </Link>
       </div>

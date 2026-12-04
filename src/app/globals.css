@@ -94,11 +94,17 @@
      흰 면은 "별로"였고, 파랑 농도, 먹색 농도로 짙어지는 면은 그 전에 걷었다. 칩 면(--surface-2)을 카드 쪽으로 덜어 다크에서도 한 단 위로 선다. */
   --ladder-face: color-mix(in oklab, var(--surface-2) 55%, var(--surface));
   --ladder-line: var(--line);
-  /* 내 게임이 선 칸은 브랜드 파랑으로 아이콘 동그라미, 단계 이름, 딱지만 찍는다(같은 날 4번). 칸 면은 칠하지 않는다 — 색 띠, 색 면 금지(전역 지시).
+  /* 내 게임이 선 칸은 브랜드 파랑을 아이콘 동그라미와 딱지에만 쓴다. 칸 면은 칠하지 않는다 — 색 띠, 색 면 금지(전역 지시).
      걷은 것: 체리색 물든 면, 먹색, 주황, 코랄, 장밋빛, 바이올렛, 모양만 바꾸는 표시(핀, 떠오르기). 면 위 흰 그림은 장식이라 대비를 따지지 않는다. */
   --ladder-mine: var(--acc);
-  --ladder-mine-ink: var(--acc);
   --ladder-mine-soft: var(--acc-soft);
+  /* 2026-12-04 사용자 "내 게임 위치 표기가 좀 약하다" — 시안 7-3 + 배경 B8 을 골랐다.
+     내 칸 면은 흰 판(--surface), 내 위치가 있을 때 나머지 칸은 회색을 한 단 짙게(--ladder-face-rest) 해서 밝기 차이로 내 칸을 띄운다(파랑을 더하지 않는다).
+     파랑은 아이콘 동그라미의 선과 후광, 꽉 찬 딱지 둘뿐이다 — 단계 이름, 숫자까지 파랑이던 7번은 "파란색 도배" 였다. 옅은 파랑 면(B3~B5)은 칸 면 칠하기라 고르지 않았다.
+     성장 사다리 화면(/lounge/ladder)의 단계 칸도 같은 면을 쓴다(같은 날 "스텝별 색상이 달라서, 노란색도 구리다" — 단계별 파랑, 금빛 면을 걷었다) */
+  --ladder-face-mine: var(--surface);
+  --ladder-face-rest: color-mix(in oklab, var(--surface-2) 70%, var(--surface-3));
+  --ladder-mine-halo: color-mix(in oklab, var(--acc) 30%, transparent);
   --danger-line: color-mix(in oklab, var(--danger) 30%, transparent);
   --ok-line: color-mix(in oklab, var(--ok) 28%, transparent);
   --overlay-blur: 4px;
