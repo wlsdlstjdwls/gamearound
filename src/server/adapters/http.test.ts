@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CRAWL_PROXY_URL_ENV, createHttpClient, crawlProxyUrl, headerPairs, isRetryableStatus, notFoundAs } from "./http";
+import { CRAWL_PROXY_URL_ENV, createHttpClient, crawlProxyUrl, errMsg, headerPairs, isRetryableStatus, notFoundAs } from "./http";
 import { curlArgs, splitCurlOutput } from "./curl";
 import { AdapterError, CRAWLER_USER_AGENT } from "./types";
 
@@ -206,5 +206,17 @@ describe("viaProxy", () => {
     expect(crawlProxyUrl()).toBeUndefined();
     vi.stubEnv(CRAWL_PROXY_URL_ENV, "http://proxy.test:8080");
     expect(crawlProxyUrl()).toBe("http://proxy.test:8080");
+  });
+});
+
+// 연결 단계 실패의 진짜 사유는 cause 에 있다 — "fetch failed" 만 남으면 차단인지 DNS 인지 못 가린다(루리웹 RSS)
+describe("errMsg", () => {
+  it("fetch failed 에 cause 의 코드와 문구를 붙인다", () => {
+    const cause = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
+    expect(errMsg(new TypeError("fetch failed", { cause }))).toBe("fetch failed (ECONNRESET: read ECONNRESET)");
+  });
+  it("cause 가 없거나 Error 가 아니면 원래 문구만", () => {
+    expect(errMsg(new Error("boom"))).toBe("boom");
+    expect(errMsg("문자열")).toBe("문자열");
   });
 });

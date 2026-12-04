@@ -92,7 +92,18 @@ export interface HttpClient {
   raw(url: string, opts?: RequestOptions): Promise<Response>;
 }
 
-const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/**
+ * 예외 → 로그 문구. Node fetch 는 연결 단계 실패를 전부 "fetch failed" 한 마디로 던지고 진짜 사유는 cause 에 둔다.
+ * cause 를 붙이는 이유(2026-12-04): 루리웹 RSS 가 한 달 내내 "fetch failed" 로만 남아 차단(연결 끊김)인지
+ * DNS, 인증서, 시간 초과인지 가릴 수 없었다. 코드(ECONNRESET 등)와 문구를 같이 남긴다.
+ */
+export function errMsg(e: unknown): string {
+  if (!(e instanceof Error)) return String(e);
+  const cause = e.cause;
+  if (!(cause instanceof Error)) return e.message;
+  const code = (cause as { code?: unknown }).code;
+  return `${e.message} (${typeof code === "string" ? `${code}: ` : ""}${cause.message})`;
+}
 
 function mergeHeaders(base: HeadersInit | undefined, accept: string, extra: HeadersInit | undefined): Headers {
   const h = new Headers(base);
