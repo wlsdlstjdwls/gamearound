@@ -70,6 +70,9 @@ export type IndieMineRowDto = {
   review: IndieReview;
   reviewReason: string | null;
   hasCover: boolean;
+  /** 올린 그림 수, 적은 링크 수 — 내 게임 관리 "다음에 할 일" 이 이미 한 일은 세우지 않는다(2026-12-04) */
+  imageCount: number;
+  linkCount: number;
   /** 첫 그림(대표). 등록현황, 등록 화면 줄이 작은 커버로 세운다(2026-10-28) */
   coverUrl: string | null;
   tagline: string;

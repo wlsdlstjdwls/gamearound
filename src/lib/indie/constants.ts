@@ -4,6 +4,9 @@
  * 개발 단계 순서. 거르기 칩과 폼 라디오가 이 순서로 선다 — 아직 먼 것부터 나온 것 순.
  * 앞서 해보기(early_access)는 2026-12-03 걷었다(사용자 "앞서 해보기 없애기로 했었음"). 이미 그 단계였던 글은 0122 가 옮겼고 DB enum 에서도 뺐다
  */
+/** 내 게임 관리 "다음에 할 일" 의 스크린샷 할 일 기준 — 이보다 적을 때만 할 일을 세운다(문구 "스크린샷 3장 이상 올리기") */
+export const NEXT_ACTION_IMAGES_MIN = 3;
+
 export const INDIE_STAGES = ["in_development", "demo", "released"] as const;
 
 /**

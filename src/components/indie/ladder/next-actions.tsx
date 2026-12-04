@@ -3,7 +3,9 @@
 // 반응은 다른 사람이 주는 것이라 약속할 수 없다(lib/indie/ladder 머리 주석과 같은 까닭).
 // 게임이 여럿이면 고른 게임(indie/mine/page 의 picked)으로 길을 낸다.
 // 공개 전(승인 대기, 반려, 숨김) 게임에도 선다 — 예전에는 공개 중일 때만 세워 오른쪽 칸이 텅 비어 보였다(2026-12-04 사용자 "비워져 보인다").
-//   공개 전에는 개발일지, 플레이테스트가 열려 있지 않아 고치기 화면에서 되는 일(이미지, 소개)과 피드백만 세우고, 반려면 다시 신청을 맨 위에 둔다.
+//   공개 전에는 개발일지, 플레이테스트가 열려 있지 않아 수정 화면에서 되는 일(이미지, 소개)과 피드백만 세우고, 반려면 다시 신청을 맨 위에 둔다.
+// 이미 한 일은 세우지 않는다(같은 날 사용자 "값이 없을 때만 뜨는 건가?"): 스크린샷은 NEXT_ACTION_IMAGES_MIN 장보다 적을 때, 소개글과 링크는 링크가 하나도 없을 때만.
+//   소개글은 등록할 때 반드시 채우는 칸이라 링크로만 가른다. 수정 화면에서는 고른 자리(#이미지, #소개)를 화면 맨 위에 세운다(ui/hash-scroll).
 import Link from "next/link";
 import { NewsHead, NEWS_BOX } from "@/components/community/news-blocks";
 import { cn } from "@/lib/cn";
@@ -12,26 +14,30 @@ import { TrendUpIcon } from "@/components/ui/icons";
 import { indieWritePath } from "@/lib/community/constants";
 import { stagger } from "@/lib/motion";
 import { NEXT_ACTION_MESSAGES as M } from "@/lib/indie/ladder-messages";
-import { indieEditPath, indiePlaytestPath, INDIE_IMAGES_ANCHOR, ROUTES } from "@/lib/routes";
+import { NEXT_ACTION_IMAGES_MIN } from "@/lib/indie/constants";
+import { indieEditPath, indiePlaytestPath, INDIE_IMAGES_ANCHOR, INDIE_INTRO_ANCHOR, ROUTES } from "@/lib/routes";
 
 type Row = { key: string; href: string; title: string; body: string; tag: string; up: boolean };
 
-export function NextActions({ post, live, rejected = false }: { post: { id: string; slug: string }; live: boolean; rejected?: boolean }) {
+export function NextActions({ post, live, rejected = false }: { post: { id: string; slug: string; imageCount: number; linkCount: number }; live: boolean; rejected?: boolean }) {
   const edit = indieEditPath(post.id);
   // 이미지 할 일은 고치기 화면의 이미지 판(INDIE_IMAGES_ANCHOR)으로 바로 내린다 — 위 머리를 지나 판을 찾지 않게
   const images = `${edit}#${INDIE_IMAGES_ANCHOR}`;
+  const intro = `${edit}#${INDIE_INTRO_ANCHOR}`;
+  const needImages = post.imageCount < NEXT_ACTION_IMAGES_MIN;
+  const needLinks = post.linkCount === 0;
   const P = M.prelive;
   const rows: Row[] = live
     ? [
         { key: "devlog", href: indieWritePath(post.slug), ...M.items.devlog },
         { key: "playtest", href: indiePlaytestPath(post.id), ...M.items.playtest },
-        { key: "images", href: images, ...M.items.images },
+        ...(needImages ? [{ key: "images", href: images, ...M.items.images }] : []),
         { key: "feedback", href: ROUTES.loungeQna, ...M.items.feedback },
       ]
     : [
         ...(rejected ? [{ key: "fix", href: edit, ...P.items.fix }] : []),
-        { key: "images", href: images, ...P.items.images },
-        { key: "intro", href: edit, ...P.items.intro },
+        ...(needImages ? [{ key: "images", href: images, ...P.items.images }] : []),
+        ...(needLinks ? [{ key: "intro", href: intro, ...P.items.intro }] : []),
         { key: "feedback", href: ROUTES.loungeQna, ...P.items.feedback },
       ];
   // 목업 05 그대로 한 줄씩 세로로 쌓고(오른쪽 좁은 칸), 아래에 이동 단추. 꼬리표의 위로 솟는 표시는 화살표 글자 대신 꺾쇠 그림이다
