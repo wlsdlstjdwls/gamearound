@@ -8,6 +8,7 @@ import { upload } from "@vercel/blob/client";
 import { useRef, useState, useTransition } from "react";
 import { resetAvatarAction, setAvatarAction } from "@/app/(user)/me/actions";
 import { setCrewProfileAction } from "@/app/(user)/me/dex/actions";
+import { useSession } from "@/components/auth/session-provider";
 import { CrewAvatar } from "@/components/crew/crew-avatar";
 import { ChipButton } from "@/components/ui/chip";
 import type { CrewCode } from "@/lib/crew/catalog";
@@ -27,6 +28,7 @@ export function AvatarEditor({ userId, name, initialUrl, crew }: { userId: strin
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const [preferCrew, setPreferCrew] = useState(crew?.preferCrew ?? false);
+  const { refresh: refreshHeader } = useSession();
   const showCrew = Boolean(crew && (preferCrew || !url));
 
   const choose = (next: boolean) => {
@@ -37,7 +39,10 @@ export function AvatarEditor({ userId, name, initialUrl, crew }: { userId: strin
       if (!r.ok) {
         setPreferCrew(!next);
         setError(r.error);
+        return;
       }
+      // 머리띠 원도 같은 값을 읽는다(/api/auth/me) — 다시 물어 맞춘다
+      void refreshHeader();
     });
   };
 

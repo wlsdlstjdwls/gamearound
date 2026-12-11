@@ -4,6 +4,7 @@
 // 누른 순간 화면이 먼저 바뀐다(규약 6장): 팩 열기는 뒷면 덱이, 프로필 정하기는 표시가 먼저 서고 실패하면 되돌린다.
 import { useState, useTransition } from "react";
 import { openPacksAction, pickPackAction, setCrewProfileAction, upgradeRareAction } from "@/app/(user)/me/dex/actions";
+import { useSession } from "@/components/auth/session-provider";
 import { CrewCard } from "@/components/crew/crew-card";
 import { DexBoard } from "@/components/crew/dex-board";
 import { PackReveal } from "@/components/crew/pack-reveal";
@@ -32,6 +33,8 @@ function dayLabel(iso: string, today: string): string {
 
 export function DexScreen({ initial }: { initial: DexDto }) {
   const toast = useToast();
+  // 머리띠의 팩 배지와 프로필 원은 /api/auth/me 값이라, 여기서 바뀌면 다시 물어 맞춘다(기다리지 않는다)
+  const { refresh: refreshHeader } = useSession();
   const [owned, setOwned] = useState<Owned>(() => new Map(initial.cards.map((c) => [c.code, { rare: c.rare }])));
   const [stars, setStars] = useState(initial.stars);
   const [packs, setPacks] = useState(initial.packs);
@@ -59,6 +62,7 @@ export function DexScreen({ initial }: { initial: DexDto }) {
       setOwned((o) => merge(o, res.data));
       setStars((s) => s + res.data.reduce((a, c) => a + c.stars, 0));
       setPacks((p) => Math.max(0, p - res.data.length));
+      void refreshHeader();
       setDaily((d) => Math.max(0, d - res.data.filter((c) => c.pack === "daily").length));
     });
   };
@@ -71,6 +75,7 @@ export function DexScreen({ initial }: { initial: DexDto }) {
       setStars((s) => s - CREW_PICK_COST + res.data.stars);
       setOwned((o) => merge(o, [res.data]));
       setReveal({ pending: 1, results: [res.data] });
+      void refreshHeader();
     });
 
   const upgrade = (code: CrewCode) =>
@@ -89,7 +94,9 @@ export function DexScreen({ initial }: { initial: DexDto }) {
       if (!res.ok) {
         setProfile(before);
         toast(res.error);
+        return;
       }
+      void refreshHeader();
     });
   };
 
