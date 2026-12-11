@@ -1,14 +1,31 @@
 // GET /api/auth/me — 헤더(SessionProvider)가 클라이언트에서 호출 (§5.2: 브라우저 fetch → Route Handler).
 // 루트 레이아웃에서 cookies()를 읽으면 홈의 풀 라우트 캐시(revalidate=3600)가 깨지므로 세션 표시는 이 엔드포인트로 분리한다.
 import { NextResponse } from "next/server";
-import { getCurrentUser, toPublicUser } from "@/server/services/users";
+import { resolveAvatar } from "@/lib/crew/avatar";
+import { countOpenablePacks, crewProfilesOf } from "@/server/services/crew";
+import { getCurrentUser, toPublicUser, type PublicUser, type UserRow } from "@/server/services/users";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * 머리띠 원(사진 | 캐릭터)과 열 수 있는 팩 수(도감, 2026-12-11). 도감 표를 못 읽어도 로그인 표시는 지킨다 —
+ * 그때는 두 값을 비워 보내고 머리띠는 사진이나 이름 첫 글자로 선다.
+ */
+async function withCrew(user: UserRow): Promise<PublicUser> {
+  const base = toPublicUser(user);
+  try {
+    const [crew, crewPacks] = await Promise.all([crewProfilesOf([user.id]), countOpenablePacks(user.id, Date.now())]);
+    return { ...base, avatar: resolveAvatar(user.avatarUrl, crew.get(user.id) ?? null), crewPacks };
+  } catch (e) {
+    console.error("[auth/me] 도감 값 읽기 실패:", e instanceof Error ? e.message : e);
+    return base;
+  }
+}
 
 export async function GET() {
   try {
     const user = await getCurrentUser();
-    return NextResponse.json({ user: user ? toPublicUser(user) : null }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ user: user ? await withCrew(user) : null }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     /*
      * DB 미연결 등 — **비로그인으로 내려보내지 않는다.**

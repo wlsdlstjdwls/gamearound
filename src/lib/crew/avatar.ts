@@ -8,6 +8,22 @@ export type AvatarDto = { kind: "photo"; url: string } | { kind: "crew"; code: C
 
 export type CrewProfile = { code: string | null; rare: boolean; preferCrew: boolean } | null;
 
+/** 머리띠처럼 도감 값을 아직 못 받은 자리: 받은 값이 있으면 그것, 없으면 사진, 사진도 없으면 null */
+export function menuAvatar(user: { avatar?: AvatarDto; avatarUrl: string | null }): AvatarDto {
+  if (user.avatar !== undefined) return user.avatar;
+  return user.avatarUrl ? { kind: "photo", url: user.avatarUrl } : null;
+}
+
+/**
+ * 질의 한 칸으로 받은 작성자 캐릭터("코드|앞세움|레어", services/community/columns 의 authorCrewSql)를 푼다.
+ * 글 목록 한 쪽 20줄이 질의 한 번에 끝나게 하위 질의 하나에 세 값을 이어 받는다. 모양이 틀리면 캐릭터 없음으로 본다.
+ */
+export function parseCrewField(v: string | null | undefined): CrewProfile {
+  if (!v) return null;
+  const [code, prefer, rare] = v.split("|");
+  return code ? { code, preferCrew: prefer === "1", rare: rare === "1" } : null;
+}
+
 export function resolveAvatar(photoUrl: string | null, crew: CrewProfile): AvatarDto {
   const card = crew?.code && isCrewCode(crew.code) ? { kind: "crew" as const, code: crew.code, rare: crew.rare } : null;
   if (card && crew?.preferCrew) return card;

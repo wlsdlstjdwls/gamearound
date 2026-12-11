@@ -17,6 +17,8 @@ export const ACCOUNT_LINKS: readonly AccountLink[] = [
   { key: "me", href: ROUTES.me, label: "내 활동" },
   { key: "wishlist", href: ROUTES.wishlist, label: WISHLIST_MESSAGES.title },
   { key: "alerts", href: ROUTES.alerts, label: "가격 알림" },
+  // 도감(2026-12-11, 기획서 7.2). 기획서 표 밖의 우리 화면이라 선 아래, 설정 앞에 선다. 열 수 있는 팩이 있으면 그리는 쪽이 숫자를 단다
+  { key: "dex", href: ROUTES.meDex, label: "도감" },
   { key: "settings", href: ROUTES.settings, label: "설정" },
   { key: "admin", href: ROUTES.admin, label: "관리자", adminOnly: true },
 ];

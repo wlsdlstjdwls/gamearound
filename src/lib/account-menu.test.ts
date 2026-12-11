@@ -8,6 +8,8 @@ describe("accountLinksFor", () => {
     expect(user.slice(0, ACCOUNT_PRIMARY_COUNT)).toEqual(["내 활동", "찜 목록", "가격 알림"]);
     expect(user).not.toContain("관리자");
     expect(accountLinksFor("admin").map((l) => l.label)).toContain("관리자");
+    // 도감은 기획서 셋 뒤, 설정 앞(로그아웃 선 아래 묶음의 첫 줄)
+    expect(user.slice(ACCOUNT_PRIMARY_COUNT, ACCOUNT_PRIMARY_COUNT + 2)).toEqual(["도감", "설정"]);
   });
 });
 

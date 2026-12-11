@@ -13,11 +13,9 @@ import { MENU_ITEM_CLASS, MENU_PANEL_CLASS, MENU_PANEL_RAIL_CLASS, type MenuPlac
 import { useSignOut } from "@/components/auth/use-sign-out";
 import { ChevronDownIcon, LogOutIcon, SpinnerIcon } from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
-
-function initialOf(user: PublicUser): string {
-  const src = user.displayName?.trim() || user.email;
-  return src.slice(0, 1).toUpperCase();
-}
+import { CrewAvatar } from "@/components/crew/crew-avatar";
+import { CrewCountBadge } from "@/components/crew/crew-count-badge";
+import { menuAvatar } from "@/lib/crew/avatar";
 
 /** compact: 아바타만 선다(관리자 기둥을 접었을 때 64px 띠) */
 export function UserMenu({ user, placement = "header", compact = false }: { user: PublicUser; placement?: MenuPlacement; compact?: boolean }) {
@@ -32,6 +30,7 @@ export function UserMenu({ user, placement = "header", compact = false }: { user
   const linkItem = (l: (typeof links)[number]) => (
     <Link key={l.key} href={l.href} role="menuitem" onClick={() => close(false)} className={MENU_ITEM_CLASS}>
       {l.label}
+      {l.key === "dex" && <CrewCountBadge count={user.crewPacks} />}
     </Link>
   );
 
@@ -49,10 +48,10 @@ export function UserMenu({ user, placement = "header", compact = false }: { user
           open ? "border-ink" : "border-line-strong hover:border-ink",
         )}
       >
-        <span aria-hidden className="flex h-[30px] w-[30px] items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-bold text-ink-2">
-          {/* 프로필 사진(내 활동에서 바꾼다). 없으면 이름 첫 글자 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="size-full object-cover" /> : initialOf(user)}
+        {/* 프로필 원: 사진, 도감 캐릭터, 이름 첫 글자 중 하나(lib/crew/avatar). 열 수 있는 팩이 있으면 오른쪽 위에 숫자 */}
+        <span aria-hidden className="relative">
+          <CrewAvatar avatar={menuAvatar(user)} name={user.displayName || user.email} className="size-[30px] text-[12px]" />
+          <CrewCountBadge count={user.crewPacks} floating />
         </span>
         {!compact && (
           <>

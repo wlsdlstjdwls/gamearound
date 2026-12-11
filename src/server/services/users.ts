@@ -1,4 +1,5 @@
 // users 서비스 — 자체 이메일/비밀번호 인증 (§6 개정). Server Action/Route Handler/Server Component에서 현재 사용자를 얻을 때 사용.
+import type { AvatarDto } from "@/lib/crew/avatar";
 import "server-only";
 import { cache } from "react";
 import { eq, sql } from "drizzle-orm";
@@ -14,8 +15,12 @@ import { readSessionToken, validateSessionToken } from "@/server/auth/session";
 import { dropCachedSessionsOfUser } from "@/server/auth/session-cache";
 
 export type UserRow = typeof users.$inferSelect;
-/** 클라이언트로 내려보내도 되는 최소 정보 (passwordHash 등 제외) */
-export type PublicUser = Pick<UserRow, "id" | "email" | "displayName" | "role" | "avatarUrl">;
+/**
+ * 클라이언트로 내려보내도 되는 최소 정보 (passwordHash 등 제외).
+ * avatar, crewPacks 는 /api/auth/me 만 채운다(도감, 2026-12-11): 머리띠 원에 캐릭터를 세우고 열 수 있는 팩 수를 배지로 단다.
+ * 세션 사본(Redis)에는 넣지 않는다 — 팩 수는 하루에도 몇 번씩 바뀌어 사본에 두면 늘 낡는다.
+ */
+export type PublicUser = Pick<UserRow, "id" | "email" | "displayName" | "role" | "avatarUrl"> & { avatar?: AvatarDto; crewPacks?: number };
 
 const ROLES: Role[] = ["user", "game_company", "seller", "admin"];
 export function toRole(v: unknown): Role {

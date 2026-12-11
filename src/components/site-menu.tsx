@@ -23,12 +23,17 @@ import { ThemeSwitch } from "@/components/theme-switch";
 import { THEME_SWITCH_ON } from "@/lib/theme";
 import { Clamp } from "@/components/ui/tooltip";
 import { Tag } from "@/components/ui/tag";
+import { CrewAvatar } from "@/components/crew/crew-avatar";
+import { CrewCountBadge } from "@/components/crew/crew-count-badge";
+import { CrewIcon } from "@/components/crew/crew-sprite";
+import { menuAvatar } from "@/lib/crew/avatar";
 
 const ICON_SIZE = 17;
 const LINK_ICON: Record<string, React.ReactNode> = {
   me: <UserIcon size={ICON_SIZE} />,
   wishlist: <HeartIcon size={ICON_SIZE} />,
   alerts: <BellIcon size={ICON_SIZE} />,
+  dex: <CrewIcon name="spark" className="size-3.5" />,
   settings: <SlidersIcon size={ICON_SIZE} />,
   admin: <ShieldIcon size={ICON_SIZE} />,
 };
@@ -36,7 +41,7 @@ const LINK_ICON: Record<string, React.ReactNode> = {
 const SHEET_TITLE = "사용자 메뉴";
 
 /** 한 줄. 터치 타깃은 줄 높이가 곧바로 맡는다 — 시트 안에서는 자리를 아낄 이유가 없다 */
-function Row({ link, current }: { link: AccountLink; current: boolean }) {
+function Row({ link, current, count }: { link: AccountLink; current: boolean; count?: number }) {
   return (
     <Link
       href={link.href}
@@ -52,6 +57,7 @@ function Row({ link, current }: { link: AccountLink; current: boolean }) {
         {LINK_ICON[link.key]}
       </span>
       {link.label}
+      {link.key === "dex" && <CrewCountBadge count={count} />}
     </Link>
   );
 }
@@ -78,10 +84,6 @@ function GuestBlock({ pathname }: { pathname: string }) {
   );
 }
 
-function initialOf(name: string): string {
-  return name.trim().slice(0, 1).toUpperCase();
-}
-
 export function SiteMenu() {
   const pathname = usePathname();
   const { user, status } = useSession();
@@ -105,12 +107,10 @@ export function SiteMenu() {
       label={
         <>
           {/* 로그인했으면 내 사진(없으면 이름 첫 글자), 아니면 사람 그림 — 머리띠 드롭다운 단추와 같은 말이다 */}
-          {user?.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatarUrl} alt="" className="size-full rounded-full object-cover" />
-          ) : user ? (
-            <span aria-hidden className="text-[13px] font-bold">
-              {initialOf(name)}
+          {user ? (
+            <span aria-hidden className="relative size-full">
+              <CrewAvatar avatar={menuAvatar(user)} name={name} className="size-full bg-transparent text-[13px]" />
+              <CrewCountBadge count={user.crewPacks} floating />
             </span>
           ) : (
             <UserIcon size={18} />
@@ -156,7 +156,7 @@ export function SiteMenu() {
               </div>
               <div className="flex flex-col gap-0.5 border-t border-line pt-3">
                 {links.slice(ACCOUNT_PRIMARY_COUNT).map((l) => (
-                  <Row key={l.key} link={l} current={isCurrent(l.href)} />
+                  <Row key={l.key} link={l} current={isCurrent(l.href)} count={user.crewPacks} />
                 ))}
                 {/* 좁은 화면은 머리띠에 테마 단추 자리가 없다 — 시트가 맡는다 */}
                 {THEME_SWITCH_ON && <ThemeSwitch withLabel />}
