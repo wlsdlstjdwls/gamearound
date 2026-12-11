@@ -21,6 +21,8 @@ export const ROUTES = {
   wishlist: "/wishlist",
   /** 내 활동(기획서 v2.0 S-24): 프로필 사진, 내가 쓴 글, 저장한 글 */
   me: "/me",
+  /** 도감(캐릭터 카드 뽑기, 2026-12-11 사용자 "도감으로 하자") */
+  meDex: "/me/dex",
   apiAvatarUpload: "/api/me/avatar/upload",
   /** 회사 로고 Blob 업로드 토큰(회사 관리 권한이 있는 사람만) */
   apiCompanyLogoUpload: "/api/companies/logo/upload",

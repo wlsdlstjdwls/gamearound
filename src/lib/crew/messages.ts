@@ -1,0 +1,71 @@
+// 도감 화면 문구. "-해요"체, "고치다" 계열 낱말을 쓰지 않는다(저장소 규약). 치환 자리는 {이름}.
+
+export const CREW_MESSAGES = {
+  title: "도감",
+  lead: "루멘티아의 모험가를 모아요. 팩을 열면 카드가 한 장 나와요.",
+  collected: "일반 {일반} / {전체} | 레어 {레어} / {전체}",
+  stars: "별 {별}개",
+  packsReady: "열 수 있는 팩 {개수}개",
+  packsSoon: "{날짜}까지 {개수}개",
+  dailyLeft: "오늘의 팩 {개수}개",
+  open: "팩 열기",
+  openAll: "모두 열기({개수}개)",
+  openingLabel: "팩을 여는 중이에요",
+  noPacks: "내일 오늘의 팩이 다시 와요. 찜한 게임이 할인하면 세일 팩도 받아요.",
+  pick: "고르는 팩 받기",
+  pickHint: "별 {비용}개로 종족과 계열을 골라 아직 없는 카드를 받아요.",
+  pickRace: "종족",
+  pickFamily: "계열",
+  pickDone: "그 종족과 계열은 이미 다 모았어요.",
+  pickConfirm: "별 {비용}개로 받기",
+  upgrade: "레어로 올리기(별 {비용}개)",
+  notEnoughStars: "별이 모자라요.",
+  setProfile: "프로필로 정하기",
+  isProfile: "지금 프로필이에요",
+  close: "닫기",
+  flip: "뒤집기",
+  flipLabel: "카드 뒤집기",
+  filterAll: "전체",
+  filterRare: "레어",
+  filterLabel: "계열로 거르기",
+  boardLabel: "도감 칸",
+  raceLabel: "종족 고르기",
+  raceAll: "모든 종족",
+  shownCount: "{개수}칸",
+  noRare: "아직 레어 카드가 없어요.",
+  viewCard: "{이름} 크게 보기",
+  summaryLabel: "모은 현황",
+  statNormal: "일반",
+  statRare: "레어",
+  statStars: "별",
+  statPacks: "열 수 있는 팩",
+  dayLabel: "{월}월 {일}일",
+  yearLabel: "{연}년 {날짜}",
+  skip: "건너뛰기",
+  next: "다음 카드",
+  done: "도감에 넣기",
+  unknown: "아직 못 만난 모험가",
+  outcome: {
+    new: "새 카드",
+    newRare: "새 카드 | 레어",
+    upgrade: "레어로 올랐어요",
+    dupe: "이미 있어요 | 별 {별}개",
+    rareDupe: "이미 있는 레어 | 별 {별}개",
+  },
+  failed: "잠시 뒤 다시 해 주세요.",
+  welcome: "첫 카드가 왔어요. 첫 방문 팩 {개수}개도 받았어요.",
+  // 프로필 고르기(/me)
+  avatarTitle: "프로필 그림",
+  avatarPhoto: "사진",
+  avatarCrew: "캐릭터",
+  avatarNoCrew: "도감에서 카드를 모으면 캐릭터로 정할 수 있어요.",
+  dexLink: "도감 보기",
+} as const;
+
+/**
+ * {이름} 자리를 채운다. lib/notify/template 의 fillVars 는 HTML 이스케이프를 해서 React 글자에 &amp; 가 보이고,
+ * lib/pricing 의 fillCopy 는 영문 이름만 받아서({절약금액} 은 저장 키가 영문이다) 한글 이름을 쓰는 여기와 맞지 않는다.
+ */
+export function fill(text: string, vars: Record<string, string | number>): string {
+  return text.replace(/\{([^{}\s]+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}

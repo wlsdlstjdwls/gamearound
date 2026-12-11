@@ -156,6 +156,24 @@
   --duration-fame-expand: 650ms;
   /* 펼치고 접을 때의 곡선. 양끝을 눌러 판이 미끄러지듯 떠나고 제자리에 사뿐히 앉는다(ease-out 만 쓰면 출발이 툭 튄다) */
   --ease-fame: cubic-bezier(0.65, 0, 0.25, 1);
+  /* 도감 카드(2026-12-11, components/crew/crew.css). 틀은 테마와 상관없이 늘 어둡다 — 카드는 화면 바탕이 아니라 손에 든 물건이다.
+     paper 는 기술, 능력치를 적는 종이 칸. 레어 빛줄기는 3.4초에 한 번 지나가고 반짝이는 픽셀은 1.8초에 한 번 깜빡인다(시안 값) */
+  --crew-frame: #1c2230;
+  --crew-frame-deep: #0f1320;
+  --crew-on-frame: #ffffff;
+  --crew-on-frame-dim: #9aa6bc;
+  --crew-on-frame-mut: #b8c2d4;
+  --crew-tag: #eef1f5;
+  --crew-paper: #f5f0e4;
+  --crew-paper-line: #e2d9c4;
+  --crew-paper-ink: #18202b;
+  --crew-paper-label: #7a6a4a;
+  --crew-paper-text: #4a4336;
+  --crew-paper-flavor: #6b604b;
+  --crew-silver: conic-gradient(from 210deg, #9aa3b0, #f2f5f9, #7d8796, #e6ebf1, #8e98a6, #f7f9fb, #9aa3b0);
+  --duration-crew-sweep: 3.4s;
+  --duration-crew-twinkle: 1.8s;
+  --duration-crew-flip: 520ms;
 
 
   /*
