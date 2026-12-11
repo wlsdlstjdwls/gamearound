@@ -17,6 +17,7 @@ import { readPageParam } from "@/lib/pagination";
 import { ROUTES } from "@/lib/routes";
 import { requireUserOrRedirect } from "@/server/auth/guards";
 import { listMyPosts, listMySavedPosts } from "@/server/services/community";
+import { crewChoiceOf } from "@/server/services/crew";
 
 export const metadata: Metadata = { title: M.title, robots: { index: false } };
 
@@ -38,7 +39,7 @@ export default async function MePage({ searchParams }: Props) {
   const rawTab = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab;
   const tab: Tab = rawTab === "saved" ? "saved" : "posts";
   const page = readPageParam(sp.page);
-  const result = tab === "saved" ? await listMySavedPosts(page) : await listMyPosts(page);
+  const [result, crew] = await Promise.all([tab === "saved" ? listMySavedPosts(page) : listMyPosts(page), crewChoiceOf(user.id)]);
   const name = user.displayName ?? user.email.split("@")[0];
 
   return (
@@ -47,7 +48,7 @@ export default async function MePage({ searchParams }: Props) {
     <Page gap={18}>
       <PageHead menuScreen title={M.title} />
       <section className="max-w-[var(--page-w-tight)] rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:p-5">
-        <AvatarEditor userId={user.id} name={name} initialUrl={user.avatarUrl} />
+        <AvatarEditor userId={user.id} name={name} initialUrl={user.avatarUrl} crew={crew} />
       </section>
       <NavPendingScope>
         <div role="group" aria-label={M.title} className="flex gap-1.5">

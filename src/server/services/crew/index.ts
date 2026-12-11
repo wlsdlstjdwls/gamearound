@@ -2,5 +2,5 @@
 export { readDex, ensureCrew, countOpenablePacks } from "@/server/services/crew/read";
 export { openPacks, openPick, upgradeRare, setCrewProfile, type PickOutcome, type UpgradeOutcome } from "@/server/services/crew/open";
 export { grantSalePack } from "@/server/services/crew/grant";
-export { avatarsOf, crewProfilesOf } from "@/server/services/crew/avatar";
+export { avatarsOf, crewChoiceOf, crewProfilesOf } from "@/server/services/crew/avatar";
 export type { DexDto, OpenedCardDto, OwnedCardDto, CrewActionResult } from "@/server/services/crew/dto";

@@ -3,6 +3,7 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { resolveAvatar, type AvatarDto, type CrewProfile } from "@/lib/crew/avatar";
+import { isCrewCode, type CrewCode } from "@/lib/crew/catalog";
 import { getDb } from "@/server/db/client";
 import { crewCards, crewWallets } from "@/server/db/schema-crew";
 
@@ -20,6 +21,12 @@ export async function crewProfilesOf(userIds: readonly string[]): Promise<Map<st
     console.error("[crew] 작성자 캐릭터 읽기 실패", e);
     return new Map();
   }
+}
+
+/** 한 회원의 프로필 카드(내 활동의 사진 | 캐릭터 고르기). 지갑이 없거나 코드가 목록에 없으면 null */
+export async function crewChoiceOf(userId: string): Promise<{ code: CrewCode; rare: boolean; preferCrew: boolean } | null> {
+  const p = (await crewProfilesOf([userId])).get(userId);
+  return p?.code && isCrewCode(p.code) ? { code: p.code, rare: p.rare, preferCrew: p.preferCrew } : null;
 }
 
 /** 회원들의 프로필 원. 사진 주소는 부르는 쪽이 이미 읽은 값을 넘긴다. */
