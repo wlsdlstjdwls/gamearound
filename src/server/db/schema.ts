@@ -1120,3 +1120,5 @@ export * from "./schema-search";
 export * from "./schema-system";
 // 목록 정렬용 게임별 집계(수집이 끝날 때 다시 쓴다)
 export * from "./schema-list-stats";
+// 도감(캐릭터 카드 뽑기, 2026-12-11). 회원이 가진 카드, 받은 팩, 별(schema-crew 머리 주석)
+export * from "./schema-crew";
