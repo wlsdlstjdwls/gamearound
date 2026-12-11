@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도감 카드 시안판 v2 (종족 3 × 클래스 4)</title>
+<!--
+  도감 카드 그림 시안 v2(기획_캐릭터카드_뽑기_도감_2026-12-11.md 12장 3번 "종족 3 × 클래스 4 시안 판").
+  v1 은 "귀여운데 허접하다"(2026-12-11 사용자). 이유: 몸 전체를 작게 그려 얼굴에 디테일이 없었고, 회색 한 톤과 같은 굵기 선이라 납작했고,
+  옷이 없어 클래스가 소품 하나로만 갈렸다. v2 는
+    - 상반신 구도(머리를 크게, 어깨에서 자른다). 카드와 작은 원이 같은 그림을 쓴다(fitin 프로필 캐릭터도 이 구도다)
+    - 무채색 세 단(바탕, 그늘, 깊은 그늘) + 하이라이트, 바깥선은 굵게 안쪽 선은 가늘게
+    - 눈 반짝임, 볼터치, 클래스마다 표정
+    - 클래스마다 옷(어깨 갑옷, 조끼, 스웨터, 트랙 재킷)과 머리 장식, 소품 하나만 색
+  그림 파일 없이 부품을 SVG 로 조합한다. 실제 구현도 같은 방식이다.
+  색 띠, 위쪽 색 줄은 쓰지 않는다(전역 규칙). 화면 토큰 값은 globals.css 밝은 테마에서 옮겼다.
+-->
+<style>
+  :root {
+    --bg: #fbfcfd; --surface: #ffffff; --surface-2: #eaeef4; --surface-3: #dfe5ee; --surface-4: #f8fafc;
+    --line: #dfe4ec; --line-strong: #cbd3df; --ink: #18202b; --ink-2: #333d4b; --dim: #5f6b7a; --dim-2: #8b95a1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 48px 0 6px; }
+  p.lead, p.note { color: var(--dim); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+
+  .grid { display: grid; grid-template-columns: 72px repeat(4, minmax(0, 1fr)); gap: 16px; align-items: center; }
+  .colhead { font-size: 13px; color: var(--dim); text-align: center; }
+  .colhead b { display: block; color: var(--ink); font-size: 14px; }
+  .rowhead { font-size: 14px; font-weight: 700; }
+
+  .card { position: relative; aspect-ratio: 5 / 7; background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 14px; padding: 10px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(24,32,43,.06), 0 6px 18px rgba(24,32,43,.06); }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--dim); }
+  .card .no { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .02em; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+  /* 그림 자리: 가운데가 밝은 둥근 빛 + 옅은 점 무늬. 계열을 색으로 가르지 않는다 */
+  .card .art { position: relative; flex: 1; margin: 8px 0; border-radius: 10px; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 38%, #ffffff 0 30%, rgba(255,255,255,0) 62%),
+      radial-gradient(rgba(139,149,161,.22) 1px, transparent 1.2px) 0 0 / 9px 9px,
+      #eef1f5;
+    display: flex; align-items: flex-end; justify-content: center; }
+  .card .art svg { width: 100%; height: auto; display: block; }
+  .card .name { font-size: 14px; font-weight: 800; text-align: center; letter-spacing: -.01em; }
+  .card .sub { font-size: 11px; color: var(--dim); text-align: center; margin-top: 2px; }
+
+  /* 레어: 은빛 홀로 테두리 결 + 지나가는 빛 한 줄기(기획 5.1). 꽉 찬 색면, 색 띠 없이 테두리 질감으로만 가른다 */
+  .card.rare { padding: 12px; border: 3px solid transparent; background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      conic-gradient(from 210deg, #c9ced6, #f4f6f9, #aab1bc, #eef1f5, #b7bec8, #f7f8fa, #c9ced6) border-box; }
+  .card.rare .art { background:
+      radial-gradient(circle at 50% 38%, #ffffff 0 30%, rgba(255,255,255,0) 62%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0) 0 9px, rgba(190,198,208,.28) 9px 10px),
+      #eef1f5; }
+  .card.rare::after { content: ""; position: absolute; inset: -40% -60%; pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.75) 50%, transparent 58%);
+    transform: translateX(-60%); animation: sweep 3.2s ease-in-out infinite; }
+  @keyframes sweep { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+  .badge.rare { background: var(--ink); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .card.rare::after { display: none; } }
+
+  .pair { display: grid; grid-template-columns: repeat(4, 200px); gap: 20px; }
+  .back { aspect-ratio: 5 / 7; border-radius: 14px; background: var(--ink); color: #fff; display: grid; place-items: center; text-align: center;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 10px 10px; }
+  .back .mark { font-size: 15px; font-weight: 800; letter-spacing: .08em; margin-top: 10px; }
+  .back .ring { width: 92px; height: 92px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); display: grid; place-items: center; margin: 0 auto; }
+
+  .avatars { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; }
+  .av { text-align: center; font-size: 12px; color: var(--dim); }
+  .av .circle { border-radius: 50%; background: #eef1f5; overflow: hidden; margin: 0 auto 6px; }
+  .av .circle svg { width: 100%; height: 100%; display: block; }
+  .post { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 340px; }
+  .post .who { font-size: 13px; font-weight: 600; } .post .when { font-size: 12px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>도감 카드 시안판 v2</h1>
+  <p class="lead">상반신 구도로 바꾸고 음영, 하이라이트, 표정, 클래스별 옷을 넣었어요. 몸과 옷은 무채색이고 색은 소품 하나와 볼터치에만 썼어요.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <h2>레어판 비교</h2>
+  <p class="note">같은 캐릭터의 일반판과 레어판이에요. 레어는 은빛 테두리 결, 지나가는 빛, 작은 "레어" 배지로만 갈라요.</p>
+  <div class="pair" id="pair"></div>
+
+  <h2>작은 원에서 보이는 모습</h2>
+  <p class="note">라운지 작성자 자리(30px, 40px)와 프로필(72px). 카드와 같은 그림을 얼굴 쪽으로 당겨 써요.</p>
+  <div class="avatars" id="avatars"></div>
+  <div style="height:16px"></div>
+  <div class="post" id="post"></div>
+</main>
+
+<script>
+/* ---------- 칠 ---------- */
+const C = { line: '#1f2733', base: '#f3f5f8', shade: '#dce1e8', deep: '#c2c9d3', cloth: '#d4d9e1', clothShade: '#b9c0cb', hi: '#ffffff', blush: '#f3b4ab' };
+const OUT = `stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+const IN = `stroke="${C.line}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
+let uid = 0;
+
+/* 그늘: 모양 안쪽, 오른쪽 아래에 깊은 둥근 면을 깐다(빛은 왼쪽 위) */
+function shaded(shape, fill, shadeFill, ox = 14, oy = 12, r = 40) {
+  const id = `c${++uid}`;
+  return `<clipPath id="${id}">${shape}</clipPath>
+    <g clip-path="url(#${id})">${shape.replace('/>', ` fill="${fill}"/>`)}
+      <circle cx="${50 + ox}" cy="${50 + oy}" r="${r}" fill="${shadeFill}" opacity=".9"/>
+      <g transform="translate(-3 -3)">${shape.replace('/>', ` fill="${fill}"/>`)}</g></g>`;
+}
+
+/* ---------- 종족 ----------
+   좌표: viewBox 0 0 100 100. 머리 가운데 근처 (50, 44). 어깨는 y 76 부터 아래로 잘린다. */
+const TORSO = '<path d="M14 104 C16 84 30 74 50 74 C70 74 84 84 86 104 Z"/>';
+const RACES = {
+  slime: {
+    name: '슬라임',
+    head: '<path d="M14 104 C12 70 24 24 50 22 C76 24 88 70 86 104 Z"/>',
+    torso: '<path d="M14 104 C12 70 24 24 50 22 C76 24 88 70 86 104 Z"/>',
+    back: '', front: `<ellipse cx="36" cy="38" rx="6" ry="9" fill="#fff" transform="rotate(25 36 38)"/><circle cx="31" cy="50" r="2.4" fill="#fff"/>`,
+    eyes: [41, 59], eyeY: 58, mouthY: 68, top: 22, half: 22, bandY: 38, cheekY: 65, eye: 'round', clothTop: 84,
+  },
+  goblin: {
+    name: '고블린',
+    head: '<path d="M50 22 C64 22 73 32 73 46 C73 60 63 68 50 68 C37 68 27 60 27 46 C27 32 36 22 50 22 Z"/>',
+    torso: TORSO,
+    back: `<path d="M30 42 L6 30 Q10 44 30 54 Z" fill="${C.base}" ${OUT}/><path d="M28 44 L13 37 Q16 45 28 51" fill="${C.shade}"/>
+           <path d="M70 42 L94 30 Q90 44 70 54 Z" fill="${C.base}" ${OUT}/><path d="M72 44 L87 37 Q84 45 72 51" fill="${C.shade}"/>
+           <path d="M43 66 h14 v10 h-14 Z" fill="${C.shade}" ${IN}/>`,
+    front: `<path d="M48 51 q2 4 4 0" fill="none" ${IN}/><path d="M36 30 q4 -4 9 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    eyes: [42, 58], eyeY: 46, mouthY: 57, top: 22, half: 23, bandY: 31, cheekY: 53, eye: 'round', clothTop: 74,
+  },
+  robot: {
+    name: '로봇',
+    head: '<rect x="25" y="22" width="50" height="44" rx="12"/>',
+    torso: TORSO,
+    back: `<path d="M50 22 V12" ${OUT}/><circle cx="50" cy="9" r="4.5" fill="${C.deep}" ${OUT}/>
+           <rect x="20" y="36" width="6" height="14" rx="3" fill="${C.deep}" ${OUT}/><rect x="74" y="36" width="6" height="14" rx="3" fill="${C.deep}" ${OUT}/>
+           <path d="M42 64 h16 v12 h-16 Z" fill="${C.deep}" ${IN}/><path d="M42 69 h16 M42 73 h16" ${IN}/>`,
+    front: `<rect x="31" y="31" width="38" height="24" rx="8" fill="#2a3340" ${IN}/><path d="M35 35 q4 -2 9 -2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>`,
+    eyes: [42, 58], eyeY: 43, mouthY: 50, top: 22, half: 25, bandY: 28, cheekY: 51, eye: 'led', clothTop: 74,
+  },
+};
+
+function eyes(r, mood) {
+  const [lx, rx] = r.eyes, y = r.eyeY;
+  if (r.eye === 'led') {
+    const led = (x) => mood === 'grin'
+      ? `<path d="M${x - 4} ${y + 1} q4 -5 8 0" fill="none" stroke="#9fe0ff" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<rect x="${x - 3.5}" y="${y - 4}" width="7" height="8" rx="2.5" fill="#9fe0ff"/><rect x="${x - 2}" y="${y - 3}" width="2" height="2" fill="#fff"/>`;
+    const mouth = mood === 'open' ? `<rect x="46" y="${r.mouthY - 1}" width="8" height="3" rx="1.5" fill="#9fe0ff"/>`
+      : `<path d="M45 ${r.mouthY} q5 3 10 0" fill="none" stroke="#9fe0ff" stroke-width="1.8" stroke-linecap="round"/>`;
+    return led(lx) + led(rx) + mouth;
+  }
+  const eye = (x) => mood === 'grin'
+    ? `<path d="M${x - 4} ${y + 1} q4 -5 8 0" fill="none" ${OUT}/>`
+    : `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="4.4" fill="${C.line}"/><circle cx="${x - 1.2}" cy="${y - 1.6}" r="1.3" fill="#fff"/><circle cx="${x + 1.3}" cy="${y + 1.6}" r=".6" fill="#fff"/>`;
+  const brows = mood === 'brave' ? `<path d="M${lx - 5} ${y - 9} l8 3 M${rx + 5} ${y - 9} l-8 3" ${IN} stroke-width="2.2"/>` : '';
+  const m = r.mouthY;
+  const mouth = mood === 'open'
+    ? `<path d="M45 ${m - 1} q5 0 10 0 q0 6 -5 6 q-5 0 -5 -6 Z" fill="#7a3b3b" ${IN}/><path d="M47.5 ${m + 3} q2.5 -2 5 0" fill="#f08a8a"/>`
+    : mood === 'grin'
+    ? `<path d="M44 ${m - 1} q6 6 12 0" fill="#fff" ${IN}/><path d="M50 ${m - 1} v3" ${IN}/>`
+    : `<path d="M46 ${m} q4 3.5 8 0" fill="none" ${IN} stroke-width="2"/>`;
+  return eye(lx) + eye(rx) + brows + mouth;
+}
+
+function cheeks(r) {
+  const [lx, rx] = r.eyes;
+  return `<ellipse cx="${lx - 5}" cy="${r.cheekY}" rx="4.5" ry="2.6" fill="${C.blush}" opacity=".75"/>
+          <ellipse cx="${rx + 5}" cy="${r.cheekY}" rx="4.5" ry="2.6" fill="${C.blush}" opacity=".75"/>`;
+}
+
+/* ---------- 클래스: 옷(무채색), 머리 장식(무채색), 소품(색 하나) ---------- */
+const CLASSES = {
+  warrior: {
+    name: '전사', family: '모험', color: '#d24b43', mood: 'brave', motto: '앞장서는',
+    cloth: (r) => `<path d="M10 ${r.clothTop + 8} Q22 ${r.clothTop - 6} 36 ${r.clothTop + 2} L34 ${r.clothTop + 16} Q20 ${r.clothTop + 14} 10 ${r.clothTop + 22} Z" fill="${C.deep}" ${OUT}/>
+                   <path d="M90 ${r.clothTop + 8} Q78 ${r.clothTop - 6} 64 ${r.clothTop + 2} L66 ${r.clothTop + 16} Q80 ${r.clothTop + 14} 90 ${r.clothTop + 22} Z" fill="${C.deep}" ${OUT}/>
+                   <circle cx="22" cy="${r.clothTop + 8}" r="1.6" fill="${C.line}"/><circle cx="78" cy="${r.clothTop + 8}" r="1.6" fill="${C.line}"/>
+                   <path d="M36 ${r.clothTop + 4} Q50 ${r.clothTop + 12} 64 ${r.clothTop + 4}" fill="none" ${IN}/>`,
+    head: (r) => { const t = r.top, w = r.half + 3;
+      return `<path d="M${50 - w} ${t + 16} Q${50 - w} ${t - 10} 50 ${t - 10} Q${50 + w} ${t - 10} ${50 + w} ${t + 16} Z" fill="${C.deep}" ${OUT}/>
+              <path d="M${50 - w + 4} ${t + 6} Q50 ${t - 6} ${50 + w - 4} ${t + 6}" fill="none" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+              <path d="M${50 - w} ${t + 16} H${50 + w}" ${OUT}/><path d="M50 ${t - 10} V${t + 16}" ${IN}/>
+              <path d="M${50 + w - 2} ${t + 2} q12 -10 8 -22 q-6 8 -12 10" fill="${C.cloth}" ${IN}/>`; },
+    prop: (c) => `<g transform="translate(76 86) rotate(-8)">
+        <path d="M-13 -15 h26 v13 q0 13 -13 20 q-13 -7 -13 -20 Z" fill="${c}" ${OUT}/>
+        <path d="M-9 -11 h18 v9 q0 9 -9 14 q-9 -5 -9 -14 Z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/>
+        <path d="M0 -10 v18 M-7 -3 h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`,
+  },
+  saleHunter: {
+    name: '세일 헌터', family: '세일', color: '#e5892a', mood: 'grin', motto: '최저가만 노리는',
+    cloth: (r) => `<path d="M14 104 L22 ${r.clothTop + 2} L40 ${r.clothTop + 2} L46 104 Z M86 104 L78 ${r.clothTop + 2} L60 ${r.clothTop + 2} L54 104 Z" fill="${C.cloth}" ${OUT}/>
+                   <path d="M62 ${r.clothTop + 12} h12 v8 h-12 Z" fill="${C.clothShade}" ${IN}/><path d="M62 ${r.clothTop + 12} h12" ${IN}/>
+                   <path d="M26 ${r.clothTop + 10} h10 M25 ${r.clothTop + 16} h10" ${IN}/>`,
+    head: (r) => { const t = r.top, w = r.half + 1;
+      return `<path d="M${50 - w} ${t + 12} Q${50 - w} ${t - 9} 50 ${t - 9} Q${50 + w} ${t - 9} ${50 + w} ${t + 12} Z" fill="${C.cloth}" ${OUT}/>
+              <path d="M${50 + w - 6} ${t + 12} Q${50 + w + 14} ${t + 8} ${50 + w + 20} ${t + 15} Q${50 + w + 6} ${t + 17} ${50 - w} ${t + 14}" fill="${C.clothShade}" ${OUT}/>
+              <circle cx="50" cy="${t - 9}" r="2.6" fill="${C.line}"/><path d="M50 ${t - 7} V${t + 11}" ${IN} opacity=".5"/>`; },
+    prop: (c) => `<g transform="translate(74 86) rotate(-16)">
+        <path d="M-15 -11 h20 l10 11 l-10 11 h-20 Z" fill="${c}" ${OUT}/>
+        <circle cx="5" cy="0" r="2.4" fill="#fff" ${IN}/>
+        <text x="-5" y="5" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">%</text>
+        <path d="M7 0 q8 -14 0 -22" fill="none" ${IN}/></g>`,
+  },
+  guideMaster: {
+    name: '공략 장인', family: '라운지', color: '#3b6fd8', mood: 'smile', motto: '모르는 게 없는',
+    cloth: (r) => `<path d="M14 104 C16 ${r.clothTop + 10} 30 ${r.clothTop} 50 ${r.clothTop} C70 ${r.clothTop} 84 ${r.clothTop + 10} 86 104 Z" fill="${C.cloth}" ${OUT}/>
+                   <path d="M38 ${r.clothTop + 1} L50 ${r.clothTop + 16} L62 ${r.clothTop + 1}" fill="#fff" ${IN}/>
+                   <path d="M20 ${r.clothTop + 18} q4 -2 8 0 M72 ${r.clothTop + 18} q4 -2 8 0 M18 ${r.clothTop + 24} q4 -2 8 0" fill="none" ${IN} opacity=".5"/>`,
+    head: (r) => { const [lx, rx] = r.eyes, y = r.eyeY;
+      return `<circle cx="${lx}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${OUT} stroke-width="2"/>
+              <circle cx="${rx}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${OUT} stroke-width="2"/>
+              <path d="M${lx + 7.5} ${y} H${rx - 7.5}" ${OUT} stroke-width="2"/>
+              <path d="M${lx - 4} ${y - 4} l3 -2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`; },
+    prop: (c) => `<g transform="translate(74 88) rotate(-6)">
+        <path d="M-19 -12 q9 -5 19 0 v22 q-9 -5 -19 0 Z M0 -12 q9 -5 19 0 v22 q-9 -5 -19 0 Z" fill="#fff" ${OUT}/>
+        <path d="M-21 -9 v23 q10.5 -5 21 0 q10.5 -5 21 0 v-23" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M-14 -6 h10 M-14 -1 h10 M-14 4 h7 M4 -6 h10 M4 -1 h10" stroke="#8b95a1" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M12 -12 v10 l3 -2 l3 2 v-10" fill="${c}"/></g>`,
+  },
+  speedrunner: {
+    name: '스피드러너', family: '인디', color: '#2f9e5b', mood: 'open', motto: '1초도 아까운',
+    cloth: (r) => `<path d="M14 104 C16 ${r.clothTop + 10} 30 ${r.clothTop} 50 ${r.clothTop} C70 ${r.clothTop} 84 ${r.clothTop + 10} 86 104 Z" fill="${C.cloth}" ${OUT}/>
+                   <path d="M40 ${r.clothTop - 2} L40 ${r.clothTop + 6} L50 ${r.clothTop + 10} L60 ${r.clothTop + 6} L60 ${r.clothTop - 2}" fill="${C.clothShade}" ${IN}/>
+                   <path d="M50 ${r.clothTop + 10} V104" ${IN}/><rect x="48" y="${r.clothTop + 14}" width="4" height="6" rx="1" fill="${C.line}"/>
+                   <path d="M22 ${r.clothTop + 8} L18 104 M78 ${r.clothTop + 8} L82 104" stroke="#fff" stroke-width="3"/>`,
+    head: (r) => { const y = r.bandY, w = r.half + 2;
+      return `<path d="M${50 - w} ${y - 3} Q50 ${y - 7} ${50 + w} ${y - 3} L${50 + w} ${y + 4} Q50 ${y} ${50 - w} ${y + 4} Z" fill="${C.line}"/>
+              <path d="M${50 - w + 1} ${y} q-12 -8 -16 -2 q8 2 16 6 q-10 2 -14 10 q10 -2 16 -10" fill="${C.line}"/>
+              <path d="M${50 - w + 6} ${y - 2} h10" stroke="#fff" stroke-width="1.4" opacity=".5" stroke-linecap="round"/>`; },
+    prop: (c) => `<g transform="translate(75 87)">
+        <path d="M0 -17 v-4 M-5 -23 h10" ${OUT}/><path d="M11 -12 l4 -4" ${OUT}/>
+        <circle cx="0" cy="0" r="15" fill="#fff" stroke="${c}" stroke-width="4.4"/>
+        <circle cx="0" cy="0" r="15" fill="none" ${IN} stroke-width="1.2" opacity=".5"/>
+        <path d="M0 -10 v2 M10 0 h-2 M0 10 v-2 M-10 0 h2" ${IN}/>
+        <path d="M0 0 V-8 M0 0 l5 4" ${OUT} stroke-width="2.2"/><circle r="1.6" fill="${C.line}"/></g>`,
+  },
+};
+
+/* 한 장 그리기. avatar 면 얼굴 쪽으로 당긴 viewBox(작은 원에서 얼굴이 읽히게) */
+function characterSvg(raceKey, classKey, avatar = false) {
+  const r = RACES[raceKey], c = CLASSES[classKey];
+  const view = avatar ? '12 10 76 76' : '0 0 100 100';
+  const torso = r.torso === r.head ? '' : shaded(r.torso, C.base, C.shade, 10, 44, 34) + r.torso.replace('/>', ` fill="none" ${OUT}/>`);
+  const head = shaded(r.head, C.base, C.shade, 16, 8, 38) + r.head.replace('/>', ` fill="none" ${OUT}/>`);
+  // 슬라임은 머리와 몸이 한 덩어리라, 옷을 몸 모양 안에만 그린다
+  const clothId = `k${++uid}`;
+  const cloth = `<clipPath id="${clothId}">${r.torso}</clipPath><g clip-path="url(#${clothId})">${c.cloth(r)}</g>`;
+  return `<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name} ${r.name}">
+    ${r.back}${torso}${r.torso === r.head ? head + cloth : cloth + head}
+    ${r.torso === r.head ? r.head.replace('/>', ` fill="none" ${OUT}/>`) : ''}
+    ${r.front}${cheeks(r)}${eyes(r, c.mood)}${c.head(r)}${c.prop(c.color)}</svg>`;
+}
+
+function card(raceKey, classKey, no, rare = false) {
+  const r = RACES[raceKey], c = CLASSES[classKey];
+  return `<div class="card${rare ? ' rare' : ''}">
+    <div class="meta"><span class="no">No.${String(no).padStart(3, '0')}</span>
+      <span class="badge${rare ? ' rare' : ''}">${rare ? '레어' : c.family}</span></div>
+    <div class="art">${characterSvg(raceKey, classKey)}</div>
+    <div class="name">${c.name} ${r.name}</div><div class="sub">${c.motto} ${r.name}</div></div>`;
+}
+
+/* ---------- 판 그리기 ---------- */
+const raceKeys = ['slime', 'goblin', 'robot'];
+const classKeys = ['warrior', 'saleHunter', 'guideMaster', 'speedrunner'];
+let html = '<div></div>' + classKeys.map((k) => `<div class="colhead"><b>${CLASSES[k].name}</b>${CLASSES[k].family} 계열</div>`).join('');
+raceKeys.forEach((rk, i) => {
+  html += `<div class="rowhead">${RACES[rk].name}</div>`;
+  classKeys.forEach((ck, j) => { html += card(rk, ck, i * 16 + j * 4 + 1); });
+});
+document.getElementById('grid').innerHTML = html;
+
+const backSvg = `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 20 h20 l-4 8 h-12 Z"/><rect x="18" y="28" width="12" height="14" rx="2"/><path d="M24 4 v6 M12 8 l3 5 M36 8 l-3 5"/></svg>`;
+document.getElementById('pair').innerHTML =
+  card('slime', 'saleHunter', 5) + card('slime', 'saleHunter', 5, true) + card('robot', 'speedrunner', 45, true) +
+  `<div class="back"><div><div class="ring">${backSvg}</div><div class="mark">손전등 도감</div></div></div>`;
+
+document.getElementById('avatars').innerHTML = [30, 40, 72].flatMap((size) =>
+  [['goblin', 'warrior'], ['robot', 'guideMaster'], ['slime', 'speedrunner']].map(([rk, ck]) =>
+    `<div class="av"><div class="circle" style="width:${size}px;height:${size}px">${characterSvg(rk, ck, true)}</div>${size}px</div>`)).join('');
+
+document.getElementById('post').innerHTML =
+  `<div class="av"><div class="circle" style="width:40px;height:40px;margin:0">${characterSvg('goblin', 'saleHunter', true)}</div></div>
+   <div><div class="who">최저가요정</div><div class="when">라운지 | 3분 전</div></div>`;
+</script>
+</body>
+</html>

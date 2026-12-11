@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도감 카드 픽셀 시안판 (종족 3 × 클래스 4)</title>
+<!--
+  도감 카드 픽셀 아트 시안(2026-12-11 사용자 "A로 가보자": 선 그림 시안 v1~v3 가 "허접하다 / 부담스럽다"를 오가서 픽셀 아트로 바꿨다).
+  왜 픽셀인가: 좌표로 짠 선 그림은 일러스트 수준에 못 미쳐 클립아트처럼 보였다. 픽셀 아트는 단순함이 장르 문법이라 의도한 모양으로 읽히고,
+    게임 사이트와 어울리고, 30px 원에서도 또렷하다.
+  그리는 법(실제 구현도 같은 방식으로 간다):
+    1) 32 × 32 격자에 부품을 "재료"로 칠한다(종족 몸, 옷, 모자, 소품). 소품, 모자는 둘레 1칸을 외곽선으로 먼저 깔아 몸과 갈린다.
+    2) 규칙으로 외곽선과 명암을 넣는다 — 빈칸이 칠한 칸과 닿으면 외곽선, 오른쪽이나 아래가 비거나 다른 재료면 그늘, 위가 비면 밝은 칸.
+    3) 눈, 입, 볼, 무늬 같은 얼굴 디테일은 명암 뒤에 그대로 찍는다.
+  그림 파일은 없다. 서버는 코드(종족키:클래스키)만 다룬다.
+  카드 틀: 어두운 게임 카드. 색 띠, 위쪽 색 줄은 쓰지 않는다(전역 규칙). 계열은 작은 배지 글자로만 가른다.
+-->
+<style>
+  :root { --bg: #fbfcfd; --ink: #18202b; --dim: #5f6b7a; --line: #dfe4ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 48px 0 6px; }
+  p.lead, p.note { color: var(--dim); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+
+  .grid { display: grid; grid-template-columns: 64px repeat(4, minmax(0, 1fr)); gap: 16px; align-items: center; }
+  .colhead { font-size: 13px; color: var(--dim); text-align: center; }
+  .colhead b { display: block; color: var(--ink); font-size: 14px; }
+  .rowhead { font-size: 14px; font-weight: 700; }
+
+  /* 게임 카드: 어두운 판 + 안쪽 그림 창. 그림 창은 가운데가 밝은 빛과 바닥 그림자만 둔다 */
+  .card { position: relative; aspect-ratio: 5 / 7; border-radius: 14px; padding: 9px; display: flex; flex-direction: column;
+    background: #1c2230; border: 1px solid #2e3648; overflow: hidden; color: #e8edf5; }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .card .no { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: #9aa6bc; letter-spacing: .04em; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #2c3446; color: #c8d1df; }
+  .card .art { position: relative; flex: 1; margin: 7px 0 8px; border-radius: 9px; overflow: hidden; display: grid; place-items: end center;
+    background: radial-gradient(ellipse at 50% 42%, #46526e 0%, #2f384d 48%, #252c3d 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+  .card .art::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 7%; height: 7%; border-radius: 50%; background: rgba(0,0,0,.28); }
+  .card .art svg { position: relative; width: 84%; height: auto; display: block; margin-bottom: 4%; }
+  .card .name { font-size: 14px; font-weight: 800; text-align: center; color: #fff; }
+  .card .sub { font-size: 11px; color: #9aa6bc; text-align: center; margin-top: 2px; }
+  svg.px { shape-rendering: crispEdges; image-rendering: pixelated; }
+
+  /* 레어: 은빛 홀로 테두리 + 그림 창에 반짝이는 픽셀 몇 개 + 지나가는 빛(기획 5.1). 색 띠, 꽉 찬 색면 없음 */
+  .card.rare { border: 0; padding: 11px; background:
+      linear-gradient(#1c2230, #1c2230) padding-box,
+      conic-gradient(from 210deg, #9aa3b0, #f2f5f9, #7d8796, #e6ebf1, #8e98a6, #f7f9fb, #9aa3b0) border-box;
+    border: 3px solid transparent; }
+  .card.rare .art { background: radial-gradient(ellipse at 50% 42%, #5b6886 0%, #384260 50%, #262d40 100%); }
+  .spark { position: absolute; width: 4px; height: 4px; background: #fff; animation: tw 1.8s steps(2, end) infinite; }
+  @keyframes tw { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  .card.rare::after { content: ""; position: absolute; inset: -40% -60%; pointer-events: none;
+    background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.22) 50%, transparent 56%);
+    transform: translateX(-60%); animation: sweep 3.4s ease-in-out infinite; }
+  @keyframes sweep { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+  .badge.rare { background: #eef1f5; color: #1c2230; }
+  @media (prefers-reduced-motion: reduce) { .card.rare::after, .spark { animation: none; } }
+
+  .pair { display: grid; grid-template-columns: repeat(4, 200px); gap: 20px; }
+  .back { aspect-ratio: 5 / 7; border-radius: 14px; background: #1c2230; border: 1px solid #2e3648; display: grid; place-items: center; text-align: center; color: #e8edf5;
+    background-image: linear-gradient(45deg, rgba(255,255,255,.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.03) 75%),
+                      linear-gradient(45deg, rgba(255,255,255,.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.03) 75%);
+    background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+  .back .mark { font-size: 14px; font-weight: 800; letter-spacing: .1em; margin-top: 12px; }
+
+  .avatars { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; }
+  .av { text-align: center; font-size: 12px; color: var(--dim); }
+  .av .circle { border-radius: 50%; background: #2f384d; overflow: hidden; margin: 0 auto 6px; }
+  .av .circle svg { width: 100%; height: 100%; display: block; }
+  .post { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 340px; }
+  .post .who { font-size: 13px; font-weight: 600; } .post .when { font-size: 12px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>도감 카드 픽셀 시안판</h1>
+  <p class="lead">32 × 32 픽셀 캐릭터예요. 종족 3(고블린, 슬라임, 로봇) × 클래스 4(전사, 세일 헌터, 공략 장인, 스피드러너).
+    외곽선과 명암은 규칙이 넣어서, 192종 모두 같은 품질로 나와요.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <h2>레어판 비교</h2>
+  <p class="note">같은 캐릭터의 일반판과 레어판이에요. 레어는 은빛 테두리, 반짝이는 픽셀, 지나가는 빛, "레어" 배지로 갈라요.</p>
+  <div class="pair" id="pair"></div>
+
+  <h2>작은 원에서 보이는 모습</h2>
+  <p class="note">라운지 작성자 자리(30px, 40px)와 프로필(72px). 같은 그림의 머리 쪽만 잘라 써요.</p>
+  <div class="avatars" id="avatars"></div>
+  <div style="height:16px"></div>
+  <div class="post" id="post"></div>
+</main>
+
+<script>
+/* ================= 재료(바탕, 그늘, 밝은 칸) ================= */
+const OUTLINE = '#161b26';
+const MAT = {
+  ol:      ['#161b26', '#161b26', '#161b26'],
+  gob:     ['#7cc96a', '#4f9a49', '#a8e08f'],
+  slime:   ['#5ec8e8', '#2f8fb8', '#a6ecff'],
+  bot:     ['#b9c3cf', '#7f8c9c', '#e3e9ef'],
+  screen:  ['#20323f', '#20323f', '#20323f'],
+  metal:   ['#a9b4c2', '#6e7b8c', '#dde3ea'],
+  blade:   ['#e6ecf2', '#9aa6b4', '#ffffff'],
+  gold:    ['#f2c14e', '#c58f22', '#ffe39a'],
+  leather: ['#9b6a43', '#6b4529', '#c18c5f'],
+  red:     ['#e0534a', '#a8322b', '#ff8a7a'],
+  orange:  ['#f08a32', '#b8601a', '#ffb36b'],
+  vest:    ['#c9a46a', '#977645', '#e6c58f'],
+  shirt:   ['#eef1f5', '#c3cad4', '#ffffff'],
+  navy:    ['#3a4677', '#252d52', '#56649c'],
+  robe:    ['#4a78d6', '#2f54a3', '#7aa0ee'],
+  book:    ['#8a4b3a', '#5e3024', '#b06a55'],
+  green:   ['#3fae6a', '#2a7d4b', '#6fd394'],
+  pants:   ['#4a5263', '#333946', '#6a7386'],
+  boots:   ['#6b4a33', '#4a3222', '#8c6647'],
+};
+
+/* ================= 격자와 붓 ================= */
+const N = 32;
+const grid = () => Array.from({ length: N }, () => Array(N).fill(null));
+const inb = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+function rect(g, x0, y0, x1, y1, m) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) g[y][x] = m; }
+function ell(g, cx, cy, rx, ry, m, keep = () => true) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry;
+    if (dx * dx + dy * dy <= 1 && keep(x, y)) g[y][x] = m;
+  }
+}
+function poly(g, pts, m) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const px = x + .5, py = y + .5; let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) g[y][x] = m;
+  }
+}
+/* 소품, 모자: 둘레 1칸 외곽선을 먼저 깔고 그 위에 칠한다(몸과 겹쳐도 갈려 보이게) */
+function withOutline(g, draw) {
+  const t = grid(); draw(t);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (t[y][x])
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (inb(nx, ny) && !t[ny][nx]) g[ny][nx] = 'ol';
+    }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (t[y][x]) g[y][x] = t[y][x];
+}
+
+/* 명암: 빈칸이 칠한 칸과 닿으면 외곽선, 오른쪽이나 아래가 비거나 다른 재료면 그늘, 위가 비면 밝은 칸 */
+function shade(g) {
+  const at = (x, y) => (inb(x, y) ? g[y][x] : null);
+  const out = Array.from({ length: N }, () => Array(N).fill(null));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const m = g[y][x];
+    if (!m) {
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy))) out[y][x] = OUTLINE;
+      continue;
+    }
+    const [base, dark, light] = MAT[m];
+    const dn = at(x, y + 1), rt = at(x + 1, y), up = at(x, y - 1), lf = at(x - 1, y);
+    if (!dn || !rt || (dn !== m && dn !== 'ol')) out[y][x] = dark;
+    else if (!up || up === 'ol' || (!lf && up !== m)) out[y][x] = light;
+    else out[y][x] = base;
+  }
+  return out;
+}
+const dot = (o, pts, c) => pts.forEach(([x, y]) => { if (inb(x, y)) o[y][x] = c; });
+
+/* ================= 종족 =================
+   T: 머리 맨 위 줄, hx0~hx1: 모자가 걸리는 머리 폭, E: 눈 위치, R/L: 오른손, 왼손(소품 자리), crop: 작은 원에서 쓸 범위 */
+const BODY = (g, skin) => {
+  rect(g, 11, 19, 20, 26, skin); rect(g, 9, 20, 10, 26, skin); rect(g, 21, 20, 22, 26, skin);
+  rect(g, 12, 27, 14, 29, 'pants'); rect(g, 17, 27, 19, 29, 'pants');
+  rect(g, 11, 30, 14, 30, 'boots'); rect(g, 17, 30, 20, 30, 'boots');
+};
+const RACES = {
+  goblin: {
+    name: '고블린', skin: 'gob', body: true, T: 4, hx0: 8, hx1: 23, E: { lx: 11, rx: 19, y: 11, mouth: 15, cheek: 14 },
+    R: { x: 22, y: 25 }, L: { x: 9, y: 25 }, crop: '4 0 24 24',
+    draw(g) {
+      BODY(g, 'gob');
+      poly(g, [[9, 9], [1, 5], [3, 11], [9, 14]], 'gob'); poly(g, [[23, 9], [31, 5], [29, 11], [23, 14]], 'gob');
+      ell(g, 16, 11.5, 8.5, 7.5, 'gob');
+    },
+    face(o, mood) { faceHuman(o, this.E, mood); dot(o, [[17, 16]], '#ffffff'); },
+  },
+  slime: {
+    name: '슬라임', skin: 'slime', body: false, T: 8, hx0: 7, hx1: 24, E: { lx: 11, rx: 19, y: 16, mouth: 20, cheek: 19 },
+    R: { x: 25, y: 24 }, L: { x: 7, y: 24 }, crop: '4 5 24 24',
+    draw(g) { ell(g, 16, 19.5, 12.5, 11.5, 'slime', (x, y) => y <= 29); rect(g, 5, 28, 26, 29, 'slime'); },
+    face(o, mood) {
+      dot(o, [[8, 13], [8, 14], [9, 12], [10, 11]], '#e6fbff');
+      faceHuman(o, this.E, mood);
+    },
+  },
+  robot: {
+    name: '로봇', skin: 'bot', body: true, T: 4, hx0: 8, hx1: 23, E: { lx: 12, rx: 18, y: 9, mouth: 12, cheek: 12 },
+    R: { x: 22, y: 25 }, L: { x: 9, y: 25 }, crop: '4 0 24 24',
+    draw(g) {
+      BODY(g, 'bot');
+      rect(g, 16, 1, 16, 3, 'bot');
+      rect(g, 6, 9, 7, 12, 'metal'); rect(g, 24, 9, 25, 12, 'metal');
+      rect(g, 8, 4, 23, 17, 'bot');
+      rect(g, 10, 7, 21, 14, 'screen');
+    },
+    face(o, mood) {
+      dot(o, [[16, 0]], '#ff6b6b');
+      const glow = '#7df9ff', { lx, rx, y } = this.E;
+      if (mood === 'grin') {
+        dot(o, [[lx - 1, y + 1], [lx, y], [lx + 1, y], [lx + 2, y + 1], [rx - 1, y + 1], [rx, y], [rx + 1, y], [rx + 2, y + 1]], glow);
+      } else {
+        dot(o, [[lx, y], [lx + 1, y], [lx, y + 1], [lx + 1, y + 1], [rx, y], [rx + 1, y], [rx, y + 1], [rx + 1, y + 1]], glow);
+        if (mood === 'brave') dot(o, [[lx - 1, y - 1], [lx, y - 1], [rx + 1, y - 1], [rx + 2, y - 1]], glow);
+      }
+      if (mood === 'open') dot(o, [[15, 12], [16, 12], [15, 13], [16, 13]], glow);
+      else dot(o, [[14, 12], [15, 13], [16, 13], [17, 12]], glow);
+      dot(o, [[11, 12], [20, 12]], '#f7a1a1');
+    },
+  },
+};
+
+function faceHuman(o, E, mood) {
+  const ink = '#161b26', { lx, rx, y } = E;
+  if (mood === 'grin') {
+    dot(o, [[lx - 1, y + 2], [lx, y + 1], [lx + 1, y + 1], [lx + 2, y + 2], [rx - 1, y + 2], [rx, y + 1], [rx + 1, y + 1], [rx + 2, y + 2]], ink);
+  } else {
+    for (const x of [lx, rx]) { dot(o, [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1], [x, y + 2], [x + 1, y + 2]], ink); dot(o, [[x, y]], '#ffffff'); }
+    if (mood === 'brave') dot(o, [[lx - 1, y - 2], [lx, y - 2], [lx + 1, y - 1], [rx + 2, y - 2], [rx + 1, y - 2], [rx, y - 1]], ink);
+  }
+  const m = E.mouth;
+  if (mood === 'open') { dot(o, [[15, m], [16, m], [15, m + 1], [16, m + 1]], ink); dot(o, [[15, m + 1], [16, m + 1]], '#e0534a'); }
+  else if (mood === 'grin') dot(o, [[14, m], [15, m + 1], [16, m + 1], [17, m]], ink);
+  else dot(o, [[14, m], [15, m + 1], [16, m + 1], [17, m]], ink);
+  dot(o, [[lx - 2, E.cheek], [lx - 1, E.cheek], [rx + 2, E.cheek], [rx + 3, E.cheek]], '#f7a1a1');
+}
+
+/* ================= 클래스 ================= */
+const onSkin = (g, r, x0, x1, y0, y1, m) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y) && g[y][x] === r.skin) g[y][x] = m; };
+const CLASSES = {
+  warrior: {
+    name: '전사', family: '모험', mood: 'brave', motto: '앞장서는',
+    cloth(g) {
+      rect(g, 11, 19, 20, 24, 'metal'); rect(g, 11, 25, 20, 26, 'leather');
+      ell(g, 10.5, 20.5, 2.6, 2.2, 'metal'); ell(g, 21.5, 20.5, 2.6, 2.2, 'metal');
+    },
+    hat(g, r) {
+      const w = (r.hx1 - r.hx0) / 2 + 1.5, T = r.T;
+      withOutline(g, (t) => {
+        ell(t, 16, T + 5, w, 6, 'metal', (x, y) => y <= T + 4);
+        rect(t, r.hx0 - 1, T + 5, r.hx1 + 1, T + 6, 'metal');
+        rect(t, 15, T + 7, 16, T + 8, 'metal');
+      });
+      withOutline(g, (t) => { rect(t, 15, T - 4, 16, T - 1, 'red'); rect(t, 17, T - 4, 18, T - 3, 'red'); });
+    },
+    prop(g, r) {
+      const { R, L } = r;
+      withOutline(g, (t) => {
+        rect(t, R.x + 1, R.y - 14, R.x + 2, R.y - 3, 'blade');
+        rect(t, R.x - 1, R.y - 2, R.x + 4, R.y - 2, 'gold');
+        rect(t, R.x + 1, R.y - 1, R.x + 2, R.y + 1, 'leather');
+      });
+      withOutline(g, (t) => {
+        rect(t, L.x - 7, L.y - 8, L.x - 1, L.y - 1, 'red'); rect(t, L.x - 6, L.y, L.x - 2, L.y, 'red'); rect(t, L.x - 5, L.y + 1, L.x - 3, L.y + 1, 'red');
+      });
+    },
+    detail(o, r) {
+      const { L } = r;
+      const sx = L.x - 4, sy = L.y - 5; // 방패 무늬는 별(십자는 종교 상징으로 읽혀 뺐다)
+      dot(o, [[sx, sy - 2], [sx, sy - 1], [sx - 2, sy], [sx - 1, sy], [sx, sy], [sx + 1, sy], [sx + 2, sy], [sx - 1, sy + 1], [sx, sy + 1], [sx + 1, sy + 1], [sx - 1, sy + 2], [sx + 1, sy + 2]], '#f2c14e');
+      if (r.body) dot(o, [[15, 25], [16, 25]], '#f2c14e');
+    },
+  },
+  saleHunter: {
+    name: '세일 헌터', family: '세일', mood: 'grin', motto: '최저가만 노리는',
+    cloth(g) { rect(g, 11, 19, 20, 26, 'shirt'); rect(g, 11, 19, 13, 26, 'vest'); rect(g, 18, 19, 20, 26, 'vest'); rect(g, 9, 20, 10, 22, 'shirt'); rect(g, 21, 20, 22, 22, 'shirt'); },
+    hat(g, r) {
+      const w = (r.hx1 - r.hx0) / 2 + 1, T = r.T;
+      withOutline(g, (t) => {
+        ell(t, 16, T + 5, w, 6, 'orange', (x, y) => y <= T + 4);
+        rect(t, r.hx1 - 3, T + 5, r.hx1 + 5, T + 5, 'orange');
+      });
+    },
+    prop(g, r) {
+      const { R } = r;
+      withOutline(g, (t) => { rect(t, R.x, R.y - 6, R.x + 6, R.y - 1, 'orange'); rect(t, R.x - 1, R.y - 5, R.x - 1, R.y - 2, 'orange'); });
+    },
+    detail(o, r) {
+      const { R } = r, x = R.x + 2, y = R.y - 5;
+      dot(o, [[x, y], [x + 3, y], [x + 2, y + 1], [x + 1, y + 2], [x, y + 3], [x + 3, y + 3]], '#ffffff');
+      dot(o, [[R.x, R.y - 4]], '#161b26');
+      if (r.body) dot(o, [[19, 23], [12, 22]], '#977645');
+    },
+  },
+  guideMaster: {
+    name: '공략 장인', family: '라운지', mood: 'smile', motto: '모르는 게 없는',
+    cloth(g) { rect(g, 10, 19, 21, 28, 'robe'); rect(g, 9, 20, 10, 24, 'robe'); rect(g, 21, 20, 22, 24, 'robe'); },
+    hat(g, r) {
+      const T = r.T;
+      withOutline(g, (t) => {
+        ell(t, 16, T + 4, (r.hx1 - r.hx0) / 2, 4.5, 'navy', (x, y) => y <= T + 2);
+        rect(t, r.hx0 - 2, T - 1, r.hx1 + 2, T, 'navy');
+      });
+      withOutline(g, (t) => { rect(t, r.hx1 + 1, T + 1, r.hx1 + 1, T + 5, 'gold'); });
+    },
+    prop(g, r) {
+      const { R } = r;
+      withOutline(g, (t) => { rect(t, R.x - 1, R.y - 5, R.x + 5, R.y, 'book'); rect(t, R.x - 1, R.y + 1, R.x + 5, R.y + 1, 'shirt'); });
+    },
+    detail(o, r) {
+      const { R, E } = r;
+      dot(o, [[R.x + 2, R.y - 4], [R.x + 1, R.y - 3], [R.x + 3, R.y - 3], [R.x + 2, R.y - 2]], '#f2c14e'); // 책 무늬는 속 빈 마름모(십자 대신)
+      dot(o, [[16, r.T - 2]], '#f2c14e');
+      if (r.body) dot(o, [[14, 19], [15, 20], [16, 20], [17, 19]], '#eef1f5');
+      if (r.name !== '로봇') {
+        const f = '#161b26', fr = [];
+        for (const x0 of [E.lx - 1, E.rx - 1]) {
+          for (let x = x0; x <= x0 + 3; x++) fr.push([x, E.y - 1], [x, E.y + 3]);
+          for (let y = E.y; y <= E.y + 2; y++) fr.push([x0, y], [x0 + 3, y]);
+        }
+        for (let x = E.lx + 3; x <= E.rx - 2; x++) fr.push([x, E.y]);
+        dot(o, fr, f);
+      }
+    },
+  },
+  speedrunner: {
+    name: '스피드러너', family: '인디', mood: 'open', motto: '1초도 아까운',
+    cloth(g, r) {
+      rect(g, 11, 19, 20, 25, 'green'); rect(g, 9, 20, 10, 24, 'green'); rect(g, 21, 20, 22, 24, 'green');
+      rect(g, 11, 26, 20, 27, 'pants'); rect(g, 12, 28, 14, 29, r.skin); rect(g, 17, 28, 19, 29, r.skin);
+      rect(g, 11, 30, 14, 30, 'shirt'); rect(g, 17, 30, 20, 30, 'shirt');
+    },
+    hat(g, r) {
+      const T = r.T + 4;
+      onSkin(g, r, r.hx0 - 1, r.hx1 + 1, T, T + 1, 'red');
+      withOutline(g, (t) => { rect(t, r.hx0 - 3, T + 2, r.hx0 - 1, T + 2, 'red'); rect(t, r.hx0 - 4, T + 3, r.hx0 - 3, T + 3, 'red'); });
+    },
+    prop(g, r) {
+      const { R } = r;
+      withOutline(g, (t) => { ell(t, R.x + 3.5, R.y - 1.5, 3.7, 3.7, 'gold'); rect(t, R.x + 3, R.y - 7, R.x + 4, R.y - 6, 'gold'); });
+    },
+    detail(o, r) {
+      const { R } = r, cx = R.x + 3, cy = R.y - 2;
+      dot(o, [[cx - 1, cy - 1], [cx, cy - 1], [cx + 1, cy - 1], [cx - 1, cy], [cx + 1, cy], [cx - 1, cy + 1], [cx, cy + 1], [cx + 1, cy + 1], [cx + 2, cy], [cx - 2, cy], [cx, cy - 2], [cx, cy + 2]], '#ffffff');
+      dot(o, [[cx, cy], [cx, cy - 1], [cx + 1, cy]], '#161b26');
+      if (r.body) { dot(o, [[15, 19], [15, 20], [15, 21], [15, 22], [15, 23], [15, 24]], '#cfd6df'); dot(o, [[11, 21], [11, 22], [20, 21], [20, 22]], '#ffffff'); dot(o, [[13, 30], [18, 30]], '#e0534a'); }
+    },
+  },
+};
+
+/* ================= 한 장 그리기 ================= */
+function sprite(raceKey, classKey) {
+  const r = RACES[raceKey], c = CLASSES[classKey], g = grid();
+  r.draw(g);
+  if (r.body) c.cloth(g, r);
+  c.hat(g, r);
+  c.prop(g, r);
+  const o = shade(g);
+  r.face(o, c.mood);
+  c.detail(o, r);
+  return o;
+}
+function toSvg(o, view = `0 0 ${N} ${N}`, label = '') {
+  let rects = '';
+  for (let y = 0; y < N; y++) {
+    let x = 0;
+    while (x < N) {
+      const c = o[y][x];
+      if (!c) { x++; continue; }
+      let w = 1; while (x + w < N && o[y][x + w] === c) w++;
+      rects += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;
+      x += w;
+    }
+  }
+  return `<svg class="px" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${rects}</svg>`;
+}
+const art = (rk, ck, avatar = false) =>
+  toSvg(sprite(rk, ck), avatar ? RACES[rk].crop : undefined, `${CLASSES[ck].name} ${RACES[rk].name}`);
+
+const SPARKS = [[18, 22], [74, 14], [82, 48], [12, 58], [64, 70]];
+function card(rk, ck, no, rare = false) {
+  const r = RACES[rk], c = CLASSES[ck];
+  const sparks = rare ? SPARKS.map(([x, y], i) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${i * .35}s"></i>`).join('') : '';
+  return `<div class="card${rare ? ' rare' : ''}">
+    <div class="meta"><span class="no">No.${String(no).padStart(3, '0')}</span><span class="badge${rare ? ' rare' : ''}">${rare ? '레어' : c.family}</span></div>
+    <div class="art">${sparks}${art(rk, ck)}</div>
+    <div class="name">${c.name} ${r.name}</div><div class="sub">${c.motto} ${r.name}</div></div>`;
+}
+
+/* ================= 판 ================= */
+const raceKeys = ['goblin', 'slime', 'robot'];
+const classKeys = ['warrior', 'saleHunter', 'guideMaster', 'speedrunner'];
+let html = '<div></div>' + classKeys.map((k) => `<div class="colhead"><b>${CLASSES[k].name}</b>${CLASSES[k].family} 계열</div>`).join('');
+raceKeys.forEach((rk, i) => {
+  html += `<div class="rowhead">${RACES[rk].name}</div>`;
+  classKeys.forEach((ck, j) => { html += card(rk, ck, i * 16 + j * 4 + 1); });
+});
+document.getElementById('grid').innerHTML = html;
+
+/* 카드 뒷면: 픽셀 손전등 */
+const back = grid();
+rect(back, 12, 8, 19, 10, 'metal'); rect(back, 13, 11, 18, 12, 'metal'); rect(back, 14, 13, 17, 22, 'bot'); rect(back, 14, 15, 17, 15, 'leather');
+const bo = shade(back);
+dot(bo, [[15, 3], [16, 3], [15, 4], [16, 4], [10, 5], [11, 6], [21, 5], [20, 6]], '#f2c14e');
+dot(bo, [[13, 9], [14, 9], [15, 9], [16, 9], [17, 9], [18, 9]], '#fff6c8');
+
+document.getElementById('pair').innerHTML =
+  card('slime', 'saleHunter', 21) + card('slime', 'saleHunter', 21, true) + card('robot', 'speedrunner', 45, true) +
+  `<div class="back"><div><div style="width:96px;margin:0 auto">${toSvg(bo, '4 0 24 24', '손전등')}</div><div class="mark">손전등 도감</div></div></div>`;
+
+document.getElementById('avatars').innerHTML = [30, 40, 72].flatMap((size) =>
+  [['goblin', 'warrior'], ['robot', 'guideMaster'], ['slime', 'speedrunner']].map(([rk, ck]) =>
+    `<div class="av"><div class="circle" style="width:${size}px;height:${size}px">${art(rk, ck, true)}</div>${size}px</div>`)).join('');
+
+document.getElementById('post').innerHTML =
+  `<div class="av"><div class="circle" style="width:40px;height:40px;margin:0">${art('goblin', 'saleHunter', true)}</div></div>
+   <div><div class="who">최저가요정</div><div class="when">라운지 | 3분 전</div></div>`;
+</script>
+</body>
+</html>
