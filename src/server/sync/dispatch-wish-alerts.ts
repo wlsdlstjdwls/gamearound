@@ -24,6 +24,7 @@ import { gamePath } from "@/lib/routes";
 import { markOnce } from "@/server/redis";
 import type { PriceChange } from "./dispatch-alerts";
 import { pushToUser } from "@/server/push/to-user";
+import { grantSalePack } from "@/server/services/crew/grant";
 import { pushNotice, webNotice } from "@/server/notify/web";
 import { SYSTEM_TEMPLATES } from "@/lib/notify/system-templates";
 import { WISH_SALE_DEDUPE_TTL_SEC } from "./constants";
@@ -146,7 +147,11 @@ export async function dispatchWishSaleAlerts(changes: PriceChange[], now: Date =
           console.warn(`[wish-alerts] 알림함 기록 실패 (user=${userId}): ${e instanceof Error ? e.message : e}`);
           return false;
         });
-      if (inboxed) summary.inboxed++;
+      if (inboxed) {
+        summary.inboxed++;
+        // 도감 세일 팩(기획서 4장): 찜한 게임의 할인 알림이 알림함에 쌓이면 게임마다 하루 1개, 하루 3개까지. 실패해도 알림은 간다
+        await grantSalePack(userId, gp.gameId, now.getTime(), SOURCE);
+      }
       if (night) {
         if (inboxed && push) summary.held++;
         continue;

@@ -9,6 +9,7 @@
 import { and, eq, inArray, or, isNotNull } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { alertDeliveries, gamePlatforms, games, notifications, priceAlerts, users } from "@/server/db/schema";
+import { grantSalePack } from "@/server/services/crew/grant";
 import { NOTIFICATION_MESSAGES } from "@/lib/notifications/messages";
 import { mailConfigured } from "@/server/mail/send";
 import { dispatchSystemMail } from "@/server/notify/mail";
@@ -151,6 +152,8 @@ export async function dispatchPriceAlerts(changes: PriceChange[], now: Date = ne
         });
       if (inboxed) {
         summary.inboxed++;
+        // 도감 세일 팩(기획서 4장): 가격 알림이 알림함에 쌓이면 게임마다 하루 1개, 하루 3개까지. 실패해도 알림은 간다(services/crew/grant)
+        await grantSalePack(alert.userId, gp.gameId, now.getTime(), "cron:alerts");
         await db.insert(alertDeliveries).values({ alertId: alert.id, snapshotId: change.snapshotId }).onConflictDoNothing();
       }
       // 밤에는 여기서 끝낸다. 알림함 템플릿을 꺼 둬서(notice null) 줄이 없으면 아침에 모을 근거도 없다 — 관리자가 끈 알림이라 그대로 둔다
