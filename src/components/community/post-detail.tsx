@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AuthorName, PostTags } from "@/components/community/badges";
+import { CrewAvatar } from "@/components/crew/crew-avatar";
 import { Comments, PostReactions, SpoilerGate } from "@/components/community/post-interactions";
 import { PostGameCard } from "@/components/community/post-game-card";
 import { PostOwnerActions } from "@/components/community/post-owner-actions";
@@ -61,7 +62,10 @@ export async function PostDetail({ id, lounge, category }: { id: string; lounge:
           </p>
           <h1 className="text-[22px] font-extrabold leading-[1.35] tracking-[-0.02em] text-ink sm:text-[26px]">{post.title}</h1>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-dim">
-            <AuthorName post={post} className="font-semibold text-ink-2" />
+            <span className="inline-flex items-center gap-2">
+              <CrewAvatar avatar={post.authorAvatar} name={post.authorName} className="size-7 text-[12px]" />
+              <AuthorName post={post} className="font-semibold text-ink-2" />
+            </span>
             <span>{formatDateTime(post.createdAt)}</span>
             <span>
               {M.views} {post.viewCount.toLocaleString("ko-KR")}

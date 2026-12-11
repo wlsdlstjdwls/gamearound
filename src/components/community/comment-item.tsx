@@ -5,6 +5,7 @@
 // 지우기는 되돌릴 수 없어 공용 확인 팝업(askConfirm)으로 한 번 묻는다. post-interactions 가 300줄을 넘어 이 줄 부품을 따로 뺐다.
 import { useState, useTransition } from "react";
 import type { CommentDeleteResult, CommentEditResult } from "@/app/(public)/board/actions";
+import { CrewAvatar } from "@/components/crew/crew-avatar";
 import { Button } from "@/components/ui/button";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
@@ -65,6 +66,7 @@ export function CommentBody({ c, reply = false, mine, ops }: { c: CommentDto; re
   return (
     <>
       <p className="flex items-center gap-2 text-[12.5px] text-dim">
+        {c.authorAvatar !== undefined && <CrewAvatar avatar={c.authorAvatar} name={c.authorName} className="size-6 text-[11px]" />}
         <span className={cn("font-semibold", c.isMine ? "text-acc" : "text-ink-2")}>{c.authorName}</span>
         <span>{formatDateTime(c.createdAt)}</span>
         {/* 글쓴이가 처음 보는 댓글에만, 이번 한 번(services/community/inbox 가 연 순간 "봤다" 로 적는다) */}

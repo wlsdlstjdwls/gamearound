@@ -11,7 +11,9 @@ import { postComments, postLikes, posts, postSaves, users } from "@/server/db/sc
 import { getCurrentUser, requireUser } from "@/server/services/users";
 import { POSTS_PAGE_SIZE } from "@/lib/community/constants";
 import type { CommentDto, PostPage } from "./dto";
-import { authorNameSql, rowColumns, toRow } from "./columns";
+import { authorCrewSql, authorNameSql, rowColumns, toRow } from "./columns";
+import { parseCrewField, resolveAvatar } from "@/lib/crew/avatar";
+import { crewProfilesOf } from "@/server/services/crew";
 import { markCommentsSeen } from "./inbox";
 
 export async function isLiked(postId: string, userId: string): Promise<boolean> {
@@ -57,6 +59,8 @@ export async function listComments(postId: string): Promise<CommentDto[]> {
       parentId: postComments.parentId,
       body: postComments.body,
       authorName: authorNameSql,
+      authorPhoto: users.avatarUrl,
+      authorCrew: authorCrewSql(postComments.authorUserId),
       createdAt: postComments.createdAt,
       authorUserId: postComments.authorUserId,
       postAuthorId: posts.authorUserId,
@@ -70,7 +74,12 @@ export async function listComments(postId: string): Promise<CommentDto[]> {
     .orderBy(asc(postComments.createdAt))]);
   const owner = viewer !== null && rows.length > 0 && rows[0].postAuthorId === viewer.id;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- 글쓴이 id 는 화면에 내보내지 않는다
-  const list = rows.map(({ authorUserId, postAuthorId, seen, ...r }) => ({ ...r, isMine: viewer?.id === authorUserId, isNew: owner && !seen && viewer?.id !== authorUserId }));
+  const list = rows.map(({ authorUserId, postAuthorId, seen, authorPhoto, authorCrew, ...r }) => ({
+    ...r,
+    authorAvatar: resolveAvatar(authorPhoto, parseCrewField(authorCrew)),
+    isMine: viewer?.id === authorUserId,
+    isNew: owner && !seen && viewer?.id !== authorUserId,
+  }));
   // 글쓴이가 열었으면 이번에 보여 준 댓글을 "봤다" 로 적는다 — "새" 표시는 이번 한 번만 서고 댓글함 숫자도 그만큼 준다(services/community/inbox).
   // 적기가 실패해도 글은 선다 — 다음에 열 때 한 번 더 "새" 로 보일 뿐이다
   if (owner && list.some((c) => c.isNew)) await markCommentsSeen(postId, viewer.id).catch(() => {});
@@ -108,8 +117,10 @@ export async function addComment(
     .returning({ id: postComments.id, body: postComments.body, createdAt: postComments.createdAt });
   await db.update(posts).set({ commentCount: sql`${posts.commentCount} + 1` }).where(eq(posts.id, postId));
   const name = u.displayName ?? `${u.email.split("@")[0].slice(0, 2)}***`;
+  // 방금 단 댓글도 목록과 같은 원으로 선다 — 새로 읽기 전까지 이름 첫 글자로 서면 내 캐릭터가 사라진 것처럼 보인다
+  const crew = (await crewProfilesOf([u.id])).get(u.id) ?? null;
   return {
-    comment: { id: row.id, parentId: rootId, body: row.body, authorName: name, createdAt: row.createdAt, isMine: true },
+    comment: { id: row.id, parentId: rootId, body: row.body, authorName: name, authorAvatar: resolveAvatar(u.avatarUrl, crew), createdAt: row.createdAt, isMine: true },
     postAuthorId: post.author,
     postTitle: post.title,
     category: post.category,

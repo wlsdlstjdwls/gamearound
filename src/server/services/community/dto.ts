@@ -1,5 +1,6 @@
 // 게시판 화면 계약. Drizzle 행을 그대로 흘리지 않는다(AGENTS.md 1장) — 작성자 이름처럼 다른 테이블에서 오는 값을
 // 한 덩어리로 받고, 스키마가 바뀌어도 화면은 이 모양만 안다.
+import type { AvatarDto } from "@/lib/crew/avatar";
 import type { PostCategory, PromoType } from "@/server/db/schema";
 
 export type PostRowDto = {
@@ -9,6 +10,8 @@ export type PostRowDto = {
   spoiler: boolean;
   promoType: PromoType | null;
   authorName: string;
+  /** 작성자 원: 사진, 도감 캐릭터, 둘 다 없으면 null(이름 첫 글자). lib/crew/avatar 의 규칙 */
+  authorAvatar: AvatarDto;
   /** 작성자가 승인된 인디 게임을 공개 중인 개발자인지(목업 brow, postv 의 "개발자" 배지). 근거는 services/community/columns */
   authorIsDeveloper: boolean;
   /** 글쓴이가 메이커 멤버십 회원인지(메이커 꼬리표). 근거는 services/community/columns */
@@ -47,7 +50,7 @@ export type PostDetailDto = PostRowDto & {
 
 /** parentId: 답글이면 원댓글 id(한 단계, schema-community 의 post_comments.parentId). 인디 글 댓글은 답글이 없어 비운다 */
 /** isNew: 글쓴이가 보는 글에서, 글쓴이가 이번에 처음 보는 남의 댓글(services/community/inbox). 다른 사람에게는 늘 비어 있다 */
-export type CommentDto = { id: string; body: string; authorName: string; createdAt: Date; isMine: boolean; parentId?: string | null; isNew?: boolean };
+export type CommentDto = { id: string; body: string; authorName: string; authorAvatar?: AvatarDto; createdAt: Date; isMine: boolean; parentId?: string | null; isNew?: boolean };
 
 /** 댓글함 한 줄(/lounge/comments) — 어느 글에 누가 무슨 말을 했는지, 아직 안 본 것인지 */
 export type MyPostCommentDto = {

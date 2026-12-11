@@ -8,6 +8,7 @@
 // 좁은 화면은 칸이 다 안 들어가 세 줄로 선다: 말머리 | 게임 줄, 제목, 글쓴이 | 날짜 | 조회 | 추천 값 줄.
 // 말머리 칸은 갈래가 섞인 목록(전체 글)에서만 세운다(post-board 가 showCategory 를 넘긴다, 2026-11-30 사용자 "태그가 너무 많다").
 import Link from "next/link";
+import { CrewAvatar } from "@/components/crew/crew-avatar";
 import { EmptyState } from "@/components/empty-state";
 import { ChatIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -55,7 +56,11 @@ function Author({ p }: { p: PostRowDto }) {
     // 좁은 화면은 값 한 줄 안이라 표시가 이름 뒤로 들어간다(row-reverse). 넓은 화면은 이름 위
     <span className="inline-flex min-w-0 max-w-full flex-row-reverse items-baseline gap-1 sm:flex-col sm:items-start sm:gap-0.5">
       {marks.length > 0 && <span className="text-[9.5px] font-extrabold leading-none text-ink-2 transition-colors duration-fast group-hover:text-acc">{marks.join(" | ")}</span>}
-      <span className="max-w-full truncate text-ink-2">{p.authorName}</span>
+      {/* 작성자 원(도감 캐릭터나 사진, 2026-12-11 기획서 7.4). 줄 높이를 늘리지 않게 글자 높이에 맞춘 20px */}
+      <span className="inline-flex max-w-full items-center gap-1.5">
+        <CrewAvatar avatar={p.authorAvatar} name={p.authorName} className="size-5 text-[10px]" />
+        <span className="min-w-0 truncate text-ink-2">{p.authorName}</span>
+      </span>
     </span>
   );
 }

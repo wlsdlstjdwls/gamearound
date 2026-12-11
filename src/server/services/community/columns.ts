@@ -1,7 +1,9 @@
 // 목록 한 줄을 뽑는 열과 식 — 글 목록(posts), 반응(reactions), 홈(home)이 같이 쓴다.
 // 따로 둔 이유: posts 와 reactions 가 서로를 부르면 순환 import 가 되어, 모듈이 덜 만들어진 순간 값을 집을 수 있다.
 import { sql } from "drizzle-orm";
-import { games, indiePostImages, indiePosts, postComments, posts, users, type PostCategory, type PromoType } from "@/server/db/schema";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { crewCards, crewWallets, games, indiePostImages, indiePosts, postComments, posts, users, type PostCategory, type PromoType } from "@/server/db/schema";
+import { parseCrewField, resolveAvatar } from "@/lib/crew/avatar";
 import { isPublic as indieIsPublic } from "@/server/services/indie/read";
 import { makerActiveSql } from "@/server/services/membership/read";
 import { HELPER_MIN_ANSWERED, POPULAR_COMMENT_WEIGHT, postPath } from "@/lib/community/constants";
@@ -10,6 +12,13 @@ import type { PostRowDto } from "./dto";
 
 /** 작성자 이름. 닉네임이 없는 계정(옛 가입)은 이메일 앞부분을 가려서 쓴다 — 이메일을 그대로 내면 주소가 공개된다 */
 export const authorNameSql = sql<string>`coalesce(${users.displayName}, left(split_part(${users.email}, '@', 1), 2) || '***')`;
+
+/**
+ * 작성자 원의 도감 캐릭터(2026-12-11, 기획서 7.4). "코드|앞세움|레어" 한 칸으로 받는다(lib/crew/avatar 의 parseCrewField).
+ * 개발자 배지처럼 줄마다 기본키 하위 질의라 한 쪽 20줄이 질의 한 번 안에서 끝난다. 지갑이 없는 회원은 null.
+ */
+export const authorCrewSql = (userId: AnyPgColumn) =>
+  sql<string | null>`(select ${crewWallets.profileCode} || '|' || (case when ${crewWallets.preferCrew} then '1' else '0' end) || '|' || coalesce((select case when ${crewCards.rare} then '1' else '0' end from ${crewCards} where ${crewCards.userId} = ${crewWallets.userId} and ${crewCards.code} = ${crewWallets.profileCode}), '0') from ${crewWallets} where ${crewWallets.userId} = ${userId})`;
 
 /**
  * 갈래 거르기. enum 이 아니라 글자로 견준다(2026-11-18) — 라운지 새 갈래(recruit, tip)를 더하는 마이그레이션 0117 이 운영 DB 에
@@ -67,6 +76,8 @@ export const rowColumns = {
   spoiler: posts.spoiler,
   promoType: posts.promoType,
   authorName: authorNameSql,
+  authorPhoto: users.avatarUrl,
+  authorCrew: authorCrewSql(posts.authorUserId),
   authorIsDeveloper: authorIsDeveloperSql,
   authorIsMaker: authorIsMakerSql,
   authorIsHelper: authorIsHelperSql,
@@ -89,6 +100,8 @@ type Row = {
   spoiler: boolean;
   promoType: PromoType | null;
   authorName: string;
+  authorPhoto: string | null;
+  authorCrew: string | null;
   authorIsDeveloper: boolean;
   authorIsMaker: boolean;
   authorIsHelper: boolean;
@@ -104,9 +117,10 @@ type Row = {
   indieCover: string | null;
 };
 
-export function toRow({ gameTitle, gameSlug, gameCover, indieTitle, indieSlug, indieCover, ...r }: Row): PostRowDto {
+export function toRow({ gameTitle, gameSlug, gameCover, indieTitle, indieSlug, indieCover, authorPhoto, authorCrew, ...r }: Row): PostRowDto {
   return {
     ...r,
+    authorAvatar: resolveAvatar(authorPhoto, parseCrewField(authorCrew)),
     href: postPath(r.id, r.category),
     game: gameTitle && gameSlug ? { title: gameTitle, href: gamePath(gameSlug), coverUrl: gameCover } : null,
     indie: indieTitle && indieSlug ? { title: indieTitle, slug: indieSlug, href: indiePath(indieSlug), coverUrl: indieCover } : null,
