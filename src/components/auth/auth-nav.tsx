@@ -21,11 +21,12 @@ function GuestLink() {
     <Link
       href={signIn.href}
       className={cn(
-        "press flex h-[var(--touch-target)] animate-fade-in items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 text-[14px] font-semibold text-ink-2 outline-none transition-colors sm:h-10",
+        // 작게 선다(2026-12-15 사용자 "로그인 단추 padding 이 너무 커"): 상자는 36px, 좌우 10px. 손가락 범위 44px 은 덧면(tap-inset)이 준다
+        "tap-inset press flex h-9 animate-fade-in items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-2.5 text-[13.5px] font-semibold text-ink-2 outline-none transition-colors",
         "hover:border-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
       )}
     >
-      <UserIcon size={18} />
+      <UserIcon size={16} />
       {signIn.label}
     </Link>
   );
