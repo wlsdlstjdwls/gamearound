@@ -11,7 +11,7 @@
 import { formatPrice } from "@/lib/currency";
 import { formatReleaseDay, kstDateKey } from "@/lib/format";
 import { DETAIL_MESSAGES as D } from "@/lib/games/detail-messages";
-import type { Forecast } from "@/lib/sales/forecast";
+import { forecastSaving, type Forecast } from "@/lib/sales/forecast";
 import { CalendarIcon, ChartIcon } from "@/components/ui/icons";
 import { Tag } from "@/components/ui/tag";
 import type { Currency } from "@/server/db/schema";
@@ -53,7 +53,10 @@ const pctOf = (v: number, cap: number) => `${Math.min(100, (v / cap) * 100)}%`;
  */
 function Plan({ next, expected, running, currency }: { next: Forecast["next"]; expected: Forecast["expected"]; running: boolean; currency: Currency }) {
   const tag = next ? (next.basis === "cycle" ? D.forecastCycleTag(next.cycleDays ?? 0) : D.forecastBasisTag[next.basis]) : null;
-  const save = expected ? D.forecastSave(formatPrice(expected.cap - expected.price, currency)) : null;
+  // 아끼는 값은 오늘 값 기준이다(forecastSaving). 이미 예상가 이하로 파는 중이면 "아껴요" 를 걷고 그 사실을 말한다
+  const saving = expected ? forecastSaving(expected) : null;
+  const save = saving !== null && saving > 0 ? D.forecastSave(formatPrice(saving, currency)) : null;
+  const noSave = saving !== null && saving <= 0 ? D.forecastNoSave(saving < 0) : null;
   return (
     // 흰 칸이 판의 남는 높이를 먹고 내용은 가운데에 선다(flex-1, justify-center) — 판이 그래프 높이로 늘어날 때 빈자리가
     // 흰 칸과 단추 사이에 파란 면으로 크게 남았다(2026-11-11 사용자 "높이 고정 아니었니, 어케 해줘", 기록 없는 엘든 링)
@@ -91,6 +94,7 @@ function Plan({ next, expected, running, currency }: { next: Forecast["next"]; e
             {save.after}
           </p>
         )}
+        {noSave && <p className="text-[14px] font-bold text-ink">{noSave}</p>}
       </div>
       {expected ? (
         <div className="flex min-w-0 flex-col gap-3 border-t border-line-soft pt-3">

@@ -62,11 +62,14 @@ export type Forecast = {
   next: { name: string | null; daysUntil: number; startsAt: string; basis: "confirmed" | "estimated" | "cycle"; cycleDays: number | null } | null;
   /**
    * 예상 가격과 그 폭. recorded-low 는 at(본 날), best-rate 는 pct(할인율)가 붙는다.
-   * cap 은 기다리지 않고 살 수 있는 값(진행 중 할인이 있으면 그 할인이 끝난 뒤의 값) — 화면이 "지금 대 기다리면" 을 견준다
+   * cap 은 기다리지 않고 살 수 있는 값(진행 중 할인이 있으면 그 할인이 끝난 뒤의 값) — 값 막대의 오른쪽 끝이다.
+   * now 는 오늘 살 수 있는 가장 싼 값이다. "기다리면 아껴요" 는 now 에서 뺀다(forecastSaving) — cap 에서 빼면
+   * 할인 중인 게임이 지금 값 그대로인 세일을 두고 정가 차액만큼 아낀다고 말했다(2026-12-15 Palworld: 지금 22,400원,
+   * 예상 22,400원인데 "약 9,600원 아껴요")
    */
   expected:
-    | { price: number; low: number; high: number; cap: number; basis: "recorded-low"; at: string }
-    | { price: number; low: number; high: number; cap: number; basis: "best-rate"; pct: number }
+    | { price: number; low: number; high: number; cap: number; now: number; basis: "recorded-low"; at: string }
+    | { price: number; low: number; high: number; cap: number; now: number; basis: "best-rate"; pct: number }
     | null;
 };
 
@@ -117,6 +120,14 @@ export function forecastPriceRange(expected: number, cap: number | null, pct: nu
   return { low, high };
 }
 
+/**
+ * 기다려서 아끼는 값 — 오늘 살 수 있는 값(now)에서 예상 세일가를 뺀다. 0 이하면 기다릴 이유가 없다는 뜻이라
+ * 화면이 "아껴요" 대신 지금 값이 예상가 이하라고 말한다. 정가(cap) 기준 차액은 이미 할인 중인 사람에게는 아낄 수 없는 돈이다
+ */
+export function forecastSaving(expected: { price: number; now: number }): number {
+  return expected.now - expected.price;
+}
+
 export function forecastDiscount(input: { rows: ForecastRow[]; history: PlatformHistory[]; now: Date }): Forecast | null {
   const { now } = input;
   const priced = input.rows.filter((r) => r.currentPrice !== null && r.currentPrice > 0);
@@ -156,7 +167,7 @@ export function forecastDiscount(input: { rows: ForecastRow[]; history: Platform
   ].sort((a, b) => a.price - b.price)[0];
   let expected: Forecast["expected"] = null;
   if (seen && seen.price < cap) {
-    expected = { price: seen.price, ...forecastPriceRange(seen.price, cap), cap, basis: "recorded-low", at: seen.at };
+    expected = { price: seen.price, ...forecastPriceRange(seen.price, cap), cap, now: currentLowest, basis: "recorded-low", at: seen.at };
   } else {
     // 같은 스토어 안에서만 할인율을 곱한다 — 다른 스토어의 할인율은 이 정가에 대해 아무것도 말하지 않는다
     const byRate = priced
@@ -166,7 +177,7 @@ export function forecastDiscount(input: { rows: ForecastRow[]; history: Platform
       })
       .filter((c): c is NonNullable<typeof c> => c !== null && c.price < cap)
       .sort((a, b) => a.price - b.price)[0];
-    if (byRate) expected = { price: byRate.price, ...forecastPriceRange(byRate.price, cap), cap, basis: "best-rate", pct: byRate.pct };
+    if (byRate) expected = { price: byRate.price, ...forecastPriceRange(byRate.price, cap), cap, now: currentLowest, basis: "best-rate", pct: byRate.pct };
   }
 
   if (!running && !next && !expected) return null;

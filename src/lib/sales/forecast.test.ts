@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecastDiscount, forecastPriceRange, nextByCycle, summarizeHistory, type ForecastRow } from "@/lib/sales/forecast";
+import { forecastDiscount, forecastPriceRange, forecastSaving, nextByCycle, summarizeHistory, type ForecastRow } from "@/lib/sales/forecast";
 
 const now = new Date("2026-10-26T00:00:00Z");
 const row = (over: Partial<ForecastRow>): ForecastRow => ({
@@ -70,6 +70,30 @@ describe("forecastDiscount", () => {
     expect(f?.expected).toMatchObject({ price: 1_880, basis: "recorded-low", low: 1_692, high: 2_068 });
   });
 
+  it("할인 중 값이 곧 기록 최저가면 기다려도 아끼는 값이 없다 — 정가 차액을 아낀다고 말하지 않는다", () => {
+    // 2026-12-15 Palworld: 스팀 22,400원(정가 32,000원, 30%), 예상도 22,400원인데 "약 9,600원 아껴요" 가 떴다
+    const f = forecastDiscount({
+      rows: [row({ currentPrice: 22_400, listPrice: 32_000, discountPct: 30, discountEndsAt: "2026-11-05T18:00:00Z" })],
+      history: [],
+      now,
+    });
+    expect(f?.expected).toMatchObject({ price: 22_400, cap: 32_000, now: 22_400 });
+    expect(forecastSaving(f!.expected!)).toBe(0);
+  });
+
+  it("할인 중이어도 더 싼 기록이 있으면 오늘 값과의 차이만 아낀다", () => {
+    const f = forecastDiscount({
+      rows: [row({ currentPrice: 22_400, listPrice: 32_000, discountPct: 30, discountEndsAt: "2026-11-05T18:00:00Z" })],
+      history: [{ platform: "steam", low: { price: 16_000, at: "2026-06-10T00:00:00Z" }, maxDiscountPct: 50, saleStarts: [] }],
+      now,
+    });
+    expect(forecastSaving(f!.expected!)).toBe(6_400);
+  });
+
+  it("다른 스토어가 더 싸게 팔면 아끼는 값이 음수다", () => {
+    expect(forecastSaving({ price: 22_400, now: 20_000 })).toBe(-2_400);
+  });
+
   it("스팀 행에 값이 없으면 스팀 일정을 붙이지 않는다", () => {
     const f = forecastDiscount({
       rows: [row({ platform: "steam", currentPrice: null, listPrice: null }), row({ platform: "ps5", currentPrice: 88_900, listPrice: 88_900 })],
@@ -105,6 +129,7 @@ describe("forecastDiscount", () => {
       now,
     });
     expect(f?.expected).toMatchObject({ price: 20_000, basis: "best-rate", pct: 50, low: 18_000, high: 22_000 });
+    expect(forecastSaving(f!.expected!)).toBe(20_000);
   });
 
   it("다른 스토어의 할인율은 곱하지 않는다", () => {
