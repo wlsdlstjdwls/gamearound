@@ -106,6 +106,27 @@ export const LOGIN_GATE_MESSAGES = {
    * 본문 줄을 더 세우지 않고 제목에 담는다 — 안내 한 줄(lead)은 같은 날 걷었다(줄이 늘면 폼이 밀린다)
    */
   title: "로그인하면 할인 소식을 알려 드려요",
+  /**
+   * 누른 단추에 맞춘 제목(lib/auth/sign-in-context 의 gateReasonOf). 2026-12-15 사용자: 찜을 눌렀는데 설명 없이 로그인으로 가 맥락이 끊겼다.
+   * 제목 하나에 "무엇을 하려면" 과 "그러면 무엇을 얻는지" 를 같이 담는다 — 줄을 늘리지 않는 위 title 의 원칙은 그대로다
+   */
+  titleFor: {
+    wish: "로그인하고 찜해 두면 할인 때 알려 드려요",
+    alert: "로그인하고 원하는 가격에 알림을 받아요",
+    comment: "로그인하면 댓글을 남길 수 있어요",
+    like: "로그인하면 마음에 든 글을 모아 둘 수 있어요",
+    follow: "로그인하고 개발자 소식을 받아 보세요",
+    write: "로그인하면 글을 쓸 수 있어요",
+    playtest: "로그인하고 테스트에 신청해요",
+    default: "로그인하면 할인 소식을 알려 드려요",
+  },
+} as const;
+
+/** 인디 등록하러 온 로그인, 가입 화면(lib/auth/sign-in-context 의 signInContextOf 가 indie) — 찜, 할인 이야기를 하지 않는다 */
+export const INDIE_SIGN_IN_MESSAGES = {
+  signInTitle: ["내 게임을 등록하려면", "먼저 로그인해 주세요"],
+  signUpTitle: ["계정을 만들면", "내 게임을 바로 소개할 수 있어요"],
+  subtitle: "로그인하면 등록 화면으로 바로 이어져요",
 } as const;
 
 /** 인증 화면 왼쪽 예시 알림 카드(components/auth/auth-showcase). 실제 게임 이름과 값을 쓰지 않는다 — 그림이 진짜 소식처럼 읽히면 안 된다 */

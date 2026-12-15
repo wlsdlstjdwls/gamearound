@@ -12,6 +12,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { Sheet } from "@/components/ui/sheet";
 import { LOGIN_GATE_MESSAGES as M } from "@/lib/auth/messages";
 import { rememberAction, takeAction } from "@/lib/auth/resume";
+import { gateReasonOf } from "@/lib/auth/sign-in-context";
 
 type Gate = (action: string, run: () => void) => void;
 const GateContext = createContext<{ gate: Gate } | null>(null);
@@ -24,10 +25,10 @@ function useHere(): string {
   return qs ? `${pathname}?${qs}` : pathname;
 }
 
-function GateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function GateDialog({ open, action, onOpenChange }: { open: boolean; action: string | null; onOpenChange: (o: boolean) => void }) {
   const here = useHere();
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={M.title}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={M.titleFor[gateReasonOf(action)]}>
       <div className="flex flex-col gap-5 pb-2 sm:w-[380px]">
         {/* 열 때만 그린다 — 닫혀 있는 동안 폼이 DOM 에 있으면 autoFocus 가 화면 뒤 칸으로 포커스를 끌어간다 */}
         {/* 회원가입 링크는 폼이 이미 갖고 있다(아직 계정이 없나요?) — 여기서 한 줄 더 세우면 같은 말이 두 번 선다 */}
@@ -40,10 +41,13 @@ function GateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
 export function LoginGateProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
+  // 팝업 제목이 누른 단추를 말한다(찜이면 찜, 댓글이면 댓글) — 어떤 단추가 열었는지 들고 있는다
+  const [action, setAction] = useState<string | null>(null);
   const gate = useCallback<Gate>(
     (action, run) => {
       if (user) return run();
       rememberAction(action);
+      setAction(action);
       setOpen(true);
     },
     [user],
@@ -53,7 +57,7 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
       {children}
       {/* 돌아올 주소에 useSearchParams 를 쓰므로 Suspense 경계가 필요하다(정적 프리렌더) */}
       <Suspense fallback={null}>
-        <GateDialog open={open} onOpenChange={setOpen} />
+        <GateDialog open={open} action={action} onOpenChange={setOpen} />
       </Suspense>
     </GateContext.Provider>
   );

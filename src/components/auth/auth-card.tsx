@@ -20,7 +20,8 @@ import { cn } from "@/lib/cn";
 import { stagger } from "@/lib/motion";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
-import { AUTH_MESSAGES as M } from "@/lib/auth/messages";
+import { AUTH_MESSAGES as M, INDIE_SIGN_IN_MESSAGES as IM } from "@/lib/auth/messages";
+import type { SignInContext } from "@/lib/auth/sign-in-context";
 import { BrandSymbol } from "@/components/ui/logo";
 import { Page, Panel } from "@/components/ui/page";
 import { TypingTitle } from "@/components/ui/typing-title";
@@ -56,11 +57,14 @@ const LEAD: Record<AuthCardMode, { title: readonly [string, string]; body?: stri
  * 둘째 칸은 기기 판정이던 것을 인디로 바꿨다(2026-10-30 사용자) — 가입할 이유로는 "내 게임을 알릴 수 있다" 가 더 크다.
  * 그림은 번호 대신 뜻을 말하는 아이콘이다(같은 날 "밋밋하다")
  */
-const LEAD_POINTS: readonly { text: string; icon: ReactNode }[] = [
-  { text: "찜해 두면 할인이 시작될 때 바로 알려 드려요", icon: <HeartIcon size={15} /> },
-  { text: "인디 개발자라면 내 게임을 직접 소개할 수 있어요", icon: <SproutIcon size={15} /> },
-  { text: "스토어마다 다른 가격을 한눈에 비교해요", icon: <TagIcon size={15} /> },
-];
+const POINT_WISH = { text: "찜해 두면 할인이 시작될 때 바로 알려 드려요", icon: <HeartIcon size={15} /> };
+const POINT_INDIE = { text: "인디 개발자라면 내 게임을 직접 소개할 수 있어요", icon: <SproutIcon size={15} /> };
+const POINT_PRICE = { text: "스토어마다 다른 가격을 한눈에 비교해요", icon: <TagIcon size={15} /> };
+/** 등록하러 온 사람(context indie)에게는 인디 소개가 맨 앞이다 — 그 사람이 온 이유다(2026-12-15 사용자 "맥락이 끊겨") */
+const LEAD_POINTS: Record<SignInContext, readonly { text: string; icon: ReactNode }[]> = {
+  default: [POINT_WISH, POINT_INDIE, POINT_PRICE],
+  indie: [POINT_INDIE, POINT_WISH, POINT_PRICE],
+};
 
 function Tab({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
   return (
@@ -84,16 +88,21 @@ export function AuthCard({
   mode,
   subtitle,
   next,
+  context = "default",
   children,
 }: {
   mode: AuthCardMode;
+  /** 어디서 왔나(lib/auth/sign-in-context). indie 면 왼쪽 제목, 판 머리 한 줄, 목록 순서가 등록 이야기로 바뀐다 */
+  context?: SignInContext;
   /** 판 머리 탭 아래 한 줄. 가입 탭은 없다(2026-10-30 사용자가 걷음) — 폼이 길어 한 줄이라도 줄여야 첫 화면에 단추까지 들어온다 */
   subtitle?: string;
   next: string;
   children: ReactNode;
 }) {
   const withNext = (base: string) => (next === ROUTES.home ? base : `${base}?next=${encodeURIComponent(next)}`);
-  const lead = LEAD[mode];
+  const indie = context === "indie" && mode !== "reset";
+  const lead = indie ? { title: mode === "signUp" ? IM.signUpTitle : IM.signInTitle, body: undefined } : LEAD[mode];
+  const sub = indie ? IM.subtitle : subtitle;
 
   return (
     // flex-1 + justify-center: main 이 남긴 높이를 그대로 받아 세로 가운데로 모은다(백분율을 쓰지 않는 이유는 root layout 주석).
@@ -127,7 +136,7 @@ export function AuthCard({
               {M.signUpCta}
             </Tab>
           </div>
-          {subtitle && <p className="text-[12.5px] text-dim">{subtitle}</p>}
+          {sub && <p className="text-[12.5px] text-dim">{sub}</p>}
           {children}
         </Panel>
 
@@ -135,7 +144,7 @@ export function AuthCard({
             바닥 탭바가 서는 폭(650 까지)에서는 숨긴다(2026-11-20 점검) — 폼 아래 소개 목록과 알림 미리 보기가 첫 화면 끝에서 탭바 밑에 깔려
             반쯤 가렸고, 로그인하러 온 사람에게는 읽을 이유가 적다. 화면 정체성은 위 제목 블록이 말한다 */}
         <ul className="reveal row-start-3 flex flex-col gap-3 max-tab:hidden lg:col-start-1 lg:row-start-2 lg:self-start" style={stagger(2)}>
-          {LEAD_POINTS.map((point, i) => (
+          {LEAD_POINTS[indie ? "indie" : "default"].map((point, i) => (
             <li key={point.text} className="enter-item flex items-center gap-3 text-[13.5px] text-ink-2" style={stagger(i + 3)}>
               <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-acc-soft text-acc">
                 {point.icon}
