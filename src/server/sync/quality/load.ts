@@ -42,7 +42,7 @@ export interface QualityInput {
   /** 확정 연결 중 후보 제목이 남은 것. 한 행에 다른 게임 연결이 섞였는지 가른다(rules-identity) */
   titledRefs: QualityRef[];
   /** 이미 남긴 판정. 열쇠는 `${rule}:${subjectKey}` */
-  issues: Map<string, { id: string; status: "open" | "applied" | "dismissed" }>;
+  issues: Map<string, { id: string; rule: string; status: "open" | "applied" | "dismissed" }>;
   /** 확정 연결 없이 화면에 걸린 플랫폼 줄(rules-orphan) */
   orphans: OrphanStoreRow[];
 }
@@ -146,7 +146,7 @@ export async function loadQualityInput(db: Db, now: Date = new Date()): Promise<
     shared: sharedRows,
     storeIds,
     titledRefs: titledRows,
-    issues: new Map(issueRows.map((r) => [issueKey(r.rule, r.subjectKey), { id: r.id, status: r.status }])),
+    issues: new Map(issueRows.map((r) => [issueKey(r.rule, r.subjectKey), { id: r.id, rule: r.rule, status: r.status }])),
     orphans: orphanRows,
   };
 }

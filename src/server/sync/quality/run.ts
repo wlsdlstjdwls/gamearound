@@ -17,10 +17,23 @@ import { revalidateGameTags } from "../revalidate";
 import { applyQualityFix, StaleFixError } from "./apply";
 import { deleteOpenIssues, upsertIssues } from "./issues";
 import { issueKey, loadGameSlugs, loadQualityInput } from "./load";
-import { findParentChains, findParentMoreSpecific, findReleaseDateGaps, findSharedStoreIds, type QualityFinding } from "./rules";
+import { findParentChains, findParentMoreSpecific, findReleaseDateGaps, findSharedStoreIds, type QualityFinding, type QualityRule } from "./rules";
 import { findDuplicateTitles, findGamesWithParent } from "./rules-structure";
 import { findMixedIdentity } from "./rules-identity";
 import { findOrphanStoreRows } from "./rules-orphan";
+
+/** 이 회차가 판정하는 규칙. 아래 findings 에 규칙 함수를 더하면 여기에도 더한다 */
+const QUALITY_RUN_RULES: ReadonlySet<string> = new Set<QualityRule>([
+  "parent_more_specific",
+  "release_date_gap",
+  "parent_chain",
+  "self_parent",
+  "shared_store_id",
+  "game_with_parent",
+  "duplicate_title",
+  "mixed_identity",
+  "orphan_store_row",
+]);
 
 export interface QualityRunResult {
   found: number;
@@ -84,7 +97,11 @@ export async function runDataQuality(now: Date = new Date()): Promise<QualityRun
 
   await upsertIssues(db, applied.map((f) => ({ ...f, status: "applied" as const })), QUALITY_SOURCE);
   await upsertIssues(db, toOpen.map((f) => ({ ...f, status: "open" as const })), QUALITY_SOURCE);
-  const vanishedIds = [...input.issues.entries()].filter(([key, v]) => v.status === "open" && !seen.has(key)).map(([, v]) => v.id);
+  // 이 회차가 판정하는 규칙의 줄만 지운다. 같은 표에 다른 손이 쌓는 줄(검색 추가 요청, Game Pass 에디션 짝)은
+  // 점검기가 다시 낼 수 없어서, 가리지 않으면 매일 새벽 "사라진 것" 으로 지워졌다(2026-12-15 발견)
+  const vanishedIds = [...input.issues.entries()]
+    .filter(([key, v]) => v.status === "open" && QUALITY_RUN_RULES.has(v.rule) && !seen.has(key))
+    .map(([, v]) => v.id);
   result.vanished = await deleteOpenIssues(db, vanishedIds);
   result.autoApplied = applied.length;
   result.open = toOpen.length;
