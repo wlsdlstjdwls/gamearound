@@ -121,8 +121,8 @@ export function GameFilterBar({
       <div role="search" className={FILTER_PANEL_CLASS}>
         {/* 좁은 화면에서는 걷는다(2026-11-20 사용자 "상단 헤더에도 검색창이 있어, 중복") — 그 폭은 머리띠에 검색칸이 서 있고
             칸 둘이 위아래로 붙어 같은 일로 읽혔다. 걸린 검색어는 걸린 조건 줄(active)에서 풀 수 있다 */}
-        <label className="hidden h-11 min-w-0 flex-[1_1_100%] items-center sm:flex gap-2.5 rounded-xl bg-bg px-3.5 focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)] lg:flex-[1_1_260px]">
-          <SearchIcon size={18} className="shrink-0 text-dim" />
+        <label className="hidden h-9 min-w-0 flex-[1_1_100%] items-center sm:flex gap-2 rounded-[var(--radius-sm)] bg-bg px-2.5 focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)] lg:flex-[1_1_260px]">
+          <SearchIcon size={16} className="shrink-0 text-dim" />
           <span className="sr-only">{M.listSearchLabel}</span>
           <input
             type="search"

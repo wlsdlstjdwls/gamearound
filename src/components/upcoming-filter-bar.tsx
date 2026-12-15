@@ -109,8 +109,8 @@ export function UpcomingFilterBar({
       {/* 막대 모양은 전체 게임과 같다(game-filters/constants 의 FILTER_*). 좁은 화면에서 목록 안 검색칸을 걷는 것도 같은 판단이다(2026-11-20) —
           그 폭에는 머리띠 검색칸이 서 있고, 칸 둘이 위아래로 붙어 같은 일로 읽혔다. 걸린 검색어는 초기화로 풀린다 */}
       <div role="search" className={FILTER_PANEL_CLASS}>
-        <label className="hidden h-11 min-w-0 flex-[1_1_100%] items-center sm:flex gap-2.5 rounded-xl bg-bg px-3.5 focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)] lg:flex-[1_1_260px]">
-          <SearchIcon size={18} className="shrink-0 text-dim" />
+        <label className="hidden h-9 min-w-0 flex-[1_1_100%] items-center sm:flex gap-2 rounded-[var(--radius-sm)] bg-bg px-2.5 focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)] lg:flex-[1_1_260px]">
+          <SearchIcon size={16} className="shrink-0 text-dim" />
           <span className="sr-only">{M.listSearchLabel}</span>
           <input
             type="search"

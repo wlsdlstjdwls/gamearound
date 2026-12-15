@@ -51,7 +51,7 @@ export const LIST_SEARCH_DEBOUNCE_MS = 350;
  * sm 부터는 예전 흰 판 그대로다.
  */
 export const FILTER_PANEL_CLASS =
-  "-mx-5 -my-2 flex items-center gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:rounded-[var(--radius-panel)] sm:bg-surface sm:p-2 sm:shadow-hair lg:flex-nowrap lg:gap-2.5 lg:p-2.5";
+  "-mx-5 -my-2 flex items-center gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:rounded-[var(--radius-panel)] sm:bg-surface sm:p-1.5 sm:shadow-hair lg:flex-nowrap lg:gap-2 lg:p-2";
 
 /** 막대 안 드롭다운 칸. 좁은 화면은 글자만큼(shrink-0), sm 부터 나눠 갖는다. lg 폭은 칸마다 달라 부르는 쪽이 붙인다 */
 export const FILTER_SELECT_CLASS = "shrink-0 sm:min-w-0 sm:flex-[1_1_140px] lg:flex-none";
@@ -64,7 +64,7 @@ export const FILTER_SELECT_CLASS = "shrink-0 sm:min-w-0 sm:flex-[1_1_140px] lg:f
  * 글자형 단추라 늘 밑줄을 친다(사용자 전역 지시)
  */
 export const FILTER_RESET_CLASS =
-  "tap-inset inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-[13.5px] font-medium text-mut underline underline-offset-4 hover:bg-surface-2 hover:text-ink sm:h-11";
+  "tap-inset inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-[13.5px] font-medium text-mut underline underline-offset-4 hover:bg-surface-2 hover:text-ink";
 export const FILTER_RESET_IDLE = "hidden sm:contents sm:invisible";
 
 /**
