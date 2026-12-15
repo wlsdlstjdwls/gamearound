@@ -104,8 +104,12 @@ const TRAIL_CLASS = "flex size-7 shrink-0 items-center justify-center";
 /**
  * 프리렌더용 껍데기. useSearchParams 는 정적 렌더를 포기시키므로 Suspense 경계 안에 둬야 하고,
  * 그 바깥에는 같은 크기의 무언가가 있어야 헤더가 흔들리지 않는다.
+ * 껍데기도 HIDDEN_ON 을 따른다 — 안 따르면 홈 첫 HTML 에 이 껍데기가 실려, 붙기 전까지 검색칸이 보였다 사라졌다(2026-12-15 사용자 제보).
+ * usePathname 은 useSearchParams 와 달리 프리렌더를 멈추지 않아 껍데기에서 읽어도 된다.
  */
 export function SearchBoxFallback() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.includes(pathname)) return null;
   return (
     <div className={FORM_CLASS}>
       <div className={FIELD_CLASS}>
