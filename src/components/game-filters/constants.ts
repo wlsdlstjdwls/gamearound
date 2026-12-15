@@ -57,11 +57,15 @@ export const FILTER_PANEL_CLASS =
 export const FILTER_SELECT_CLASS = "shrink-0 sm:min-w-0 sm:flex-[1_1_140px] lg:flex-none";
 
 /**
- * 필터 초기화. 걸린 조건이 있을 때만 선다(2026-12-15 사용자 "필터 안 걸어도 항상 보이는 초기화") — 부르는 쪽이 조건으로 세운다.
- * 글자형 단추라 평소에도 밑줄을 친다(사용자 공통 지시 "텍스트 버튼은 밑줄")
+ * 필터 초기화. 좁은 화면에서는 걸린 조건이 있을 때만 선다(FILTER_RESET_IDLE) — 걸린 게 없는데 서 있으면 칸 하나만 먹는다.
+ * 넓은 화면은 걸린 조건이 없으면 자리만 잡고 안 보인다(sm:invisible, 2026-12-15 사용자). 늘 보이면 풀 것이 없는데 단추가 서 있고
+ * ("필터 안 걸어도 항상 보이는 초기화"), 없다가 생기면 옆 칸들이 밀렸다("공간이 막 변경되서 별로"). display:contents 감싸개에 준
+ * visibility 는 단추로 물려 내려간다. IDLE 은 감싸는 span 에 준다 — 단추에 hidden 을 같이 주면 inline-flex 와 CSS 순서 싸움이 된다(cn 은 겹친 값을 안 지운다).
+ * 글자형 단추라 늘 밑줄을 친다(사용자 전역 지시)
  */
 export const FILTER_RESET_CLASS =
   "tap-inset inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13.5px] font-medium text-mut underline underline-offset-4 hover:bg-surface-2 hover:text-ink sm:h-11 sm:rounded-xl";
+export const FILTER_RESET_IDLE = "hidden sm:contents sm:invisible";
 
 /**
  * 둘째 줄(요즘 많이 찾는 장르, 켜고 끄는 조건). 좁은 화면은 한 줄 가로 스크롤이다 — 꺾이면 이름표와 칩 넷이 두 줄을 먹었다.

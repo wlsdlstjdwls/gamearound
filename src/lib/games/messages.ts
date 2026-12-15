@@ -300,6 +300,7 @@ export const GAMES_FILTER_MESSAGES = {
   allPlatforms: "전체 플랫폼",
   sortLabel: "정렬",
   reset: "필터 초기화",
+  topGenres: "요즘 많이 찾는 장르",
   /**
    * 결과 줄 왼쪽 안내(목업 목록 머리, 기획서 v2.0 p8 "전역 검색과 별개로 현재 목록에만 적용").
    * 머리띠 검색창과 이 막대의 검색창이 둘 다 서 있어, 어느 쪽이 무엇을 거르는지 말해 두지 않으면 헷갈린다

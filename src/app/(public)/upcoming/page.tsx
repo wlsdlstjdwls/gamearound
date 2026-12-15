@@ -268,7 +268,8 @@ export default async function UpcomingPage({ searchParams }: Props) {
         {remember}
         <UpcomingHead all={all} filter={filter} />
 
-        <UpcomingFilterBar filter={filter} place={{ all, month: all ? undefined : requested }} genres={genres} />
+        {/* 요즘 많이 찾는 장르 칩은 걷었다(2026-10-27 사용자) — 장르 드롭다운과 같은 일을 두 번 했다. 되살리면 topGenres 에 genres 앞 넷을 넘긴다 */}
+        <UpcomingFilterBar filter={filter} place={{ all, month: all ? undefined : requested }} genres={genres} topGenres={[]} />
 
         <PendingRegion className="flex flex-col gap-5">
           {all ? (

@@ -27,6 +27,7 @@ import {
   FILTER_CHIP_ROW_CLASS,
   FILTER_PANEL_CLASS,
   FILTER_RESET_CLASS,
+  FILTER_RESET_IDLE,
   FILTER_SELECT_CLASS,
   KEEP_SCROLL,
   LIST_PLATFORM_CHOICES,
@@ -42,6 +43,7 @@ const ALL = "__all__";
 export function GameFilterBar({
   filter: serverFilter,
   genres,
+  topGenres,
   sale = null,
   personal = null,
 }: {
@@ -49,6 +51,7 @@ export function GameFilterBar({
   /** 장르 드롭다운 선택지(게임 많은 순) */
   genres: string[];
   /** 요즘 많이 찾는 장르 — 게임 수 상위 넷(기획서 S-02) */
+  topGenres: string[];
   sale?: RunningSaleDto | null;
   personal?: PersonalFilter | null;
 }) {
@@ -143,17 +146,28 @@ export function GameFilterBar({
         <Select hideLabel label={M.genreLabel} value={filter.genre ?? ALL} options={genreOptions} scroll={false} onNavigate={go} size="bar" className={`${FILTER_SELECT_CLASS} lg:w-[180px]`} />
         <Select hideLabel label={M.platformLabel} value={platformNow || ALL} options={platformOptions} scroll={false} onNavigate={go} size="bar" className={`${FILTER_SELECT_CLASS} lg:w-[180px]`} />
         <Select hideLabel label={M.sortLabel} value={sortNow} options={sortOptions} scroll={false} onNavigate={go} size="bar" className={`${FILTER_SELECT_CLASS} lg:w-[150px]`} />
-        {/* 걸린 조건이 있을 때만 선다(2026-12-15 사용자 "필터 안 걸어도 항상 보이는 초기화") — 풀 것이 없는 단추는 누를 일이 없다 */}
-        {anyActive && (
-          <Link {...KEEP_SCROLL} href={resetHref} onClick={click(resetHref)} className={FILTER_RESET_CLASS}>
+        <span className={anyActive ? "contents" : FILTER_RESET_IDLE} aria-hidden={anyActive ? undefined : true}>
+          <Link {...KEEP_SCROLL} href={resetHref} onClick={click(resetHref)} tabIndex={anyActive ? undefined : -1} className={FILTER_RESET_CLASS}>
             {M.reset}
           </Link>
-        )}
+        </span>
       </div>
 
-      {/* 둘째 줄: 켜고 끄는 조건(세일, 취향). "요즘 많이 찾는 장르" 칩은 걷었다(2026-12-15 사용자 "장르 칩이랑 장르 드롭다운 중복", 드롭다운만 남김).
-          좁은 화면에서 남는 칩이 없으면 줄째 숨긴다(한국어 칩은 넓은 화면에만 선다) — 빈 줄이 남으면 위아래 틈(gap) 하나가 그대로 빈 띠가 된다 */}
+      {/* 둘째 줄: 요즘 많이 찾는 장르(다시 누르면 풀린다) | 켜고 끄는 조건.
+          밑줄(헤어라인)은 걷었다(2026-10-28, 사용자 "공백도 많고 자리도 많이 차지") — 결과 수 줄과 사이에 빈 띠만 하나 더 만들었다 */}
+      {/* 좁은 화면에서는 "요즘 많이 찾는 장르" 를 숨긴다(2026-11-20 사용자 "모바일에서는 요즘 많이 찾는 장르는 숨기자") — 장르 드롭다운이 같은 일을 한다.
+          그 폭에 남는 칩(세일, 취향)이 없으면 줄째 숨긴다. 빈 줄이 남으면 위아래 틈(gap) 하나가 그대로 빈 띠가 된다 */}
       <div className={cn(FILTER_CHIP_ROW_CLASS, !sale && !personal && "max-sm:hidden")}>
+        <span className="hidden sm:contents">
+        {topGenres.length > 0 && <span className="mr-1 whitespace-nowrap text-[13px] text-dim">{M.topGenres}</span>}
+        {/* compact: 손가락 기기에서 상자를 44px 로 키우지 않고 덧면으로 누를 범위를 준다(chipClass 주석).
+            상자째 키우면 12.5px 글자에 44px 알약이 서서 뭉툭했다(2026-11-20 사용자 "장르 뱃지도 좀 너무 뭉툭") */}
+        {topGenres.map((g) => (
+          <ChipNavLink key={g} {...nav(href({ genre: filter.genre === g ? undefined : g }))} outline compact square active={filter.genre === g}>
+            {g}
+          </ChipNavLink>
+        ))}
+        </span>
         <span className="flex-1" />
         {sale && (
           <HideAfter untilIso={sale.endsAt}>

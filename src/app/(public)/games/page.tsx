@@ -35,7 +35,7 @@ import { withListRobots } from "@/lib/seo/constants";
 import { readGamesQuery } from "@/lib/games/read-query";
 import { hasExplicitListFilter } from "@/lib/onboarding/query";
 import { getMyListPreset } from "@/server/services/profiles";
-import { getGameFacets, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
+import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
 import { FilterBarHold } from "./skeletons";
 import { PageLoader } from "@/components/ui/loader";
@@ -56,6 +56,8 @@ function platformFilterLabel(v: string): string {
  * 필터를 통째로 걷지 않는 이유(2026-10-13 사용자: "필터는 보여져야 되는 거 아님?"): 기둥이 사라지면 화면이 무너진 것으로 보이고,
  * 고른 조건이 그대로 보여야 다시 시도했을 때 무엇을 다시 묻는지 안다. 건수는 0 으로 두지만 기둥은 건수를 그리지 않는다.
  */
+/** "요즘 많이 찾는 장르" 칩 수(기획서 v2.0 S-02: 상위 4개) */
+const TOP_GENRE_COUNT = 4;
 
 const OUTAGE_FACETS: GameFacets = { platforms: PLATFORM_ORDER.map((platform) => ({ platform, count: 0 })), genres: [], total: 0 };
 
@@ -104,11 +106,13 @@ function isFiltered(f: GameListFilter): boolean {
  */
 async function FilterBar({ filter, personal }: { filter: GamesQuery; personal: PersonalFilter | null }) {
   // 세일 칩은 덤이다 — 판정이 실패해도 막대는 서야 해서 실패를 "세일 없음" 으로 접는다.
-  // 장르 드롭다운의 후보는 이 목록 기준으로 센다(기획서 v2.0 p8) — 할인 게임 목록이면 할인 중인 게임만
+  // 장르 드롭다운과 "요즘 많이 찾는 장르" 의 후보는 이 목록 기준으로 센다(기획서 v2.0 p8) — 할인 게임 목록이면 할인 중인 게임만
   const scope: FacetScope = filter.onSale || filter.minDiscount !== undefined ? "sale" : "all";
   const [facets, sale] = await Promise.all([nullIfDbUnavailable(getGameFacets(scope)), getRunningSteamSale().catch((): RunningSaleDto | null => null)]);
   const genres = (facets ?? OUTAGE_FACETS).genres.map((g) => g.name);
-  return <GameFilterBar filter={filter} genres={genres} sale={sale} personal={personal} />;
+  // "요즘 많이 찾는 장르" 는 최근 7일 조회 수 순서다(2026-10-28 사용자 결정). 조회가 모자라면 게임 수 순서로 채운다
+  const topGenres = await getPopularGenres(genres, TOP_GENRE_COUNT);
+  return <GameFilterBar filter={filter} genres={genres} topGenres={topGenres} sale={sale} personal={personal} />;
 }
 
 async function Results({ filter }: { filter: GameListFilter }) {
