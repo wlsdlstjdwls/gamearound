@@ -1,5 +1,5 @@
 // 인디게임 허브(/indie/hub, 2026-11-30 라운지 고도화 기획안 v0.3 화면 6) — 인디 게임 메뉴의 첫 화면.
-//   현황 숫자 넷(순위 확정까지, 슈퍼루키 자리, 도전 중, 전체), 이번 달 명예의 전당 TOP 5와 지난달 1위 한 줄,
+//   현황 숫자 넷(순위 확정까지, 슈퍼루키 자리, 도전 중, 전체), 이번 달 명예의 전당 TOP 5,
 //   슈퍼루키 세 장, 명예의 전당 도전 중 | 최근 등록된 인디 게임, 등록 권유.
 // 세 순위 판이 모두 비면 한 판으로 접고 최근 등록작을 카드로 넓게 세운다(2026-12-15 사용자 "빈 섹션 3개가 화면 대부분").
 // 전에는 메뉴를 누르면 명예의 전당이 바로 열려 단계가 섞여 보였다(기획안 "현재"). 허브가 단계를 요약하고 각 하위 메뉴로 보낸다.
@@ -35,19 +35,6 @@ export const metadata: Metadata = { title: M.hubTitle, description: M.hubLead };
 /** 도전 중 칸의 이동 자리(같은 화면 아래 마디) */
 const CHALLENGE_ID = "hub-challenge";
 
-/** 지난달 1위 한 줄 — 순위 판이 비어도 선다 */
-function LastTop({ lastTop }: { lastTop: { card: { slug: string; title: string } } }) {
-  return (
-    <p className="text-[13px] text-mut">
-      {`${M.lastTopLead} `}
-      <Link href={indieDetailHref(lastTop.card.slug, INDIE_FROM.hallOfFame)} className="font-bold text-ink underline-offset-[3px] hover:underline">
-        {lastTop.card.title}
-      </Link>
-      {M.lastTopTail}
-    </p>
-  );
-}
-
 export default async function IndieHubPage() {
   const hub = await nullIfDbUnavailable(getIndieHub());
   const now = new Date().getTime();
@@ -70,11 +57,12 @@ export default async function IndieHubPage() {
         <DbUnavailable retryHref={ROUTES.indieHub} />
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {/* 현황 넷은 판 하나에 가는 줄로 나눈다 — 흰 상자 넷이 따로 떠 있으면 숫자보다 상자 테두리가 먼저 읽혔다(2026-12-15 사용자 "가독성도 별로") */}
+          <ul className={cn(NEWS_BOX, "grid grid-cols-2 divide-line-soft overflow-hidden max-lg:[&>li:nth-child(n+3)]:border-t max-lg:[&>li:nth-child(n+3)]:border-line-soft [&>li:nth-child(even)]:border-l [&>li:nth-child(even)]:border-line-soft lg:grid-cols-4 lg:divide-x")}>
             <HubStatTile i={0} label={M.statConfirm} value={M.dDay(hub.daysToConfirm)} note={M.statConfirmNote} href={ROUTES.hallOfFame} />
-            <HubStatTile i={1} label={M.statRookie} value={M.statRookieValue(hub.rookies.length)} note={M.statRookieNote} href={ROUTES.rookies} />
-            <HubStatTile i={2} label={M.statChallenge} value={M.statChallengeValue(hub.challengerCount)} note={M.statChallengeNote} href={`#${CHALLENGE_ID}`} />
-            <HubStatTile i={3} label={M.statTotal} value={M.statTotalValue(hub.total)} note={M.statTotalNote(hub.newThisWeek)} href={ROUTES.indie} />
+            <HubStatTile i={1} label={M.statRookie} value={String(hub.rookies.length)} unit={M.statUnit} note={M.statRookieNote} href={ROUTES.rookies} />
+            <HubStatTile i={2} label={M.statChallenge} value={String(hub.challengerCount)} unit={M.statUnit} note={M.statChallengeNote} href={`#${CHALLENGE_ID}`} />
+            <HubStatTile i={3} label={M.statTotal} value={hub.total.toLocaleString("ko-KR")} unit={M.statUnit} note={M.statTotalNote(hub.newThisWeek)} href={ROUTES.indie} />
           </ul>
           {/* 현황 숫자의 낱말(월 점수, 슈퍼루키, 찜 문턱) 풀이 — 숫자 바로 밑이 그 말을 처음 만나는 자리다 */}
           <RankingTerms />
@@ -87,7 +75,6 @@ export default async function IndieHubPage() {
                   {M.emptyBoardsLead}
                 </EmptyNote>
               </div>
-              {hub.lastTop && <LastTop lastTop={hub.lastTop} />}
               <section aria-labelledby="hub-recent-heading" className="flex min-w-0 flex-col gap-2.5">
                 <NewsHead id="hub-recent-heading" title={M.recentTitle} action={<HeadLink href={ROUTES.indie}>{M.recentAll}</HeadLink>} />
                 {hub.recent.length === 0 ? (
@@ -120,7 +107,6 @@ export default async function IndieHubPage() {
                 ))}
               </ol>
             )}
-            {hub.lastTop && <LastTop lastTop={hub.lastTop} />}
           </section>
 
           <section aria-labelledby="hub-rookie-heading" className="flex flex-col gap-2.5">

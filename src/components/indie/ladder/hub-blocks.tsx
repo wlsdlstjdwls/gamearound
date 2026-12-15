@@ -2,10 +2,8 @@
 // 서버 컴포넌트다. 모양은 라운지 홈의 흰 판(NEWS_BOX)과 명예의 전당 줄(fame-rows)을 따른다 — 같은 화면군에서 판이 달라 보이지 않게.
 // 파랑은 누르는 것과 문턱 막대에만 쓴다. 초록, 누런색은 쓰지 않는다(사용자 "초록 배지 금지", "누런색 금지").
 import Link from "next/link";
-import { NEWS_BOX } from "@/components/community/news-blocks";
 import { FadeImage } from "@/components/ui/fade-image";
 import { IndieStageBadge } from "@/components/indie/stage-badge";
-import { cn } from "@/lib/cn";
 import { HOF_MIN_LIKES } from "@/lib/indie/fame";
 import { LADDER_MESSAGES as M } from "@/lib/indie/ladder-messages";
 import { indieDetailHref } from "@/lib/indie/query";
@@ -14,13 +12,17 @@ import type { IndieCardDto } from "@/lib/indie/dto";
 import type { ChallengerIndie } from "@/server/services/indie";
 
 /** 현황 숫자 칸 하나. 누르면 그 단계 화면으로 간다(기획안 "눌러서 해당 하위 메뉴로 이동") */
-export function HubStatTile({ label, value, note, href, i }: { label: string; value: string; note: string; href: string; i: number }) {
+export function HubStatTile({ label, value, unit, note, href, i }: { label: string; value: string; unit?: string; note: string; href: string; i: number }) {
   return (
-    <li className="enter-item" style={stagger(i)}>
-      <Link href={href} className={cn(NEWS_BOX, "press flex h-full flex-col gap-1 px-4 py-3.5 transition-colors hover:bg-surface-2")}>
-        <span className="text-[12.5px] text-mut">{label}</span>
-        <span className="text-[22px] font-black leading-tight tracking-[-0.03em] tabular-nums text-ink sm:text-[24px]">{value}</span>
-        <span className="text-[12px] text-dim">{note}</span>
+    // 칸 사이는 판 하나 안의 가는 세로줄이다(hub 화면의 HubStats). 이름표는 진하게, 숫자는 크게, 단위와 풀이는 작게 — 한 칸에서 읽는 차례대로
+    <li className="enter-item min-w-0" style={stagger(i)}>
+      <Link href={href} className="press flex h-full min-w-0 flex-col gap-1.5 px-4 py-4 transition-colors hover:bg-surface-2 sm:px-5">
+        <span className="text-[13px] font-bold text-ink-2">{label}</span>
+        <span className="flex items-baseline gap-0.5 text-ink">
+          <b className="text-[26px] font-black leading-none tracking-[-0.03em] tabular-nums">{value}</b>
+          {unit && <span className="text-[14px] font-bold text-mut">{unit}</span>}
+        </span>
+        <span className="text-[12.5px] leading-[1.5] text-mut">{note}</span>
       </Link>
     </li>
   );

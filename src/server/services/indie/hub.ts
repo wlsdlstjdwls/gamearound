@@ -38,8 +38,6 @@ export type IndieHub = {
   ym: string;
   daysToConfirm: number;
   ranking: RankedIndie[];
-  /** 지난달 1위(확정됐으면 저장한 순위, 아니면 지난달 실시간) */
-  lastTop: RankedIndie | null;
   /** 지난달 순위(slug -> 1부터). 목업 "▲ 2, NEW" 의 재료 — 없으면 새로 진입 */
   prevRanks: Record<string, number>;
   rookies: RookieIndie[];
@@ -100,7 +98,6 @@ export async function getIndieHub(): Promise<IndieHub> {
     ym,
     daysToConfirm: daysToMonthConfirm(new Date()),
     ranking: now.items,
-    lastTop: last.items[0] ?? null,
     prevRanks: Object.fromEntries(last.items.map((r, i) => [r.card.slug, i + 1])),
     rookies,
     challengers: challengers.items,
