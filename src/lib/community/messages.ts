@@ -187,6 +187,9 @@ export const COMMUNITY_MESSAGES = {
   indieNotFound: "고른 인디 게임을 찾을 수 없어요. 다시 골라 주세요",
   linkInvalid: "링크는 http 나 https 로 시작해야 해요",
   commentRequired: "댓글 내용을 입력해 주세요",
+  /** 로그인 전 댓글 자리(post-interactions 의 CommentComposer). 쓸 수 없는 칸을 세우지 않고 무엇을 하면 쓸 수 있는지 말한다 */
+  commentGuest: "로그인하면 댓글을 남길 수 있어요",
+  commentGuestCta: "로그인하고 댓글 쓰기",
   commentTooLong: "댓글은 2,000자까지 쓸 수 있어요",
   failed: "처리하지 못했어요. 잠시 뒤 다시 해 주세요",
   notFound: "글을 찾을 수 없어요",

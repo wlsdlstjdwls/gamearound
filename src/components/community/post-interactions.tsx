@@ -8,6 +8,7 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import { addCommentAction, deleteCommentAction, toggleLikeAction, toggleSaveAction, updateCommentAction } from "@/app/(public)/board/actions";
 import { COMMENT_FIELD, CommentBody, type CommentListOps, type CommentMineActions } from "@/components/community/comment-item";
 import { useLoginGate, useResume } from "@/components/auth/login-gate";
+import { useSession } from "@/components/auth/session-provider";
 import { forgetDraft, rememberDraft, takeDraft } from "@/lib/auth/resume";
 import { Button } from "@/components/ui/button";
 import { ChatIcon, HeartIcon } from "@/components/ui/icons";
@@ -119,6 +120,7 @@ function CommentComposer({
   startDraft?: string | null;
 }) {
   const gate = useLoginGate();
+  const { user, status } = useSession();
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -152,6 +154,20 @@ function CommentComposer({
       submit(draft);
     } else ref.current?.focus();
   });
+
+  // 로그인 전에는 입력칸 대신 한 줄과 로그인 단추다(2026-12-15 사용자 "비로그인인데 댓글 입력창도 그대로 보여").
+  // 쓰고 나서야 로그인을 묻는 칸은 쓴 글을 잃을까 망설이게 한다. 단추는 같은 동작 이름으로 로그인 팝업을 열어
+  // 로그인 뒤 다시 열린 화면에서 위 useResume 이 칸에 포커스를 준다. 세션을 모르는 동안은 칸을 그대로 둔다(깜빡임 방지)
+  if (status === "ready" && !user && !startDraft) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] bg-surface-2 px-4 py-3">
+        <p className="text-[13.5px] text-mut">{M.commentGuest}</p>
+        <Button type="button" size="sm" onClick={() => gate(action, () => ref.current?.focus())}>
+          {M.commentGuestCta}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <form
