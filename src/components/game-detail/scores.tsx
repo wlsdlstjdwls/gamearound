@@ -51,20 +51,11 @@ const PLAYTIME_KEYS = ["mainStoryHours", "mainExtraHours", "completionistHours"]
 
 /** 이 시간부터는 소수를 떼고 천 단위 쉼표를 찍는다 — "1250.5시간" 은 칸을 넘기고, 100시간 넘는 게임에서 0.5시간은 정보가 아니다 */
 const WHOLE_HOURS_FROM = 100;
-/** 막대 진하기 — 메인이 가장 진하고 갈수록 옅다(같은 잣대 세 단계) */
-const BAR_TONE = ["bg-ink", "bg-ink/60", "bg-ink/30"] as const;
-/** 아주 짧은 값도 막대가 보이게 하는 최소 폭(%) — 0 에 가까우면 "값 없음" 과 구별되지 않는다 */
-const BAR_MIN_PCT = 4;
 /** 시간 숫자 — 소수 첫째 자리까지. HLTB 는 25.5 같은 반 시간을 준다 */
 function hoursText(h: number): string {
   if (h >= WHOLE_HOURS_FROM) return Math.round(h).toLocaleString("ko-KR");
   return String(Math.round(h * 10) / 10);
 }
-
-/** 빈 판 막대의 길이(%) — 메인 스토리, 메인 + 서브, 완전 정복의 보통 비례. 그림일 뿐 값이 아니다 */
-const WAIT_BAR_PCT = [45, 70, 100] as const;
-/** 세 막대가 차오르는 시차 — 위에서 아래로 차례로 */
-const WAIT_STAGGER_MS = 350;
 
 /**
  * 바늘이 도는 작은 시계(빈 플레이타임 판의 문구 앞). 긴바늘은 한 바퀴 4초, 짧은바늘은 그 열두 배 — 실제 시계와 같은 비례다.
@@ -85,14 +76,12 @@ const LONG_HOURS_FROM = 1000;
 
 /**
  * 플레이타임 — 세 칸 가로(메인 스토리 | 메인 + 서브 | 완전 정복). 2026-11-23 사용자: 세로 세 줄(이름, 막대, 시간)로 바꿨다가
- * "여전히 보기 그래, 이전처럼 3열이 나을 듯" — 큰 숫자 세 칸으로 되돌렸다. 대신 칸마다 숫자 밑에 얇은 막대를 남긴다:
- * 가장 긴 값에 맞춘 길이라 "완전 정복은 메인의 몇 배" 가 숫자를 빼 보지 않아도 보인다(세로 줄 판에서 얻은 것 하나).
- * 값이 없으면 같은 세 칸에 흐린 "-" 와 천천히 차오르는 막대(playtime-wait), 밑에 도는 시계와 문구 — 같은 날 사용자 "없을 때 표현 아주 좋다"
+ * "여전히 보기 그래, 이전처럼 3열이 나을 듯" — 큰 숫자 세 칸으로 되돌렸다. 숫자 밑 얇은 막대는 2026-12-15 걷었다(사용자 "플레이타임 바도 없애줘").
+ * 값이 없으면 같은 세 칸에 흐린 "-" 와 밑에 도는 시계와 문구
  */
 export function PlaytimeTiles({ playtime, className }: { playtime: PlaytimeDto | null; className?: string }) {
   const values = PLAYTIME_KEYS.map((k) => ({ key: k, hours: toPositiveNumber(playtime?.[k]) }));
   const empty = values.every((v) => v.hours === null);
-  const max = Math.max(...values.map((v) => v.hours ?? 0));
   const longHours = values.some((v) => v.hours !== null && v.hours >= LONG_HOURS_FROM);
   return (
     // 글자 크기는 화면 폭이 아니라 이 판 폭으로 정한다(@container) — 옆 기둥에 서면 넓은 화면에서도 세 칸이 좁다(2026-11-10)
@@ -115,22 +104,6 @@ export function PlaytimeTiles({ playtime, className }: { playtime: PlaytimeDto |
               >
                 {v.hours === null ? "-" : hoursText(v.hours)}
                 {v.hours !== null && <small className="ml-0.5 text-[12px] font-bold tracking-normal text-mut">{D.playtimeUnit}</small>}
-              </span>
-              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                {empty ? (
-                  <span
-                    className="playtime-wait block h-full rounded-full bg-line-strong"
-                    style={{ width: `${WAIT_BAR_PCT[i]}%`, "--stagger": `${i * WAIT_STAGGER_MS}ms` } as React.CSSProperties}
-                  />
-                ) : (
-                  v.hours !== null &&
-                  max > 0 && (
-                    <span
-                      className={cn("playtime-grow block h-full rounded-full", BAR_TONE[i])}
-                      style={{ width: `${Math.max((v.hours / max) * 100, BAR_MIN_PCT)}%`, "--stagger": `${i * WAIT_STAGGER_MS}ms` } as React.CSSProperties}
-                    />
-                  )
-                )}
               </span>
             </dd>
           </div>

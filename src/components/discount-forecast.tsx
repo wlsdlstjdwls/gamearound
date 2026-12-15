@@ -20,9 +20,9 @@ import type { Currency } from "@/server/db/schema";
  * 값 막대 하나(2026-11-23 사용자 "바 1개로 표현 가능하지 않나"). 전에는 지금 값, 그때 값 막대를 두 줄로 세웠는데
  * 두 막대가 같은 축(0원 ~ 지금 값)이라 한 막대 위에 겹치면 된다: 회색 판 전체가 지금 값, 진한 칸이 세일 예상 값, 그 사이 빈 칸이 아끼는 몫이다.
  * 값 글자는 막대 양끝 위에 선다 — 왼쪽 세일 값은 진한 칸 쪽, 오른쪽 지금 값은 판 끝 쪽이라 어느 숫자가 어느 길이인지 위치로 읽힌다.
- * 폭은 0원에서 선다 — 축을 자르면 차이가 실제보다 커 보인다
+ * 2026-12-15 사용자 "금액바 같은 건 없애줘": 막대는 걷고 두 값 글자만 남긴다. 이름은 호출부를 그대로 두려고 남겼다
  */
-function PriceBar({ nowLabel, nowValue, saleLabel, saleValue, salePct }: { nowLabel: string; nowValue: string; saleLabel: string; saleValue: string; salePct: string }) {
+function PriceBar({ nowLabel, nowValue, saleLabel, saleValue }: { nowLabel: string; nowValue: string; saleLabel: string; saleValue: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-end justify-between gap-x-3">
@@ -36,14 +36,9 @@ function PriceBar({ nowLabel, nowValue, saleLabel, saleValue, salePct }: { nowLa
           <b className="text-[13.5px] font-bold text-ink-2 tabular-nums">{nowValue}</b>
         </span>
       </div>
-      <div aria-hidden className="relative h-3 overflow-hidden rounded-full bg-line-strong">
-        <span className="absolute inset-y-0 left-0 rounded-full bg-ink-2" style={{ width: salePct }} />
-      </div>
     </div>
   );
 }
-
-const pctOf = (v: number, cap: number) => `${Math.min(100, (v / cap) * 100)}%`;
 
 /**
  * 언제와 얼마를 흰 칸 하나에(2026-11-11 사용자 "두 개를 잘 섞어서"). 머리에 D-숫자와 아끼는 값을 한 줄로 —
@@ -103,7 +98,6 @@ function Plan({ next, expected, running, currency }: { next: Forecast["next"]; e
             nowValue={formatPrice(expected.cap, currency)}
             saleLabel={D.forecastSaleLabel(next?.name ?? null)}
             saleValue={formatPrice(expected.price, currency)}
-            salePct={pctOf(expected.price, expected.cap)}
           />
           {/* 근거 문장("~에 본 기록 최저가로 셈했어요", "가장 큰 할인율로 셈했어요")은 걷었다(2026-11-23 사용자 "문구 제거") — 판 밑 고지가 참고 정보임을 이미 말한다 */}
         </div>
@@ -170,7 +164,7 @@ export function DiscountForecast({
       {empty ? (
         // 빈 판도 값이 있을 때와 같은 꼴로 선다(2026-11-23 사용자 "할인 예측 쪽은 너무 비어 보인다") — 플레이타임 빈 판과 같은 생각이다.
         // 가운데 아이콘 하나와 두 줄 문구만 있던 큰 회색 칸은 "무엇이 나올 자리인지" 를 말하지 않았다. D-숫자 자리, 지금 값 대 세일 예상 막대를
-        // 흐린 "-" 로 미리 세우고 막대는 천천히 차올랐다 사라진다(playtime-wait). 값이 들어오면 같은 자리에 같은 꼴로 선다
+        // 흐린 "-" 로 미리 세운다(막대는 2026-12-15 걷었다). 값이 들어오면 같은 자리에 같은 꼴로 선다
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 rounded-[var(--radius-panel)] bg-surface-2/60 p-4">
           <div className="flex min-w-0 items-center justify-between gap-2">
             <span className="text-[13px] font-bold text-mut">{D.forecastWhenHead(null)}</span>
@@ -188,9 +182,6 @@ export function DiscountForecast({
                 {D.forecastNowLabel}
                 <b className="text-[13.5px] font-bold text-dim-2">-</b>
               </span>
-            </div>
-            <div aria-hidden className="relative h-3 overflow-hidden rounded-full bg-line-soft">
-              <span className="playtime-wait absolute inset-y-0 left-0 w-[60%] rounded-full bg-line-strong" />
             </div>
           </div>
           <p className="flex items-center gap-1.5 text-[12.5px] leading-[1.6] text-dim">
