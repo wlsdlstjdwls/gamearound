@@ -79,30 +79,6 @@ export const LADDER_SCORE_ROWS: readonly { label: string; value: string }[] = [
 ];
 
 /**
- * 순위 낱말 풀이(components/indie/ranking-terms). 2026-12-15 사용자: "월 점수", "슈퍼루키", "찜 5개 문턱" 같은 말이
- * 허브, 명예의 전당, 슈퍼루키 화면에 풀이 없이 섰다. 식은 위 LADDER_SCORE_ROWS 와 같은 상수에서 오지만 기호(×, ÷) 대신 말로 푼다 —
- * 처음 보는 사람이 읽는 자리다. 실제 계산은 server/services/indie/fame 이 한다
- */
-export const RANKING_TERMS: readonly { term: string; body: string }[] = [
-  {
-    term: "월 점수",
-    body: `이번 달에 받은 찜 1개에 ${HOF_LIKE_WEIGHT}점, 댓글 쓴 사람 1명에 ${HOF_COMMENT_WEIGHT}점(글쓴이 제외), 조회 ${HOF_VIEWS_PER_POINT}회에 1점을 더해요. 매달 1일에 0점부터 다시 세요.`,
-  },
-  {
-    term: `찜 ${HOF_MIN_LIKES}개 문턱`,
-    body: `이번 달 찜이 ${HOF_MIN_LIKES}개가 되어야 명예의 전당 순위에 들 수 있어요. 도전 중은 찜을 받기 시작했지만 아직 문턱에 닿지 않은 게임이에요.`,
-  },
-  {
-    term: "명예의 전당",
-    body: `문턱을 넘은 게임 중 월 점수 상위 ${HOF_TOP}개예요. 이번 달 순위는 5분마다 바뀌고, 매달 1일에 확정해요. 1위는 역대 선정작에 올라요.`,
-  },
-  {
-    term: "슈퍼루키",
-    body: `승인 후 ${ROOKIE_WINDOW_DAYS}일이 안 된 게임 중 점수 상위 ${ROOKIE_LIMIT}개예요. 찜 1개에 ${ROOKIE_LIKE_WEIGHT}점, 댓글 쓴 사람 1명에 ${ROOKIE_COMMENT_WEIGHT}점, 조회 ${ROOKIE_VIEWS_PER_POINT}회에 1점을 더하고, 승인 뒤 날이 지날수록 점수가 줄어요.`,
-  },
-];
-
-/**
  * 내 게임이 지금 선 단계. 높은 단계부터 본다 — 명예의 전당 TOP 안이면 슈퍼루키이기도 하지만 더 높은 쪽을 말한다.
  * 공개가 아니면(승인 대기, 반려, 숨김, 대표 그림 없음) 입장 단계다
  */

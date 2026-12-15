@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/empty-state";
 import { Page, PageHead } from "@/components/ui/page";
 import { INDIE_SCREEN_INTROS as INTRO } from "@/lib/indie/ladder-messages";
 import { ScreenIntro } from "@/components/ui/screen-intro";
-import { RankingTerms } from "@/components/indie/ranking-terms";
 import { Tag } from "@/components/ui/tag";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { FAME_MESSAGES as M } from "@/lib/indie/fame";
@@ -43,8 +42,6 @@ export default async function RookiesPage() {
             </Link>
           }
         />
-      {/* 순위 낱말 풀이(월 점수, 찜 문턱, 슈퍼루키) — 허브와 같은 판이다 */}
-      <RankingTerms />
       {!rookies ? (
         <DbUnavailable retryHref={ROUTES.rookies} />
       ) : rookies.length === 0 ? (
