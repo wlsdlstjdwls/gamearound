@@ -9,6 +9,7 @@ import { HeadLink, NEWS_BOX, NewsHead } from "@/components/community/news-blocks
 import { EmptyNote } from "@/components/empty-state";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { IndieCard } from "@/components/indie/indie-card";
+import { RankingTerms } from "@/components/indie/ranking-terms";
 import { ChallengerRows, daysSince, HubFameRow, HubStatTile, RecentRows } from "@/components/indie/ladder/hub-blocks";
 import { buttonClass } from "@/components/ui/button";
 import { InvitePanel } from "@/components/ui/invite-panel";
@@ -75,6 +76,8 @@ export default async function IndieHubPage() {
             <HubStatTile i={2} label={M.statChallenge} value={M.statChallengeValue(hub.challengerCount)} note={M.statChallengeNote} href={`#${CHALLENGE_ID}`} />
             <HubStatTile i={3} label={M.statTotal} value={M.statTotalValue(hub.total)} note={M.statTotalNote(hub.newThisWeek)} href={ROUTES.indie} />
           </ul>
+          {/* 현황 숫자의 낱말(월 점수, 슈퍼루키, 찜 문턱) 풀이 — 숫자 바로 밑이 그 말을 처음 만나는 자리다 */}
+          <RankingTerms />
 
           {boardsEmpty ? (
             // 세 판이 다 비면 한 판으로 접고, 최근 등록작을 카드로 넓게 세운다(ladder-messages 의 emptyBoards 주석)

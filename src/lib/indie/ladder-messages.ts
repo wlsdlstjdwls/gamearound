@@ -167,6 +167,9 @@ export const LADDER_MESSAGES = {
   challengePct: (pct: number) => `${pct}%`,
   // "새로 올라온" 은 걷었다(2026-12-15 사용자 "43~62일 전 등록작이라 문구랑 안 맞아") — 기간을 자르지 않고 최근 순 몇 개라 그 사실대로 쓴다
   recentTitle: "최근 등록된 인디 게임",
+  /** 순위 낱말 풀이 판(components/indie/ranking-terms) */
+  termsTitle: "순위는 이렇게 정해요",
+  termsMore: "성장 사다리 전체 보기",
   recentAll: "모든 인디 게임",
   ctaHubBody: "슈퍼루키와 명예의 전당은 돈으로 살 수 없고, 반응으로만 올라가요. 출시 전 게임도 올릴 수 있어요.",
   recentEmpty: "아직 공개된 인디 게임이 없어요.",
