@@ -10,13 +10,11 @@
 import { cn } from "@/lib/cn";
 import { useEffect, useRef, useState } from "react";
 import { SearchIcon } from "@/components/ui/icons";
-import { NavChip, useNavPendingGo } from "@/components/ui/nav-pending";
+import { useNavPendingGo } from "@/components/ui/nav-pending";
 import { Select, type SelectOption } from "@/components/ui/select";
 import {
-  FILTER_CHIP_ROW_CLASS,
   FILTER_PANEL_CLASS,
   FILTER_RESET_CLASS,
-  FILTER_RESET_IDLE,
   FILTER_SELECT_CLASS,
   LIST_PLATFORM_CHOICES,
   LIST_SEARCH_DEBOUNCE_MS,
@@ -32,13 +30,11 @@ export function UpcomingFilterBar({
   filter: serverFilter,
   place,
   genres,
-  topGenres,
 }: {
   filter: UpcomingFilter;
   /** 조건을 바꿔도 지키는 자리(보기 방식, 달). 쪽은 첫 쪽으로 돌아간다 — 조건이 바뀌면 옛 쪽 번호는 뜻이 없다 */
   place: UpcomingPlace;
   genres: string[];
-  topGenres: string[];
 }) {
   const scopeGo = useNavPendingGo();
   // 고른 값을 먼저 그린다. 서버가 다른 값을 주면(뒤로 가기, 초기화) 그쪽을 따른다 — effect 가 아니라 렌더에서 맞춘다
@@ -136,7 +132,8 @@ export function UpcomingFilterBar({
         {/* 정렬은 좁은 화면에서 숨긴다(2026-11-20 사용자 "선택할 게 많고 복잡해") — 출시일순이 기본이고 그 폭의 필터는 장르, 플랫폼 둘이다.
             주소에 정렬이 걸려 있으면 그대로 세워 걸린 조건으로 보이게 둔다(초기화도 그때 선다) */}
         <Select hideLabel label={M.sortLabel} value={sortNow} options={sortOptions} scroll={false} onNavigate={pick("sort")} size="bar" className={cn(FILTER_SELECT_CLASS, "lg:w-[150px]", !filter.sort && "max-sm:hidden")} />
-        <span className={hasUpcomingFilter(filter) ? "contents" : FILTER_RESET_IDLE}>
+        {/* 걸린 조건이 있을 때만 선다(2026-12-15 사용자, 게임 목록과 같은 규칙) */}
+        {hasUpcomingFilter(filter) && (
           <button
             type="button"
             onClick={() => {
@@ -147,20 +144,9 @@ export function UpcomingFilterBar({
           >
             {M.reset}
           </button>
-        </span>
+        )}
       </div>
 
-      {/* 좁은 화면에서는 숨긴다(2026-11-20 사용자 "모바일에서는 요즘 많이 찾는 장르는 숨기자"). 장르 드롭다운이 같은 일을 한다 */}
-      {topGenres.length > 0 && (
-        <div className={cn(FILTER_CHIP_ROW_CLASS, "max-sm:hidden")}>
-          <span className="mr-1 whitespace-nowrap text-[13px] text-dim">{M.topGenres}</span>
-          {topGenres.map((g) => (
-            <NavChip key={g} group="upcoming-genre" href={href({ genre: filter.genre === g ? undefined : g })} active={filter.genre === g} outline compact>
-              {g}
-            </NavChip>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
