@@ -162,7 +162,6 @@ export default async function GameDetailPage({ params }: Props) {
         listPrice={best && best.discountPct && best.listPrice !== null && best.listPrice !== best.currentPrice ? formatPrice(best.listPrice, best.currency) : null}
         discountPct={best?.discountPct ?? null}
         discountEndsAt={best?.discountEndsAt ?? null}
-        gameId={game.id}
         alertAction={
           canAlert ? (
             <PriceAlertButton gameId={game.id} gameSlug={game.slug} gameTitle={title} options={alertOptions} slot="headbar" size="sm" variant="secondary" label={D.headbarAlert} />

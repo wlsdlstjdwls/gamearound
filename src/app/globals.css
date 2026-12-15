@@ -1992,6 +1992,10 @@ li:has([data-more-open]) {
   transform: none;
   pointer-events: auto;
 }
+/* 위로 굴리는 중에는 머리띠 아래로 내려앉는다(components/game-headbar 머리 주석) — 메뉴가 다시 보인다 */
+.headbar[data-under="true"] {
+  transform: translateY(var(--header-h));
+}
 
 /* 상세 바닥 구매 띠(game-detail/buy-bar). 머리바와 같은 문법을 아래로 뒤집었다 — 가격 마디가 화면에 들어오면 아래로 가라앉는다 */
 .buybar {
