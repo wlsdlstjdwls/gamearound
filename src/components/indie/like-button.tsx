@@ -49,7 +49,8 @@ export function IndieLikeButton({ postId, slug, likeCount }: { postId: string; s
   return (
     <button type="button" aria-pressed={shown.on} onClick={() => gate(action, toggle)} className={buttonClass({ variant: "secondary", size: "lg", className: cn(shown.on && "border-acc text-acc") })}>
       {/* 켜는 순간 하트가 튀고 수가 올라와 앉는다(게시글 좋아요와 같은 움직임) */}
-      <HeartIcon size={17} className={shown.on ? "animate-pop fill-current" : undefined} />
+      {/* 하트는 늘 빨강(게임 상세 찜 단추 wishlist-button 과 같은 말, 2026-12-15 사용자) */}
+      <HeartIcon size={17} className={cn("text-danger", shown.on && "animate-pop fill-current")} />
       {shown.on ? M.wished : M.wish}
       <span key={shown.n} className="count-tick tabular-nums text-dim">
         {shown.n.toLocaleString("ko-KR")}

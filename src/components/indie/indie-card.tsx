@@ -110,7 +110,7 @@ export function IndieCard({
             {[post.developerName, formatDotDate(post.registeredAt)].join(" | ")}
           </Clamp>
           <span className="flex shrink-0 items-center gap-0.5 tabular-nums">
-            <HeartIcon size={12} />
+            <HeartIcon size={12} className="text-danger" />
             <span className="sr-only">{M.likesLabel}</span>
             {post.likeCount.toLocaleString("ko-KR")}
           </span>

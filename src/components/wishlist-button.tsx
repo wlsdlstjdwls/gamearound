@@ -10,6 +10,7 @@ import { useSession } from "@/components/auth/session-provider";
 import { buttonClass } from "@/components/ui/button";
 import { askConfirm } from "@/components/ui/confirm-dialog";
 import { HeartIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import { isWishedAction, removeFromWishlistAction, toggleWishlistAction } from "@/app/(user)/wishlist/actions";
 import { WISHLIST_MESSAGES as M } from "@/lib/wishlist/messages";
@@ -61,8 +62,8 @@ export function WishlistButton({ gameId, className, size = "pair" }: { gameId: s
       onClick={() => gate(action, () => toggle(!shown))}
       className={buttonClass({ variant: shown ? "picked" : "secondary", size, className })}
     >
-      {/* 찜한 하트는 빨강 — 목록 카드의 하트(wish-heart)와 같은 색(2026-11-23 사용자) */}
-      <HeartIcon size={size === "sm" ? 15 : 17} className={shown ? "animate-pop fill-current text-danger" : undefined} />
+      {/* 하트는 늘 빨강이다 — 찜 전에는 빨간 테두리, 찜하면 빨갛게 채운다(2026-11-23 "찜 표시도 빨간색", 2026-12-15 "찜하기 아이콘은 빨간색으로, 다른 화면도") */}
+      <HeartIcon size={size === "sm" ? 15 : 17} className={cn("text-danger", shown && "animate-pop fill-current")} />
       {shown ? M.on : M.off}
     </button>
   );
