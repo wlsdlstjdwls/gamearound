@@ -38,7 +38,6 @@ import { getMyListPreset } from "@/server/services/profiles";
 import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
 import { FilterBarHold } from "./skeletons";
-import { PageLoader } from "@/components/ui/loader";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -173,9 +172,6 @@ export default async function GamesPage({ searchParams }: Props) {
   const preset = await getMyListPreset().catch(() => null);
   const query: GamesQuery = raw;
   const filter: GameListFilter = preset !== null && !hasExplicitListFilter(raw) ? { ...raw, prefer: preset.prefer } : raw;
-  // 필터가 바뀌면 경계를 새로 세운다 — 키가 같으면 React 는 이것을 갱신으로 보고
-  // 새 값이 올 때까지 옛 목록을 그대로 둔다. 눌렀는데 아무 일도 안 일어나는 것처럼 보이는 자리다.
-  const boundaryKey = JSON.stringify(filter);
   const personal: PersonalFilter | null = null;
 
   return (
@@ -192,10 +188,11 @@ export default async function GamesPage({ searchParams }: Props) {
         <ActiveFilters filter={query} variant="strip" shownElsewhere />
 
         <PendingResults className="flex min-w-0 flex-col gap-6">
-          {/* 결과 자리는 돌아가는 동그라미 하나로 기다린다(components/ui/loader, 2026-12-15 회색 뼈대를 걷었다) */}
-          <Suspense key={boundaryKey} fallback={<PageLoader className="min-h-[40vh]" />}>
-            <Results filter={filter} />
-          </Suspense>
+          {/* 결과 자리에 따로 기다림 경계(Suspense)를 두지 않는다(2026-12-15 사용자 "로딩이 2번씩 나오는 것도 체크").
+              경계가 있으면 화면 로딩(loading.tsx)의 동그라미가 걷힌 뒤 막대 아래에서 동그라미가 한 번 더 돌았다.
+              처음 들어올 때는 loading.tsx 한 번으로 기다리고, 조건을 바꿀 때는 옛 목록이 흐려진 채(PendingResults) 새 목록을 기다린다 —
+              전에 키 바뀐 경계를 둔 이유("눌러도 아무 일 없어 보인다")는 막대가 먼저 바뀌고 목록이 흐려지는 것(optimistic)이 맡는다 */}
+          <Results filter={filter} />
         </PendingResults>
       </FilterStateProvider>
     </Page>

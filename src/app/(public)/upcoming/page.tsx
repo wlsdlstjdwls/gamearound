@@ -59,7 +59,6 @@ import { stagger } from "@/lib/motion";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { ROUTES } from "@/lib/routes";
 import { getUpcomingAllPage, getUpcomingAddons, getUpcomingGenres, getUpcomingMonthPage, getUpcomingMonthPicks, getUpcomingMonths, UPCOMING_PAGE_SIZE } from "@/server/services/games";
-import { PageLoader } from "@/components/ui/loader";
 import { EmptyState } from "@/components/empty-state";
 import { CalendarIcon } from "@/components/ui/icons";
 
@@ -278,9 +277,8 @@ export default async function UpcomingPage({ searchParams }: Props) {
             {months.length > 0 && <UpcomingMonthNav months={months} activeKey="" filter={filter} all phoneOnly />}
             <section aria-label={M.viewAll} className="flex flex-col gap-4">
               <SectionHead title={M.viewAll} note={upcomingCountText(total)} />
-              <Suspense key={`all:${page}:${filterKey}`} fallback={<PageLoader className="min-h-[40vh]" />}>
-                <AllGames total={total} page={page} filter={filter} />
-              </Suspense>
+              {/* 따로 기다림 경계를 두지 않는다 — 화면 로딩 뒤 동그라미가 한 번 더 돌았다(games/page 의 Results 주석). 조건, 달을 바꿀 때는 PendingRegion 이 흐린다 */}
+              <AllGames total={total} page={page} filter={filter} />
             </section>
             </>
           ) : (
@@ -294,10 +292,7 @@ export default async function UpcomingPage({ searchParams }: Props) {
               ) : (
                 <section aria-labelledby="upcoming-month-heading" className="flex flex-col gap-4">
                   <SectionHead id="upcoming-month-heading" title={formatMonthLabel(active.key)} note={upcomingCountText(active.total)} />
-                  {/* 달이 바뀌면 경계를 새로 세운다 — 키가 같으면 React 가 갱신으로 보고 옛 달을 새 달이 올 때까지 둔다(games/page 와 같은 이유) */}
-                  <Suspense key={`${active.key}:${page}:${filterKey}`} fallback={<PageLoader className="min-h-[40vh]" />}>
-                    <MonthGames monthKey={active.key} monthTotal={active.total} page={page} filter={filter} />
-                  </Suspense>
+                  <MonthGames monthKey={active.key} monthTotal={active.total} page={page} filter={filter} />
                 </section>
               )}
 

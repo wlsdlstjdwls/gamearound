@@ -18,7 +18,7 @@ import { DbUnavailable } from "@/components/db-unavailable";
 import { Pagination } from "@/components/pagination";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead, PageLead } from "@/components/ui/page";
-import { PageLoader, Spinner } from "@/components/ui/loader";
+import { Spinner } from "@/components/ui/loader";
 import { cn } from "@/lib/cn";
 import { CATEGORY_LABEL, CATEGORY_LIST_PATH, isLoungeCategory, POPULAR_PERIOD_LABEL, POSTS_PAGE_SIZE, writePath } from "@/lib/community/constants";
 import { BOARD_PAGE_COPY, COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
@@ -196,9 +196,9 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
                 </span>
               }
             />
-            <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<PageLoader className="min-h-[480px]" />}>
-              <Results categories={categories} base={base} query={query} pinned={pinned} />
-            </Hold>
+            {/* 목록에는 따로 기다림 경계를 두지 않는다 — 화면 로딩 뒤 동그라미가 한 번 더 돌았다(games/page 의 Results 주석, 2026-12-15).
+                머리 줄 글 수(BoardCount)와 같은 질의를 나눠 써서(loadPage) 기다리는 시간은 같다 */}
+            <Results categories={categories} base={base} query={query} pinned={pinned} />
           </section>
         </NavPendingScope>
       </div>
