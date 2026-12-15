@@ -21,7 +21,7 @@ function GuestLink() {
     <Link
       href={signIn.href}
       className={cn(
-        "press flex h-[var(--touch-target)] animate-fade-in items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[14px] font-semibold text-ink-2 outline-none transition-colors sm:h-10",
+        "press flex h-[var(--touch-target)] animate-fade-in items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 text-[14px] font-semibold text-ink-2 outline-none transition-colors sm:h-10",
         "hover:border-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
       )}
     >

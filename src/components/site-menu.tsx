@@ -78,7 +78,7 @@ export function SiteMenu() {
     return (
       <Link
         href={signIn.href}
-        className="flex h-[var(--touch-target)] shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface px-3 text-[14px] font-semibold text-ink-2 outline-none transition-colors hover:border-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ink tab:hidden"
+        className="flex h-[var(--touch-target)] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-[14px] font-semibold text-ink-2 outline-none transition-colors hover:border-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ink tab:hidden"
       >
         {signIn.label}
       </Link>

@@ -64,7 +64,7 @@ export const FILTER_SELECT_CLASS = "shrink-0 sm:min-w-0 sm:flex-[1_1_140px] lg:f
  * 글자형 단추라 늘 밑줄을 친다(사용자 전역 지시)
  */
 export const FILTER_RESET_CLASS =
-  "tap-inset inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13.5px] font-medium text-mut underline underline-offset-4 hover:bg-surface-2 hover:text-ink sm:h-11 sm:rounded-xl";
+  "tap-inset inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-[13.5px] font-medium text-mut underline underline-offset-4 hover:bg-surface-2 hover:text-ink sm:h-11";
 export const FILTER_RESET_IDLE = "hidden sm:contents sm:invisible";
 
 /**

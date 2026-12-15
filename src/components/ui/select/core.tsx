@@ -59,18 +59,20 @@ type Place = { left: number; width: number; top?: number; bottom?: number };
  * 36px 알약이고 손가락 범위는 덧면(.tap-inset)이 준다 — 44px 상자 셋이 두 줄로 서서 첫 화면을 먹던 것을 한 줄로 줄였다.
  * sm 부터는 lg 와 같은 칸이다(넓은 화면은 바꾸지 않는다). cn 은 겹친 클래스를 지우지 않아 모양을 크기마다 통째로 둔다
  */
+// 안쪽 여백(px, 목록 줄의 py)은 2026-12-15 사용자 "셀렉박스 padding 도 좀 줄이고" 로 한 단씩 줄였다. 칸 높이는 터치 타깃과 옆 칸 키 맞춤 때문에 그대로다
 const FIELD_SIZE = {
-  sm: { field: "h-9 px-3 text-[12.5px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[11.5px]", option: "px-3 py-2 text-[13px]" },
+  sm: { field: "h-9 px-2.5 text-[12.5px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[11.5px]", option: "px-2.5 py-1.5 text-[13px]" },
   // md: 검색칸 옆 범위 고르기(검색어 칸, 검색 단추와 키를 맞춘다 — 셋 다 40px)
-  md: { field: "h-10 px-3 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-3 py-2.5 text-[14px]" },
-  lg: { field: "h-11 px-3.5 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-3.5 py-3 text-[14.5px]" },
+  md: { field: "h-10 px-2.5 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-2.5 py-2 text-[14px]" },
+  lg: { field: "h-11 px-3 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-3 py-2.5 text-[14.5px]" },
   // box: 각진 칸(2026-12-14 도감 거르기, 사용자 "셀렉 박스도 각지게"). 옆에 선 분할 단추와 같은 모서리, 같은 높이
   box: { field: "h-9 px-3 text-[13px]", shape: "tap-inset rounded-[var(--radius-xs)]", label: "text-[11.5px]", option: "px-3 py-2 text-[13px]" },
   bar: {
-    field: "h-9 px-3.5 text-[13.5px] sm:h-11 sm:text-[14px]",
-    shape: "tap-inset rounded-full sm:rounded-[var(--radius-sm)]",
+    field: "h-9 px-3 text-[13.5px] sm:h-11 sm:text-[14px]",
+    // 좁은 화면의 알약(rounded-full)도 걷었다 — 넓은 화면과 같은 각진 칸이다(2026-12-15 사용자 "셀렉박스도 좀 각지게")
+    shape: "tap-inset rounded-[var(--radius-sm)]",
     label: "text-[12px]",
-    option: "px-3.5 py-3 text-[14.5px]",
+    option: "px-3 py-2.5 text-[14.5px]",
   },
 } as const;
 export type SelectSize = keyof typeof FIELD_SIZE;
