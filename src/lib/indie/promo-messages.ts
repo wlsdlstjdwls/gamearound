@@ -4,11 +4,6 @@ import { storeLinkPlatform } from "./constants";
 
 export const INDIE_PROMO_MESSAGES = {
   play: "플레이하기",
-  /**
-   * 인디 글에는 값 칸이 없다(개발자가 적지 않는다, schema-indie). 2026-12-15 사용자 "가격이 없는데 플레이하기, 구매하기 단추만 있어서
-   * 무료인지 유료인지 몰라": 모르는 값을 지어내지 않고, 값은 스토어에서 본다고 단추 곁에 밝힌다
-   */
-  priceAtStore: "가격과 무료 여부는 스토어에서 확인해요",
   /** 큰 단추 아래 작은 줄 — 어디로 가는지 미리 말한다 */
   playVia: (kind: string) => {
     const p = storeLinkPlatform(kind);

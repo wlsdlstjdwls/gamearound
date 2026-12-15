@@ -132,12 +132,6 @@ export function IndieDetailHero({
             <span className="sr-only">{M.newWindow}</span>
           </a>
         )}
-        {/* 어디로 가는지와 값은 거기서 본다는 것(promo-messages 의 priceAtStore 주석) — 단추만 서 있으면 무료인지 유료인지 몰랐다 */}
-        {play && (
-          <p className="text-[12.5px] text-mut max-sm:text-center lg:text-center">
-            {PM.playVia(play.kind)} | {PM.priceAtStore}
-          </p>
-        )}
 
         {(links.length > 0 || post.game?.verified) && (
           <div className="flex flex-wrap gap-2 lg:flex-col">
