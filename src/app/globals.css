@@ -583,6 +583,11 @@
 /* 스켈레톤 → 본문 전환용. 0 에서 시작하지 않는 이유: 느린 응답으로 스켈레톤이 실제로 떠 있었다면
    교체 순간 그 자리가 비어 깜빡인다. 0.4 는 "페이드가 눈에 보이되 자리가 비어 보이지는 않는" 선이다.
    자리 이동은 넣지 않는다 — 스켈레톤과 본문은 같은 자리에 있다 */
+/* 화면 진입(.page-enter). rise 보다 짧게 움직인다 — 화면 전체가 12px 씩 올라오면 출렁여 보였다 */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes settle {
   from { opacity: 0.4; }
   to { opacity: 1; }
@@ -1360,13 +1365,16 @@ body:has([data-admin-actionbar]) {
    "스켈레톤 → 본문" 이다. 아래쪽 영역이 순번을 기다리는 동안 그 자리가 스켈레톤보다 흐리게 남아
    그게 깜빡임으로 보인다. 순번은 영역이 아니라 조각(.enter-item)이 직접 갖는다 — 상세 헤더처럼
    큰 덩어리는 안쪽을 조각내야 한 번에 툭 던져지지 않는다. */
+/* 2026-12-15 사용자 "화면이 휙 하고 나오는 화면들이 있는데 모션 넣어서 부드럽게": 스켈레톤을 걷어(같은 날) 이제는
+   "기다림 동그라미 → 본문" 이다. 회색 덩어리와 자리가 겹칠 일이 없어져 위의 "투명도만" 까닭이 사라졌다.
+   그래서 0 에서 시작해 8px 아래에서 떠오르는(page-in) 몸짓으로, 길이는 한 단 긴 slow 로 바꿨다 — settle(0.4 → 1, 220ms)은 거의 보이지 않아 툭 나타났다 */
 .page-enter > *:not(:has(.enter-item)) {
-  animation: settle var(--duration-base) var(--ease-standard) both;
+  animation: page-in var(--duration-slow) var(--ease-out-emph) both;
 }
 /* 영역 안의 항목 — style={stagger(i)} 로 순번을 넘긴다.
    .page-enter 아래로 한정한 이유: 스켈레톤 셸(enter={false})에서는 같은 마크업이라도 등장하지 않아야 한다 */
 .page-enter .enter-item {
-  animation: settle var(--duration-base) var(--ease-standard) both;
+  animation: page-in var(--duration-slow) var(--ease-out-emph) both;
   animation-delay: var(--stagger, 0ms);
 }
 /* 중첩하지 않는다 — 부모와 자식이 겹쳐 페이드하면 투명도가 곱해져 첫 프레임이 비어 보인다 */
