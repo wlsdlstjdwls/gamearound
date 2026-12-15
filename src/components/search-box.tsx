@@ -145,7 +145,7 @@ export function SearchBox() {
   // 목록은 칸에 포커스가 있고 사람이 막 친 글자가 있을 때만 편다. 고르거나 Esc, 바깥을 누르면 닫는다
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const { options, empty } = useSuggest(indie ? "" : value);
+  const { options, empty, loading } = useSuggest(indie ? "" : value);
   const shown = open && options !== null;
 
   // 바깥 누름으로 닫기 — 터치 기기는 mousedown 이 늦게 와서 touchstart 도 함께 듣는다(auth/user-menu 와 같은 규칙)
@@ -270,7 +270,7 @@ export function SearchBox() {
         </span>
       </div>
       {shown && options && (
-        <SuggestPanel id={listId} options={options} empty={empty} active={active} onPick={pick} onHover={setActive} />
+        <SuggestPanel id={listId} options={options} empty={empty} loading={loading} active={active} onPick={pick} onHover={setActive} />
       )}
     </form>
   );

@@ -9,6 +9,7 @@ import { Clamp } from "@/components/ui/tooltip";
 import { isOptimizableImage } from "@/lib/image-hosts";
 import { cn } from "@/lib/cn";
 import { gamePath, ROUTES } from "@/lib/routes";
+import { Spinner } from "@/components/ui/loader";
 import { companyHref, genreHref, SUGGEST_DEBOUNCE_MS, SUGGEST_MESSAGES as M, SUGGEST_MIN_CHARS } from "@/lib/search/suggest";
 import { normalizeForSearch } from "@/lib/slug";
 import type { SuggestResult } from "@/server/services/games/suggest";
@@ -16,6 +17,9 @@ import type { SuggestResult } from "@/server/services/games/suggest";
 export type SuggestOption = { id: string; href: string; label: string; sub?: string; coverUrl?: string | null; group: keyof typeof GROUP_LABEL | "all" };
 
 const GROUP_LABEL = { games: M.games, genres: M.genres, companies: M.companies } as const;
+
+/** 첫 답을 기다리는 동안 펼 빈 답 — "전체 결과 보기" 줄만 남는다 */
+const NO_RESULT: SuggestResult = { games: [], genres: [], companies: [] };
 
 /** 받은 결과를 키보드로 훑을 한 줄짜리 목록으로 편다. 맨 끝에 "전체 결과 보기" 를 붙인다 — 엔터와 같은 곳이다 */
 export function flattenSuggest(r: SuggestResult, q: string): SuggestOption[] {
@@ -38,7 +42,7 @@ export function useSuggestResult(query: string): SuggestResult | null {
 }
 
 /** 받은 답과 그 답이 지금 글자의 답인지(fresh). 직전 답을 들고 있는 동안은 fresh 가 false 다 */
-function useSuggestState(query: string): { result: SuggestResult | null; fresh: boolean } {
+function useSuggestState(query: string): { result: SuggestResult | null; fresh: boolean; enabled: boolean } {
   const q = query.trim();
   const enabled = normalizeForSearch(q).length >= SUGGEST_MIN_CHARS;
   const [state, setState] = useState<{ q: string; result: SuggestResult } | null>(null);
@@ -61,27 +65,30 @@ function useSuggestState(query: string): { result: SuggestResult | null; fresh: 
   }, [q, enabled]);
 
   // 지금 글자에 대한 답이 올 때까지는 직전 답을 그대로 둔다 — 타자마다 목록이 비었다 찼다 하면 깜빡인다
-  if (!enabled || !state) return { result: null, fresh: false };
-  return { result: state.result, fresh: state.q === q };
+  if (!enabled || !state) return { result: null, fresh: false, enabled };
+  return { result: state.result, fresh: state.q === q, enabled };
 }
 
 /** 입력값을 받아 후보를 돌려준다. 두 글자 미만이면 묻지 않고 null(목록을 닫는다) */
-export function useSuggest(query: string): { options: SuggestOption[] | null; empty: boolean } {
+export function useSuggest(query: string): { options: SuggestOption[] | null; empty: boolean; loading: boolean } {
   const q = query.trim();
-  const { result: r, fresh } = useSuggestState(query);
+  const { result: r, fresh, enabled } = useSuggestState(query);
   return useMemo(() => {
-    if (!r) return { options: null, empty: false };
+    // 첫 답이 오기 전에도 목록을 연다(2026-12-15 사용자 "목록 나오는게 조금 느리다") — 기다림 동그라미와 "전체 결과 보기" 줄만 둔다.
+    // 전에는 답이 올 때까지 아무것도 안 떠서 친 글자가 먹혔는지 알 수 없었다
+    if (!r) return enabled ? { options: flattenSuggest(NO_RESULT, q), empty: false, loading: true } : { options: null, empty: false, loading: false };
     // "결과가 없어요" 는 지금 글자의 답일 때만 말한다. 직전 글자의 빈 답을 들고 있는 동안 띄우면
     // 없다고 했다가 곧 결과가 뜨는 깜빡임이 됐다(2026-12-15 사용자). 그동안은 "전체 결과 보기" 줄만 둔다
     const empty = fresh && r.games.length + r.genres.length + r.companies.length === 0;
-    return { options: flattenSuggest(r, q), empty };
-  }, [r, q, fresh]);
+    return { options: flattenSuggest(r, q), empty, loading: !fresh };
+  }, [r, q, fresh, enabled]);
 }
 
 export function SuggestPanel({
   id,
   options,
   empty,
+  loading = false,
   active,
   onPick,
   onHover,
@@ -89,6 +96,8 @@ export function SuggestPanel({
   id: string;
   options: SuggestOption[];
   empty: boolean;
+  /** 지금 글자의 답을 기다리는 중 — 목록 위에 동그라미만 둔다(좁은 자리라 문구 없이, ui/loader) */
+  loading?: boolean;
   active: number;
   onPick: (o: SuggestOption) => void;
   onHover: (i: number) => void;
@@ -96,6 +105,11 @@ export function SuggestPanel({
   return (
     // 640 아래에서는 머리띠 폭을 다 쓴다(좌우 12px) — 검색칸이 static 이라 기준이 머리띠다(search-box 의 FORM_CLASS 주석)
     <div className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-[var(--radius-md)] bg-surface shadow-3 ring-1 ring-line max-sm:inset-x-3 max-sm:top-[calc(100%+4px)]">
+      {loading && (
+        <div aria-busy className="flex justify-center px-4 pt-3">
+          <Spinner />
+        </div>
+      )}
       {empty && <p className="px-4 pt-3 text-[13px] text-dim">{M.empty}</p>}
       <ul id={id} role="listbox" aria-label={M.listLabel} className="max-h-[min(70vh,480px)] overflow-y-auto py-1.5">
         {options.map((o, i) => {
