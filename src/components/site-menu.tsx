@@ -92,6 +92,7 @@ export function SiteMenu() {
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const links = accountLinksFor(user?.role);
   const name = user?.displayName ?? user?.email ?? "";
+  const guestReady = !user && status === "ready";
 
   return (
     <Sheet
@@ -101,7 +102,10 @@ export function SiteMenu() {
       fit
       unstyledTrigger
       triggerClassName={cn(
-        "flex size-[var(--touch-target)] shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink tab:hidden",
+        "flex h-[var(--touch-target)] shrink-0 items-center justify-center gap-1.5 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink tab:hidden",
+        // 로그인 전에는 "로그인" 글자를 붙인 알약이다(2026-12-15 사용자 "글자 없는 프로필 아이콘뿐이라 찾기 어려워", auth-nav 와 같은 말).
+        // 세션을 아직 모르는 동안은 동그라미로 둔다 — "로그인" 을 띄웠다 지우면 깜빡인다
+        guestReady ? "px-3 text-[14px] font-semibold" : "w-[var(--touch-target)]",
         "border border-line-strong bg-surface text-ink-2 hover:border-ink hover:text-ink",
       )}
       label={
@@ -113,7 +117,8 @@ export function SiteMenu() {
               <CrewCountBadge count={user.crewPacks} floating />
             </span>
           ) : (
-            <UserIcon size={18} />
+            // 좁은 머리띠라 글자만 둔다 — 사람 그림까지 붙이면 옆 검색칸의 안내 글이 잘렸다(390px 실측)
+            guestReady ? <span aria-hidden>{M.signInCta}</span> : <UserIcon size={18} />
           )}
           <span className="sr-only">{SHEET_TITLE} 열기</span>
         </>
