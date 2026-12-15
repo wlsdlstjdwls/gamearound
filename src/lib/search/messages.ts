@@ -15,6 +15,11 @@ export const SEARCH_MESSAGES = {
   reportBody: "제목 일부나 영문 제목으로 다시 찾아보거나, 추가를 요청해 주세요.",
   listAction: "전체 목록에서 찾기",
   request: "이 게임 추가 요청",
+  /** 요청 전 확인 팝업(components/search/missing-request) — 무슨 말로 접수되는지 보여 준다 */
+  requestConfirmTitle: (q: string) => `"${q}" 추가를 요청할까요?`,
+  requestConfirmBody: "이 검색어로 게임을 찾아 목록에 채워 둘게요.",
+  requestConfirmYes: "요청하기",
+  requestConfirmNo: "취소",
   requested: "요청했어요. 먼저 채워 둘게요",
   requestFailed: "요청을 받지 못했어요. 잠시 뒤 다시 해 주세요",
   requestLimited: "요청이 너무 많아요. 잠시 뒤 다시 해 주세요",
