@@ -23,7 +23,9 @@ import { INDIE_MESSAGES } from "@/lib/indie/messages";
 import { resolveNav } from "@/lib/nav";
 import { SuggestPanel, useSuggest, type SuggestOption } from "@/components/search-suggest";
 
-const SEARCH_PLACEHOLDER = "게임, 장르, 개발사 검색";
+// "전체에서" 를 앞에 둔다 — 게임 목록에는 그 목록 안만 거르는 검색칸("이 목록에서 게임 이름 검색")이 따로 있어
+// 두 칸이 같은 일로 읽혔다(2026-12-15 사용자, 둘 다 두고 이름표로 역할을 가름)
+const SEARCH_PLACEHOLDER = "전체에서 게임, 장르, 개발사 검색";
 /**
  * 탭바가 서는 폭(650 이하)의 자리글. 머리띠에 로고, 종, 계정이 같이 서서 검색칸이 360폭에서 89px, 390폭에서 119px 뿐이다 —
  * 긴 자리글은 "게임, 장르, 개" 에서 잘렸다(2026-10-30 실측). 무엇을 찾는지는 홈 히어로 검색칸이 길게 말한다
