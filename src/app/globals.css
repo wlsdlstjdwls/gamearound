@@ -84,6 +84,15 @@
   --store-xbox: #16a34a;
   --store-switch: #7c3aed;
   --store-switch2: #dc2626;
+  /* 인디 상세 "플랫폼별 구매하러 가기" 단추의 플랫폼 색(components/indie/store-buttons). 2026-12-15 사용자 "각 플랫폼별 대표하는 색상으로".
+     각 회사가 쓰는 대표색에 가깝게 고르고, 흰 그림이 얹히는 원 면이라 흰 글자 대비 4.5:1 을 넘는 값으로 잡았다.
+     모바일, 웹은 회사 색이 없어 서로, 그리고 나머지와 겹치지 않는 색으로 둔다. 테마와 무관하게 같은 값이다 */
+  --platform-pc: #1b2838;
+  --platform-playstation: #0070d1;
+  --platform-xbox: #107c10;
+  --platform-switch: #e60012;
+  --platform-mobile: #7c3aed;
+  --platform-web: #0e7490;
   --beam: #ffb21e; /* 로고 손전등 빛. 그림 전용. lib/brand.ts 의 BRAND_COLOR.beam 과 같은 값 */
   /* 브랜드 밝기 사다리(막대 그래프 등 면 전용). --acc 와 --surface 를 섞으므로 테마별로 따로 적지 않는다 */
   --acc-2: color-mix(in oklab, var(--acc) 58%, var(--surface));
@@ -531,6 +540,12 @@
   --color-store-xbox: var(--store-xbox);
   --color-store-switch: var(--store-switch);
   --color-store-switch2: var(--store-switch2);
+  --color-platform-pc: var(--platform-pc);
+  --color-platform-playstation: var(--platform-playstation);
+  --color-platform-xbox: var(--platform-xbox);
+  --color-platform-switch: var(--platform-switch);
+  --color-platform-mobile: var(--platform-mobile);
+  --color-platform-web: var(--platform-web);
 
   /* shadow-1|2|3, shadow-hair 유틸이 생긴다. 생값 이름을 --elev-* 로 따로 둔 이유는
      @theme 안에서 --shadow-1: var(--shadow-1) 이 자기 자신을 가리키기 때문이다 */

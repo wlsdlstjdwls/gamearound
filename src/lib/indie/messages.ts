@@ -104,6 +104,8 @@ export const INDIE_MESSAGES = {
   storeOf: (platform: string) => `${platform} 스토어`,
   /** 스토어 단추 끝의 짧은 행동 말(새 창으로 스토어를 연다) */
   storeGo: "열기",
+  /** 고른 플랫폼이 아니거나 스토어 링크를 적지 않은 칸(2026-12-15 사용자 "다른 플랫폼 없어도 노출은 해줘") */
+  storeNone: "준비 중",
   countSuffix: "개",
   cta: "내 게임 소개하기",
   mine: "내가 쓴 글",
