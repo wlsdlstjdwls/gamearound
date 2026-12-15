@@ -14,7 +14,8 @@ export const INDIE_STAGES = ["in_development", "demo", "released"] as const;
  * 금액은 받지 않는다 — 스토어마다, 할인마다 달라 적어 둔 값이 곧 틀린 값이 된다. 무료인지, 돈을 내는지, 먼저 해 볼 수 있는지만 말한다.
  * DB 는 글자 열(indie_posts.price_model)이고 null 이면 "적지 않음" 이다 — 화면은 그때 아무것도 세우지 않는다
  */
-export const INDIE_PRICE_MODELS = ["free", "free_iap", "paid", "paid_demo"] as const;
+// demo_only: 아직 체험판만 나온 게임(2026-12-15 사용자 "아직 체험판만 있을 수도 있는 거고") — 본편 값이 정해지지 않았다
+export const INDIE_PRICE_MODELS = ["free", "free_iap", "paid", "paid_demo", "demo_only"] as const;
 export type IndiePriceModel = (typeof INDIE_PRICE_MODELS)[number];
 
 /** DB 글자 열을 가격 방식으로 읽는다. 모르는 값(지운 방식 등)은 적지 않은 것으로 접는다 */

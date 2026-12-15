@@ -38,6 +38,7 @@ export const INDIE_PRICE_LABEL: Record<IndiePriceModel, string> = {
   free_iap: "무료(인앱 결제 있음)",
   paid: "유료",
   paid_demo: "유료(무료 체험판 있음)",
+  demo_only: "체험판만 공개(무료)",
 };
 
 export const INDIE_GENRE_LABEL: Record<IndieGenre, string> = {
@@ -196,6 +197,8 @@ export const INDIE_FORM_MESSAGES = {
   developerLabel: "개발사 또는 팀",
   stageLabel: "개발 단계",
   platformsLabel: "플랫폼",
+  platformsPlaceholder: "플랫폼 선택",
+  genresPlaceholder: "장르 선택",
   releaseNoteLabel: "출시 예정",
   priceLabel: "가격",
   priceHint: "선택",

@@ -30,14 +30,17 @@ import {
   INDIE_DEVELOPER_MAX,
   INDIE_GENRES,
   INDIE_PLATFORMS,
+  INDIE_PRICE_MODELS,
   INDIE_RELEASE_NOTE_MAX,
+  INDIE_STAGES,
   INDIE_TAGLINE_MAX,
   INDIE_TITLE_MAX,
   type IndiePlatform,
+  type IndiePriceModel,
 } from "@/lib/indie/constants";
-import { INDIE_FORM_MESSAGES as M, INDIE_GENRE_LABEL, INDIE_PLATFORM_LABEL } from "@/lib/indie/messages";
-import { INDIE_STAGES, type IndiePriceModel } from "@/lib/indie/constants";
-import { PriceChips } from "@/components/indie/price-chips";
+import { INDIE_FORM_MESSAGES as M, INDIE_GENRE_LABEL, INDIE_PLATFORM_LABEL, INDIE_PRICE_LABEL } from "@/lib/indie/messages";
+import { MultiSelect } from "@/components/ui/multi-select";
+import { FormSelect } from "@/components/ui/select";
 import type { IndieDetailDto } from "@/lib/indie/dto";
 import { FormChipRow } from "@/components/indie/form-chip-row";
 import { IndieLinkFields } from "@/components/indie/link-fields";
@@ -46,10 +49,14 @@ import { RequiredMark } from "@/components/ui/required-mark";
 import { INDIE_IMAGES_ANCHOR, INDIE_INTRO_ANCHOR } from "@/lib/routes";
 import { REGISTER_BUTTON_CLASS } from "@/components/indie/register/constants";
 import { StageChips } from "@/components/indie/stage-chips";
-import { ToggleChip } from "@/components/indie/choice-chips";
 import type { IndieStage } from "@/server/db/schema";
 import { cn } from "@/lib/cn";
 import { fitToContent } from "@/lib/fit-to-content";
+
+const PLATFORM_OPTIONS = INDIE_PLATFORMS.map((p) => ({ value: p, label: INDIE_PLATFORM_LABEL[p] }));
+const GENRE_OPTIONS = INDIE_GENRES.map((g) => ({ value: g, label: INDIE_GENRE_LABEL[g] }));
+/** 가격 방식 셀렉트. 맨 앞 "적지 않음" 이 빈 값이다 — 선택 칸이라 고르지 않고 넘어갈 수 있다 */
+const PRICE_OPTIONS = [{ value: "", label: M.priceNone }, ...INDIE_PRICE_MODELS.map((m) => ({ value: m, label: INDIE_PRICE_LABEL[m] }))];
 
 /** 스토어에서 불러온 값(services/indie/store-import 의 StoreImportDto 에서 폼이 쓰는 것만) */
 export type IndieFormSeed = { title: string | null; tagline: string | null; body: string | null; developer: string | null; platform: IndiePlatform; storeUrl: string; genres: readonly string[] };
@@ -207,19 +214,12 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
           <TextField name="tagline" label={M.taglineLabel} labelMark={REQ} placeholder={M.taglinePlaceholder} defaultValue={seed?.tagline ?? post?.tagline} maxLength={INDIE_TAGLINE_MAX} required />
         </div>
 
+        {/* 플랫폼, 장르는 여러 개 고르는 셀렉트 박스다(2026-12-15 사용자 "셀렉 박스로 고를 수 있게") — 칩 스무 개 남짓이 서너 줄을 먹었다 */}
         <FormChipRow label={M.platformsLabel} required={M.requiredMark}>
-          {INDIE_PLATFORMS.map((p) => (
-            <ToggleChip key={p} name="platforms" value={p} on={platforms.has(p)} onToggle={() => togglePlatform(p)}>
-              {INDIE_PLATFORM_LABEL[p]}
-            </ToggleChip>
-          ))}
+          <MultiSelect name="platforms" label={M.platformsLabel} placeholder={M.platformsPlaceholder} options={PLATFORM_OPTIONS} values={platforms} onToggle={togglePlatform} className="sm:max-w-[360px]" />
         </FormChipRow>
         <FormChipRow label={M.genresLabel} required={M.requiredMark} note={M.genresHint}>
-          {INDIE_GENRES.map((g) => (
-            <ToggleChip key={g} name="genres" value={g} on={genres.has(g)} onToggle={() => toggleGenre(g)}>
-              {INDIE_GENRE_LABEL[g]}
-            </ToggleChip>
-          ))}
+          <MultiSelect name="genres" label={M.genresLabel} placeholder={M.genresPlaceholder} options={GENRE_OPTIONS} values={genres} onToggle={toggleGenre} className="sm:max-w-[360px]" />
         </FormChipRow>
 
         {/* 출시 예정은 아직 안 나온 게임에만 묻는다 — 출시한 게임에 "언제 나오나요" 는 군말이다. 숨길 때도 저장된 값은 실어 지우지 않는다 */}
@@ -229,7 +229,7 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
           <TextField name="releaseNote" label={M.releaseNoteLabel} placeholder={M.releaseNotePlaceholder} defaultValue={post?.releaseNote ?? ""} maxLength={INDIE_RELEASE_NOTE_MAX} wrapperClassName="sm:max-w-[50%]" />
         )}
         <FormChipRow label={M.priceLabel} note={M.priceHint}>
-          <PriceChips value={price} onChange={setPrice} />
+          <FormSelect name="priceModel" label={M.priceLabel} hideLabel options={PRICE_OPTIONS} value={price} onChange={(v) => setPrice(v as IndiePriceModel | "")} className="w-full sm:max-w-[360px]" />
         </FormChipRow>
       </FormStep>
 
