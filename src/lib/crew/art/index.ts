@@ -8,14 +8,16 @@ import * as B from "@/lib/crew/art/classes-lounge-indie";
 import type { Mood } from "@/lib/crew/art/face";
 import { grid, shade, toRuns, type Run } from "@/lib/crew/art/pixel";
 import { RACE_ART } from "@/lib/crew/art/races";
+import { shinySwap } from "@/lib/crew/art/shiny";
 import type { ClassArt } from "@/lib/crew/art/types";
 
 export const CLASS_ART: Record<CrewClassKey, ClassArt> = { ...A, ...B };
 
 const cache = new Map<string, Run[]>();
 
-export function crewSprite(race: CrewRaceKey, cls: CrewClassKey, mood: Mood): Run[] {
-  const key = `${race}.${cls}.${mood}`;
+/** shiny: 시크릿 색으로 칠한다(art/shiny) */
+export function crewSprite(race: CrewRaceKey, cls: CrewClassKey, mood: Mood, shiny = false): Run[] {
+  const key = `${race}.${cls}.${mood}${shiny ? ".s" : ""}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const r = { ...RACE_ART[race], key: race }, c = CLASS_ART[cls], g = grid();
@@ -26,7 +28,7 @@ export function crewSprite(race: CrewRaceKey, cls: CrewClassKey, mood: Mood): Ru
   c.hat(g, r);
   r.top?.(g);
   c.prop(g, r);
-  const o = shade(g);
+  const o = shade(g, shiny ? shinySwap(race) : {});
   r.face(o, mood);
   c.detail(o, r);
   const runs = toRuns(o);

@@ -14,11 +14,12 @@ import type { PostRowDto } from "./dto";
 export const authorNameSql = sql<string>`coalesce(${users.displayName}, left(split_part(${users.email}, '@', 1), 2) || '***')`;
 
 /**
- * 작성자 원의 도감 캐릭터(2026-12-11, 기획서 7.4). "코드|앞세움|레어" 한 칸으로 받는다(lib/crew/avatar 의 parseCrewField).
+ * 작성자 원의 도감 캐릭터(2026-12-11, 기획서 7.4). "코드|앞세움|등급|시크릿" 한 칸으로 받는다(lib/crew/avatar 의 parseCrewField).
+ * 등급은 프로필로 정한 그 카드(오리지널 또는 시크릿 색 줄)의 것이다(2026-12-14).
  * 개발자 배지처럼 줄마다 기본키 하위 질의라 한 쪽 20줄이 질의 한 번 안에서 끝난다. 지갑이 없는 회원은 null.
  */
 export const authorCrewSql = (userId: AnyPgColumn) =>
-  sql<string | null>`(select ${crewWallets.profileCode} || '|' || (case when ${crewWallets.preferCrew} then '1' else '0' end) || '|' || coalesce((select case when ${crewCards.rare} then '1' else '0' end from ${crewCards} where ${crewCards.userId} = ${crewWallets.userId} and ${crewCards.code} = ${crewWallets.profileCode}), '0') from ${crewWallets} where ${crewWallets.userId} = ${userId})`;
+  sql<string | null>`(select ${crewWallets.profileCode} || '|' || (case when ${crewWallets.preferCrew} then '1' else '0' end) || '|' || coalesce((select ${crewCards.grade}::text from ${crewCards} where ${crewCards.userId} = ${crewWallets.userId} and ${crewCards.code} = ${crewWallets.profileCode} and ${crewCards.shiny} = ${crewWallets.profileShiny}), '0') || '|' || (case when ${crewWallets.profileShiny} then '1' else '0' end) from ${crewWallets} where ${crewWallets.userId} = ${userId})`;
 
 /**
  * 갈래 거르기. enum 이 아니라 글자로 견준다(2026-11-18) — 라운지 새 갈래(recruit, tip)를 더하는 마이그레이션 0117 이 운영 DB 에

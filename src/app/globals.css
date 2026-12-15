@@ -171,9 +171,67 @@
   --crew-paper-text: #4a4336;
   --crew-paper-flavor: #6b604b;
   --crew-silver: conic-gradient(from 210deg, #9aa3b0, #f2f5f9, #7d8796, #e6ebf1, #8e98a6, #f7f9fb, #9aa3b0);
+  /* 등급 색(2026-12-14 fitin 등급 모습): 레어 은빛 홀로, 에픽 진주. 원 고리와 카드 틀이 같은 색이다 */
+  --crew-holo: conic-gradient(from 210deg, #9aa3b0, #f2f5f9, #e9c6dc, #7d8796, #c4dcef, #f7f9fb, #d6cdf3, #9aa3b0);
+  --crew-pearl: conic-gradient(from 210deg, #ffb3d6, #ffe3a3, #b8f0d8, #b3dcff, #d4c4ff, #ffb3d6);
+  --crew-pearl-flat: linear-gradient(90deg, #ffd6e8, #fff0cc, #d6f6e8, #d6ebff, #e6dcff);
+  --crew-epic-glow: rgba(214, 190, 255, 0.55);
+  /* 등급 카드 틀(2026-12-15 사용자 "일반, 레어 차이를 못 느끼겠음"): 3px 테두리만 은빛이던 것을 틀 전체를 은빛(레어), 진주빛(에픽)으로 칠한다.
+     밝은 틀 위 글자는 어두운 먹색, 꼬리표는 어두운 바탕. 그림 칸에는 홀로 무지개 빛을 겹친다(트레이딩 카드 홀로 문법) */
+  --crew-rare-edge: #7d8796;
+  --crew-epic-edge: #b99ad8;
+  --crew-on-light: #18202b;
+  --crew-on-light-dim: #4a5468;
+  --crew-on-light-mut: #333b4b;
+  --crew-spark: #ffffff;
+  --crew-foil: linear-gradient(125deg, transparent 8%, rgb(255 140 200 / 0.55) 24%, rgb(255 235 140 / 0.5) 37%, rgb(140 245 200 / 0.5) 50%, rgb(140 200 255 / 0.55) 63%, rgb(200 150 255 / 0.5) 76%, transparent 92%);
+  --crew-ring-rare: conic-gradient(#c6cad6, #e9c6dc, #c6cad6, #c4dcef, #c6cad6, #d6cdf3, #c6cad6);
+  --crew-ring-epic: conic-gradient(#ffb3d6, #ffe3a3, #b8f0d8, #b3dcff, #d4c4ff, #ffb3d6);
+  /* 시크릿 색 표시 무지개(fitin ✦ 표시) */
+  --crew-rainbow-mark: linear-gradient(135deg, #ff9fcf, #ffd36a, #8fe3c3, #8ec5ff, #c4a8ff);
   --duration-crew-sweep: 3.4s;
+  /* 에픽 원 고리가 한 바퀴 도는 시간(fitin 8초) */
+  --duration-crew-ring-spin: 8s;
   --duration-crew-twinkle: 1.8s;
-  --duration-crew-flip: 520ms;
+  /*
+   * 팩 열기 무대(components/crew/stage, 2026-12-14). fitin-app 카드팩 무대에서 사용자가 다듬어 확정한 시간과 색을 옮겼다
+   * (사용자 "fitin-app 참고해서 한 거 맞냐"). 반짝이, 고리, 무지개 글자는 그림 전용 색이라 테마와 상관없이 같다.
+   */
+  --crew-fx-0: #ff6fa8;
+  --crew-fx-1: #ffe66b;
+  --crew-fx-2: #7df2b5;
+  --crew-fx-3: #5cc8ff;
+  --crew-fx-4: #8c7bff;
+  --crew-fx-5: #ffffff;
+  --crew-fx-ink: #151515;
+  --crew-fx-glow: rgba(147, 211, 245, 0.75);
+  --crew-fx-dim: rgba(12, 10, 20, 0.72);
+  --crew-fx-rainbow: linear-gradient(90deg, #ff5c9a, #ff9f3d, #3bc98a, #3aa8f0, #8c6bff);
+  --crew-fx-ring: conic-gradient(#ff5c9a, #ff9f3d, #f2d23a, #3bc98a, #3aa8f0, #8c6bff, #ff5c9a);
+  --crew-stamp-new: #e5484d;
+  --crew-stamp-owned: #55555c;
+  --duration-crew-float: 2.6s;
+  --duration-crew-seal: 450ms;
+  --duration-crew-sheen: 2.8s;
+  --duration-crew-ring: 700ms;
+  --duration-crew-spark: 1.1s;
+  --duration-crew-dust: 2.6s;
+  --duration-crew-flash: 700ms;
+  --duration-crew-beam: 1.3s;
+  --duration-crew-nudge: 1.4s;
+  --duration-crew-pop: 550ms;
+  --duration-crew-sweep-once: 900ms;
+  --duration-crew-stamp: 350ms;
+  --duration-crew-bigstamp: 1.5s;
+  --duration-crew-dim: 1s;
+  --duration-crew-rarepop: 900ms;
+  /* 업그레이드 두구두구. stage/constants 의 DRUM_MS 와 같은 값이어야 한다(번쩍이는 순간을 JS 가 잰다) */
+  --duration-crew-drum: 2.2s;
+  --duration-crew-uppop: 700ms;
+  --duration-crew-upglow: 1.6s;
+  --duration-crew-gin: 380ms;
+  --ease-crew-pop: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --ease-crew-back: cubic-bezier(0.3, 1.6, 0.5, 1);
 
 
   /*
@@ -1724,6 +1782,21 @@ li:has([data-more-open]) {
   margin: 0 auto;
   border-radius: 999px;
   background: var(--line-strong);
+}
+/* 무대 시트(ui/sheet 의 stage). 판 높이를 고정해 본문이 스크롤하지 않는다 — 카드는 무대 높이에 맞춰 줄어든다 */
+.sheet[data-stage] .sheet__panel {
+  height: 92dvh;
+  max-height: 92dvh;
+}
+@media (min-width: 640px) {
+  /* 폭도 못 박는다: 데스크톱 시트는 폭이 내용을 따라가서(width: auto), 팩 → 카드 묶음 → 결과 모음으로 바뀔 때마다
+     판이 작았다 커졌다 했다(2026-12-14 사용자 "모두 열기 누르면 팝업이 작았다가 커졌다") */
+  .sheet[data-stage] .sheet__panel {
+    width: min(92vw, 480px);
+    max-width: none;
+    height: min(88dvh, 860px);
+    max-height: none;
+  }
 }
 @media (min-width: 640px) {
   .sheet[open] {

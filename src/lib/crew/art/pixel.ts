@@ -2,7 +2,7 @@
 // 시안(docs/design/캐릭터카드-2026-12-11/도감/pixel.js)을 그대로 옮겼다. 그림이 시안과 한 칸도 다르면 안 되니
 // 좌표 계산을 "정리"하지 않는다.
 // 해상도는 32 로 확정(2026-12-11 사용자 "32 × 32 가 더 낫다"). 64 로 올리지 않는다.
-// 명암 규칙: 빈칸이 칠한 칸과 닿으면 외곽선, 오른쪽이나 아래가 비거나 다른 재료면 그늘, 위가 비면 밝은 칸.
+// 명암 규칙은 shade() 위 주석(2026-12-15 GBA 문법으로 바꿈): 색 외곽선, 왼쪽 위 빛.
 // 소품, 모자는 withOutline 으로 둘레 1칸을 먼저 깔아 몸과 갈린다.
 
 import { MAT, OUTLINE, type Mat } from "@/lib/crew/art/materials";
@@ -78,19 +78,54 @@ export function withOutline(g: Grid, draw: (t: Grid) => void) {
   }
 }
 
-export function shade(g: Grid): Paint {
+/** 외곽선 색을 만들 때 재료 그늘색에 섞는 먹색 비율. 1 이면 예전처럼 온통 검정, 0 이면 그늘색 그대로라 몸과 붙어 보였다 */
+const SELOUT_INK = 0.55;
+
+const toRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixHex = (a: string, b: string, t: number) => {
+  const A = toRgb(a), B = toRgb(b);
+  return `#${A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+};
+
+/**
+ * 명암 규칙(2026-12-15 "포켓몬 같은 도트 감성" 으로 바꿨다, GBA 시절 몬스터 그림의 문법).
+ *   외곽선: 검정 한 색이 아니라 맞닿은 재료의 그늘색에 먹을 섞은 색(색 외곽선). 몸 색이 테두리까지 이어져 덜 딱딱하다.
+ *   빛: 왼쪽 위에서 온다. 위나 왼쪽이 비거나 다른 재료면 밝은 칸, 아래나 오른쪽이 비거나 다른 재료면 그늘.
+ *   소품을 몸과 가르는 둘레 칸(ol)도 같은 색 외곽선으로 칠한다.
+ * swap: 재료를 다른 세 색으로 바꿔 칠한다(시크릿 색, art/shiny)
+ */
+export function shade(g: Grid, swap: Partial<Record<Mat, readonly [string, string, string]>> = {}): Paint {
   const at = (x: number, y: number) => (inb(x, y) ? g[y][x] : null);
+  const tones = (m: Mat) => swap[m] ?? MAT[m];
+  const line = new Map<Mat, string>();
+  const lineOf = (m: Mat) => {
+    let c = line.get(m);
+    if (!c) line.set(m, (c = mixHex(tones(m)[1], OUTLINE, SELOUT_INK)));
+    return c;
+  };
+  /** 외곽선 칸 둘레에서 색을 빌려 올 재료. 아래, 오른쪽, 위, 왼쪽 순서로 처음 만나는 몸 재료 */
+  const owner = (x: number, y: number): Mat | null => {
+    for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
+      const m = at(x + dx, y + dy);
+      if (m && m !== "ol") return m;
+    }
+    return null;
+  };
   const out: Paint = Array.from({ length: N }, () => Array<string | null>(N).fill(null));
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const m = g[y][x];
-    if (!m) {
-      if (NEAR.some(([dx, dy]) => at(x + dx, y + dy))) out[y][x] = OUTLINE;
+    if (!m || m === "ol") {
+      if (m || NEAR.some(([dx, dy]) => at(x + dx, y + dy))) {
+        const o = owner(x, y);
+        out[y][x] = o ? lineOf(o) : OUTLINE;
+      }
       continue;
     }
-    const [base, dark, light] = MAT[m];
+    const [base, dark, light] = tones(m);
     const dn = at(x, y + 1), rt = at(x + 1, y), up = at(x, y - 1), lf = at(x - 1, y);
-    if (!dn || !rt || (dn !== m && dn !== "ol")) out[y][x] = dark;
-    else if (!up || up === "ol" || (!lf && up !== m)) out[y][x] = light;
+    const edge = (n: Mat | null) => !n || n === "ol" || n !== m;
+    if (edge(dn) || edge(rt)) out[y][x] = dark;
+    else if (edge(up) || edge(lf)) out[y][x] = light;
     else out[y][x] = base;
   }
   return out;

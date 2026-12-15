@@ -59,6 +59,7 @@ export function Sheet({
   side = "bottom",
   size = "auto",
   fit = false,
+  stage = false,
   open: openProp,
   onOpenChange,
 }: {
@@ -102,6 +103,12 @@ export function Sheet({
    * 아래가 통째로 빈 판으로 남는다(2026-11-20 점검: 로그인 전 계정 시트는 단추 둘과 줄 하나뿐이었다). 바닥 시트는 원래 내용 높이라 하는 일이 없다
    */
   fit?: boolean;
+  /**
+   * 무대 시트(2026-12-14, 도감 팩 열기와 카드 크게 보기). 판 높이를 화면에 맞춰 **고정**하고 본문은 스크롤하지 않는다 —
+   * 안에서 카드가 화면 높이에 맞춰 스스로 줄어든다. 내용 높이를 따르던 때는 카드가 판보다 길어 단추가 스크롤 아래로 밀렸다(사용자 "불필요 스크롤").
+   * 본문 여백도 빼서 무대가 판 끝까지 깔린다
+   */
+  stage?: boolean;
   /**
    * 바깥이 여닫는 모드. 주면 이 시트는 **버튼을 그리지 않고** 이 값만 따른다.
    *
@@ -358,6 +365,7 @@ export function Sheet({
         data-side={side}
         data-size={size}
         data-fit={fit || undefined}
+        data-stage={stage || undefined}
         aria-labelledby={titleId}
         // 시트 안에 시트가 열린 경우(업데이트 노트 전체 보기 안의 글 상세) 안쪽 dialog 의 close, cancel 이 React 나무를 타고 바깥 시트까지 올라와
         // Esc 한 번에 둘 다 닫혔다(2026-11-23 사용자). 이 시트의 일만 하고 위로 보내지 않는다
@@ -427,7 +435,7 @@ export function Sheet({
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1">{children}</div>
+          <div className={stage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1"}>{children}</div>
         </div>
       </dialog>
     </>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CREW_CARDS } from "@/lib/crew/catalog";
-import { applyResult, drawPack, drawPick, pickCandidates, settle, type Owned, type Rng } from "@/lib/crew/draw";
+import { applyResult, drawPack, drawPick, emptyBook, pickCandidates, type Book, type Rng } from "@/lib/crew/draw";
+import type { CrewGrade } from "@/lib/crew/grades";
 
 /** 정해 둔 값을 차례로 내는 난수 */
 const seq = (...vals: number[]): Rng => { let i = 0; return () => vals[i++ % vals.length]; };
@@ -11,68 +12,73 @@ const seeded = (seed: number): Rng => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const none: Owned = new Map();
-
-describe("settle", () => {
-  it("처음 얻는 일반, 레어", () => {
-    expect(settle(none, "human.warrior", false)).toMatchObject({ outcome: "new", stars: 0 });
-    expect(settle(none, "human.warrior", true)).toMatchObject({ outcome: "newRare", stars: 0 });
-  });
-  it("중복 일반은 별 1, 가진 일반의 레어는 올리기, 가진 레어는 별 3", () => {
-    const normal: Owned = new Map([["human.warrior", { rare: false }]]);
-    const rare: Owned = new Map([["human.warrior", { rare: true }]]);
-    expect(settle(normal, "human.warrior", false)).toMatchObject({ outcome: "dupe", stars: 1 });
-    expect(settle(normal, "human.warrior", true)).toMatchObject({ outcome: "upgrade", stars: 0 });
-    expect(settle(rare, "human.warrior", true)).toMatchObject({ outcome: "rareDupe", stars: 3 });
-    expect(settle(rare, "human.warrior", false)).toMatchObject({ outcome: "dupe", stars: 1 });
-  });
-});
+const bookOf = (orig: [string, CrewGrade][], shiny: [string, CrewGrade][] = []): Book => ({ orig: new Map(orig), shiny: new Map(shiny) });
+const all = (g: CrewGrade): [string, CrewGrade][] => CREW_CARDS.map((c) => [c.code, g]);
 
 describe("drawPack", () => {
-  it("난수 0 이면 첫 카드, 레어 문턱 아래면 레어", () => {
-    expect(drawPack(none, null, seq(0, 0.05))).toMatchObject({ code: "human.warrior", rare: true });
-    expect(drawPack(none, null, seq(0, 0.5))).toMatchObject({ code: "human.warrior", rare: false });
-  });
-  it("난수가 1 에 붙어도 목록 밖으로 나가지 않는다", () => {
-    expect(drawPack(none, null, seq(0.9999999, 0.5)).code).toBe("mushroom.pixelArtisan");
-  });
-  it("세일 팩은 절반이 세일 계열이다", () => {
-    expect(drawPack(none, "sale", seq(0.1, 0, 0.5)).code).toBe("human.saleHunter");
-    const rng = seeded(7);
-    let sale = 0, rare = 0;
-    const n = 20000;
-    for (let i = 0; i < n; i++) {
-      const r = drawPack(none, "sale", rng);
-      if (CREW_CARDS.find((c) => c.code === r.code)!.family === "sale") sale++;
-      if (r.rare) rare++;
+  it("빈 책에서는 늘 일반 새 카드 — 없는 카드가 레어로 나오지 않는다", () => {
+    const rng = seeded(1);
+    for (let i = 0; i < 500; i++) {
+      const r = drawPack(emptyBook(), null, rng);
+      expect(r.outcome).toBe("new");
+      expect(r.grade).toBe(0);
     }
-    // 절반 + 나머지 절반의 1/4 = 62.5%, 레어 10%
-    expect(sale / n).toBeGreaterThan(0.6);
-    expect(sale / n).toBeLessThan(0.65);
-    expect(rare / n).toBeGreaterThan(0.09);
-    expect(rare / n).toBeLessThan(0.11);
+  });
+  it("가진 일반은 레어 굴림이 맞으면 레어로 한 칸", () => {
+    // 레어 굴림 0(맞음), 후보 고르기 0, 시크릿 굴림 0.99(빗나감)
+    const r = drawPack(bookOf([["human.warrior", 0]]), null, seq(0, 0, 0.99));
+    expect(r).toMatchObject({ code: "human.warrior", outcome: "upgrade", from: 0, grade: 1, shiny: false });
+  });
+  it("에픽은 레어로 가진 카드에서만, 위 등급부터 굴린다", () => {
+    const r = drawPack(bookOf([["human.warrior", 1]]), null, seq(0, 0, 0.99));
+    expect(r).toMatchObject({ outcome: "upgrade", from: 1, grade: 2 });
+  });
+  it("다 가졌고 오르지도 않으면 별 1개", () => {
+    const r = drawPack(bookOf(all(2)), null, seq(0.5));
+    expect(r).toMatchObject({ outcome: "star", stars: 1, grade: 2 });
+  });
+  it("시크릿 색: 처음이면 시크릿 일반 새 카드", () => {
+    // 레어 굴림 없음(빈 책), 새 카드 고르기 0, 시크릿 굴림 0(맞음)
+    const r = drawPack(emptyBook(), null, seq(0, 0));
+    expect(r).toMatchObject({ outcome: "new", shiny: true, grade: 0 });
+  });
+  it("시크릿 색: 이미 있고 못 오르면 별", () => {
+    const code = CREW_CARDS[0].code;
+    const book = bookOf(all(0).filter(([c]) => c !== code), [[code, 0]]);
+    // 레어 굴림 0.99(빗나감) → 없는 카드 하나(그 카드), 시크릿 0(맞음), 레어 승급 0.99(빗나감)
+    const r = drawPack(book, null, seq(0.99, 0, 0, 0.99));
+    expect(r).toMatchObject({ code, outcome: "star", shiny: true, stars: 1 });
+  });
+  it("레어 비율은 5% 근처", () => {
+    const rng = seeded(7);
+    const book = bookOf(all(0));
+    let ups = 0;
+    for (let i = 0; i < 20000; i++) if (drawPack(book, null, rng).outcome === "upgrade") ups++;
+    expect(ups / 20000).toBeGreaterThan(0.04);
+    expect(ups / 20000).toBeLessThan(0.065);
   });
 });
 
-describe("고르는 팩", () => {
-  it("고른 종족, 계열 안에서 아직 없는 카드만 나온다", () => {
-    const owned: Owned = new Map([["cat.saleHunter", { rare: false }], ["cat.wishCollector", { rare: false }]]);
-    expect(pickCandidates(owned, "cat", "sale").map((c) => c.code)).toEqual(["cat.bundleHunter", "cat.priceJudge"]);
-    expect(drawPick(owned, "cat", "sale", seq(0.9, 0.5))).toMatchObject({ code: "cat.priceJudge", outcome: "new" });
+describe("drawPick", () => {
+  it("고른 종족, 계열에서 없는 카드만 일반으로", () => {
+    const r = drawPick(emptyBook(), "human", "adventure", seq(0, 0.99));
+    expect(r).toMatchObject({ outcome: "new", grade: 0, shiny: false });
+    expect(CREW_CARDS.find((c) => c.code === r?.code)).toMatchObject({ race: "human", family: "adventure" });
   });
-  it("다 모았으면 null", () => {
-    const owned: Owned = new Map(["saleHunter", "wishCollector", "bundleHunter", "priceJudge"].map((k) => [`cat.${k}`, { rare: false }]));
-    expect(drawPick(owned, "cat", "sale", seq(0))).toBeNull();
+  it("다 모은 조합은 null", () => {
+    const book = bookOf(pickCandidates(emptyBook(), "human", "adventure").map((c) => [c.code, 0]));
+    expect(drawPick(book, "human", "adventure", seq(0))).toBeNull();
   });
 });
 
 describe("applyResult", () => {
-  it("여러 장을 열 때 앞 장이 뒷 장의 중복 판정에 들어간다", () => {
-    const a = applyResult(none, settle(none, "elf.archer", false));
-    expect(settle(a, "elf.archer", false).outcome).toBe("dupe");
-    const b = applyResult(a, settle(a, "elf.archer", true));
-    expect(b.get("elf.archer")).toEqual({ rare: true });
-    // 레어를 가진 뒤 일반이 나와도 레어가 지워지지 않는다
-    expect(applyResult(b, settle(b, "elf.archer", false)).get("elf.archer")).toEqual({ rare: true });
+  it("등급은 오르기만 하고 시크릿은 따로 쌓인다", () => {
+    let b = emptyBook();
+    b = applyResult(b, { code: "human.warrior", grade: 1, from: 0, shiny: false, outcome: "upgrade", stars: 0 });
+    b = applyResult(b, { code: "human.warrior", grade: 0, from: null, shiny: true, outcome: "new", stars: 0 });
+    expect(b.orig.get("human.warrior")).toBe(1);
+    expect(b.shiny.get("human.warrior")).toBe(0);
+    const same = applyResult(b, { code: "human.warrior", grade: 1, from: null, shiny: false, outcome: "star", stars: 1 });
+    expect(same).toBe(b);
   });
 });

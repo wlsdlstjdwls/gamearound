@@ -4,7 +4,8 @@
 import { and, asc, eq, gt, isNull, like, sql } from "drizzle-orm";
 import { CREW_CARDS, isCrewCode, type CrewCode } from "@/lib/crew/catalog";
 import { CREW_DAILY_PACKS, CREW_PACK_TTL_MS, CREW_WELCOME_PACKS } from "@/lib/crew/constants";
-import type { Owned } from "@/lib/crew/draw";
+import type { Book } from "@/lib/crew/draw";
+import { toGrade, type CrewGrade } from "@/lib/crew/grades";
 import { crewDay, dailyKeyPrefix, welcomeGrantKey } from "@/lib/crew/time";
 import { getDb } from "@/server/db/client";
 import { createdBy } from "@/server/db/audit";
@@ -36,9 +37,15 @@ export async function ensureCrew(userId: string, now: number, rng: Rng = Math.ra
   return true;
 }
 
-export async function readOwned(userId: string): Promise<Map<string, { rare: boolean }>> {
-  const rows = await getDb().select({ code: crewCards.code, rare: crewCards.rare }).from(crewCards).where(eq(crewCards.userId, userId));
-  return new Map(rows.map((r) => [r.code, { rare: r.rare }]));
+/** 가진 카드: 오리지널, 시크릿 색을 따로 코드마다 등급으로 */
+export async function readBook(userId: string): Promise<Book> {
+  const rows = await getDb()
+    .select({ code: crewCards.code, grade: crewCards.grade, shiny: crewCards.shiny })
+    .from(crewCards)
+    .where(eq(crewCards.userId, userId));
+  const orig = new Map<string, CrewGrade>(), shiny = new Map<string, CrewGrade>();
+  for (const r of rows) (r.shiny ? shiny : orig).set(r.code, toGrade(r.grade));
+  return { orig, shiny };
 }
 
 /** 오늘 열고 남은 오늘의 팩 수 */
@@ -59,26 +66,33 @@ export async function unopenedPacks(userId: string, now: number) {
     .orderBy(asc(crewPacks.expiresAt), asc(crewPacks.createdAt));
 }
 
-export async function readDex(userId: string, now: number = Date.now()): Promise<DexDto> {
+/** opts.now 는 시험용(기본은 지금). 화면에서 Date.now() 를 부르면 렌더 순수성 린트에 걸려 여기서 정한다 */
+export async function readDex(userId: string, opts: { now?: number; unlimited?: boolean } = {}): Promise<DexDto> {
+  const now = opts.now ?? Date.now();
   const justJoined = await ensureCrew(userId, now);
   const db = getDb();
-  const [owned, wallet, left, packs] = await Promise.all([
-    readOwned(userId),
+  const [book, wallet, left, packs] = await Promise.all([
+    readBook(userId),
     db.select().from(crewWallets).where(eq(crewWallets.userId, userId)).then((r) => r[0]),
     dailyLeft(userId, now),
     unopenedPacks(userId, now),
   ]);
   const soonestDay = packs[0] ? crewDay(packs[0].expiresAt.getTime()) : null;
   return {
-    cards: [...owned].filter(([code]) => isCrewCode(code)).map(([code, v]) => ({ code: code as CrewCode, rare: v.rare })),
+    cards: [
+      ...[...book.orig].map(([code, grade]) => ({ code, grade, shiny: false })),
+      ...[...book.shiny].map(([code, grade]) => ({ code, grade, shiny: true })),
+    ].filter((c): c is { code: CrewCode; grade: CrewGrade; shiny: boolean } => isCrewCode(c.code)),
     stars: wallet?.stars ?? 0,
     profileCode: wallet?.profileCode && isCrewCode(wallet.profileCode) ? wallet.profileCode : null,
+    profileShiny: wallet?.profileShiny ?? false,
     preferCrew: wallet?.preferCrew ?? false,
     packs: left + packs.length,
     dailyLeft: left,
     soonest: soonestDay ? { day: soonestDay, count: packs.filter((p) => crewDay(p.expiresAt.getTime()) === soonestDay).length } : null,
     justJoined,
     today: crewDay(now),
+    unlimited: Boolean(opts.unlimited),
   };
 }
 
@@ -88,4 +102,4 @@ export async function countOpenablePacks(userId: string, now: number): Promise<n
   return left + packs.length;
 }
 
-export type { Owned };
+export type { Book };

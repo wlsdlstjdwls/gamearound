@@ -3,7 +3,23 @@
    색, 시간은 globals.css 의 --crew-* 토큰만 쓴다. 색 띠, 꽉 찬 색면은 쓰지 않는다 — 레어는 은빛 테두리와 반짝임으로만 갈린다(기획서 5.1). */
 
 .crew-px { display: block; shape-rendering: crispEdges; image-rendering: pixelated; }
-.crew-mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+/* 도트 글꼴과 계단 모서리(2026-12-15 사용자 "도트감성이 약한듯"). 매끈한 글꼴, 둥근 모서리가 도트 그림 옆에서 도트 맛을 죽였다.
+   글꼴은 components/crew/pixel-font 가 카드 쪽 뿌리 요소에 --font-crew-px 를 단다. 없으면 본문 글꼴로 돌아간다. */
+.crew-card, .crew-tile, .crew-back { font-family: var(--font-crew-px), var(--font-sans); -webkit-font-smoothing: none; }
+.crew-mono { font-family: var(--font-crew-px), ui-monospace, "Cascadia Mono", Consolas, monospace; }
+/* 계단 모서리: 둥근 모서리 대신 모서리에서 도트 두 칸을 계단으로 깎는다. --crew-notch 가 한 칸 크기다.
+   clip-path 라 바깥 그림자도 잘린다 — 에픽 빛무리는 부모의 drop-shadow 로 옮겼다(아래) */
+.crew-notch {
+  --n: var(--crew-notch, 4px);
+  border-radius: 0;
+  clip-path: polygon(
+    0 calc(var(--n) * 2), var(--n) calc(var(--n) * 2), var(--n) var(--n), calc(var(--n) * 2) var(--n), calc(var(--n) * 2) 0,
+    calc(100% - var(--n) * 2) 0, calc(100% - var(--n) * 2) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(var(--n) * 2), 100% calc(var(--n) * 2),
+    100% calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n) * 2) calc(100% - var(--n)), calc(100% - var(--n) * 2) 100%,
+    calc(var(--n) * 2) 100%, calc(var(--n) * 2) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - var(--n) * 2), 0 calc(100% - var(--n) * 2)
+  );
+}
 
 /* 그림 창: 하늘(--sky1, --sky2)과 땅(--ground)은 종족 고향 색이다(lib/crew/world) */
 .crew-scene {
@@ -22,32 +38,54 @@
 }
 
 /* 큰 카드 */
-.crew-card { position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 16px; padding: 10px; background: var(--crew-frame); color: var(--crew-on-frame); }
-.crew-card-art { display: grid; place-items: end center; aspect-ratio: 4 / 3; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--crew-frame-deep); }
-.crew-card-art::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 13%; height: 6%; border-radius: 50%; background: rgb(0 0 0 / 0.22); }
-.crew-card-art > .crew-px { position: relative; z-index: 1; width: 64%; margin-bottom: 4%; }
-.crew-paper { background: var(--crew-paper); color: var(--crew-paper-ink); border-radius: 8px; }
+.crew-card { --crew-notch: 5px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 10px; background: var(--crew-frame); color: var(--crew-on-frame); }
+/* 도트 배경(CrewBackdrop)이 하늘, 땅, 발밑 그림자를 그린다. 그 위에 CSS 땅 결, 매끈한 그림자를 겹치지 않는다 */
+.crew-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.crew-card-art::before, .crew-tile-art::before { content: none; }
+/* 캐릭터 도트를 키웠다: 폭 64% 에서 74%, 큰 카드(창 안쪽 260px)에서 한 도트가 5px 남짓에서 6px 로 굵어진다(2026-12-15 사용자 "도트를 더 크게").
+   창을 4:3 에서 5:4 로 조금 높여 모자, 지팡이 끝이 잘리지 않는다 */
+.crew-card-art { display: grid; place-items: end center; aspect-ratio: 5 / 4; --crew-notch: 3px; box-shadow: inset 0 0 0 2px var(--crew-frame-deep); }
+.crew-card-art > .crew-px:not(.crew-backdrop) { position: relative; z-index: 1; width: 74%; margin-bottom: 1%; }
+.crew-paper { --crew-notch: 3px; background: var(--crew-paper); color: var(--crew-paper-ink); }
 .crew-paper-label { color: var(--crew-paper-label); }
 .crew-paper-text { color: var(--crew-paper-text); }
-.crew-paper-flavor { color: var(--crew-paper-flavor); border-top: 1px dashed var(--crew-paper-line); }
+.crew-paper-flavor { color: var(--crew-paper-flavor); border-top: 2px dotted var(--crew-paper-line); }
 .crew-paper-rule { border-top: 1px solid var(--crew-paper-line); }
 .crew-dim { color: var(--crew-on-frame-dim); }
 .crew-mut { color: var(--crew-on-frame-mut); }
-.crew-tag { background: var(--crew-tag); color: var(--crew-frame); border-radius: 5px; }
+.crew-tag { background: var(--crew-tag); color: var(--crew-frame); }
 
 /* 도감 칸 */
-.crew-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 5px; border-radius: 12px; padding: 6px 6px 8px; background: var(--crew-frame); color: var(--crew-on-frame); text-align: center; }
-.crew-tile-art { aspect-ratio: 1; border-radius: 7px; }
-.crew-tile-art > .crew-px { position: absolute; inset: 6% 10% 2%; width: 80%; }
-/* 못 만난 칸: 점선 윤곽과 물음표. 틀 색을 낮춰 가진 칸과 갈린다 */
-.crew-tile-unknown { background: transparent; color: var(--dim); border: 2px dashed var(--line-strong); }
+.crew-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 5px; --crew-notch: 4px; padding: 6px 6px 8px; background: var(--crew-frame); color: var(--crew-on-frame); text-align: center; }
+.crew-tile-art { aspect-ratio: 1; --crew-notch: 2px; }
+.crew-tile-art > .crew-px:not(.crew-backdrop) { position: absolute; left: 5%; bottom: 0; width: 90%; }
+/* 못 만난 칸: 옅은 면과 물음표. 192칸 대부분이 이 칸이라, 진한 점선 테두리를 두르면 화면 전체가 점선 무늬가 되어
+   가진 칸이 묻혔다(2026-12-14 사용자 "가독성이 별로"). 면 한 겹으로 낮추고 가진 칸만 어두운 카드 틀로 선다 */
+.crew-tile-unknown { background: var(--surface-2); color: var(--dim); border: 1px solid var(--line-soft); }
+.crew-tile-unknown .crew-tile-q { color: var(--line-strong); }
 
-/* 레어: 은빛 테두리 + 지나가는 빛 + 반짝이는 픽셀(기획서 5.1) */
-.crew-rare {
-  background: linear-gradient(var(--crew-frame), var(--crew-frame)) padding-box, var(--crew-silver) border-box;
-  border: 3px solid transparent;
+/* 레어, 에픽: 틀 전체가 은빛 홀로(레어), 진주빛(에픽)이고 바깥 둘레는 진한 테두리(2026-12-15 "일반, 레어 차이를 못 느끼겠음").
+   전에는 3px 테두리만 은빛이라 어두운 일반 카드와 거의 같아 보였다. 틀이 밝아지니 틀 위 글자 색을 어두운 먹색으로 바꾼다 */
+.crew-rare, .crew-epic {
+  --crew-on-frame: var(--crew-on-light);
+  --crew-on-frame-dim: var(--crew-on-light-dim);
+  --crew-on-frame-mut: var(--crew-on-light-mut);
+  --crew-tag: var(--crew-on-light);
+  background: var(--crew-holo);
+  border: 3px solid var(--crew-rare-edge);
 }
-.crew-rare::after {
+.crew-rare .crew-tag, .crew-epic .crew-tag { color: var(--crew-spark); }
+.crew-epic { background: var(--crew-pearl); border-color: var(--crew-epic-edge); }
+/* 그림 칸 홀로: 배경 위, 캐릭터 아래에 무지개 빛을 겹친다(캐릭터 색은 그대로 둔다) */
+.crew-rare .crew-scene::after, .crew-epic .crew-scene::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--crew-foil); mix-blend-mode: overlay;
+}
+.crew-rare .crew-scene > .crew-px:not(.crew-backdrop), .crew-epic .crew-scene > .crew-px:not(.crew-backdrop) { z-index: 1; }
+.crew-rare .crew-spark, .crew-epic .crew-spark { background: var(--crew-spark); }
+.crew-tag-epic { background: var(--crew-on-light); color: var(--crew-spark); }
+/* 계단 모서리(clip-path)가 바깥 빛무리를 자른다. 부모에 :has() 로 drop-shadow 를 거는 판은 문서 전체 스타일 계산을 매 프레임
+   다시 하게 해서(카드 돌리기 렉) 뺐다 — 에픽은 진주빛 테두리로 갈린다 */
+.crew-rare::after, .crew-epic::after {
   content: "";
   position: absolute;
   inset: -40% -60%;
@@ -65,7 +103,7 @@
 .crew-back {
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  --crew-notch: 5px;
   background-color: var(--crew-frame);
   background-image:
     linear-gradient(45deg, rgb(255 255 255 / 0.035) 25%, transparent 25%, transparent 75%, rgb(255 255 255 / 0.035) 75%),
@@ -75,16 +113,19 @@
   color: var(--crew-on-frame);
 }
 
-/* 팩 열기: 뒷면에서 앞면으로 뒤집힌다. transform 만 움직인다(매 프레임 다시 그리지 않는다, 기획서 5.1 연출) */
-.crew-flip { perspective: 1200px; }
-.crew-flip-inner { position: relative; transform-style: preserve-3d; transition: transform var(--duration-crew-flip) var(--ease-out-emph); }
-.crew-flip[data-open="true"] .crew-flip-inner { transform: rotateY(180deg); }
-/* 앞면이 자리를 잡고(카드 높이는 앞면이 정한다) 뒷면이 그 위에 겹친다 */
-.crew-flip-face { backface-visibility: hidden; }
-.crew-flip-front { transform: rotateY(180deg); }
-.crew-flip-back { position: absolute; inset: 0; }
+/* 시크릿 색 표시: 무지개 별 글자 */
+.crew-shiny-mark { background: var(--crew-rainbow-mark); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+
+/* 프로필 원 고리: 바깥 칸 바탕이 고리, 안쪽 원이 그림. 에픽 고리는 천천히 돈다(fitin 8초) */
+.crew-ring { padding: 2px; isolation: isolate; }
+.crew-ring::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.crew-ring-rare::before { background: var(--crew-ring-rare); }
+.crew-ring-epic { padding: 3px; box-shadow: 0 0 6px var(--crew-epic-glow); }
+.crew-ring-epic::before { background: var(--crew-ring-epic); animation: crew-ring-spin var(--duration-crew-ring-spin) linear infinite; }
+@keyframes crew-ring-spin { to { transform: rotate(1turn); } }
+/* 시크릿 색 원: 오른쪽 아래 무지개 점(작은 원에서는 별 글자가 뭉개져 점으로 둔다) */
+.crew-shiny-dot { position: absolute; right: 0; bottom: 0; width: 30%; height: 30%; min-width: 6px; min-height: 6px; border-radius: 9999px; background: var(--crew-rainbow-mark); box-shadow: 0 0 0 1.5px var(--surface); }
 
 @media (prefers-reduced-motion: reduce) {
-  .crew-rare::after, .crew-spark { animation: none; }
-  .crew-flip-inner { transition: none; }
+  .crew-rare::after, .crew-epic::after, .crew-spark, .crew-ring-epic::before { animation: none; }
 }

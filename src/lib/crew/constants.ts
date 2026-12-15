@@ -11,16 +11,17 @@ export type CrewPackKind = "welcome" | "daily" | "sale" | "pick";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** 레어가 나올 확률(5.1, 2026-12-11 사용자 확정 10%) */
-export const CREW_RARE_RATE = 0.1;
+/**
+ * 시크릿 색이 나올 확률(2026-12-14, fitin 의 시크릿 컬러). 카드가 나왔을 때만 한 번 더 굴린다(별로 바뀐 결과에는 굴리지 않는다).
+ * fitin 서버 권장값 1%다. 등급 확률, 비용은 lib/crew/grades
+ */
+export const CREW_SHINY_RATE = 0.01;
 
-/** 중복 일반 카드는 별 1개, 이미 가진 레어가 또 나오면 별 3개(5장, 5.1) */
-export const CREW_DUPE_STARS = 1;
-export const CREW_RARE_DUPE_STARS = 3;
+/** 줄 카드가 없을 때(다 가졌고 오르지도 않음) 대신 주는 별(fitin STAR 결과) */
+export const CREW_STAR_PER_DRAW = 1;
 
-/** 고르는 팩 별 5개, 레어 올리기 별 10개(2026-12-11 사용자 확정) */
+/** 고르는 팩 별 5개(2026-12-11 사용자 확정) */
 export const CREW_PICK_COST = 5;
-export const CREW_UPGRADE_COST = 10;
 
 /** 한 번에 여는 팩 수의 상한. fitin 의 덱 넘기기 연출이 9장까지 보기 좋았다(5장) */
 export const CREW_OPEN_MAX = 9;

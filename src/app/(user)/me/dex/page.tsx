@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: M.title, robots: { index: false } };
 
 export default async function DexPage() {
   const user = await requireUserOrRedirect();
-  const dex = await readDex(user.id);
+  const dex = await readDex(user.id, { unlimited: user.role === "admin" });
   return (
     <Page gap={18}>
       <PageHead title={M.title}>

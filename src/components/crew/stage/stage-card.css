@@ -1,0 +1,104 @@
+/* 무대 위 3D 카드, 카드 묶음(여러 장 열기), 결과 모음. 무대와 효과 층은 stage.css.
+   주의(fitin 실측): preserve-3d 요소(.cs-card, .cs-card-in)에 filter 를 걸면 3D 가 납작해진다. filter 는 면(.cs-face) 안쪽에만. */
+
+/* ── 카드 한 장 ── */
+.cs-cardwrap {
+  position: absolute; left: 50%; top: var(--cs-cy); width: 280px; translate: -50% -50%; scale: var(--cs-k); z-index: 3; perspective: 1000px;
+}
+.cs-cardwrap--pop .cs-card-in { animation: cs-pop var(--duration-crew-pop) var(--ease-crew-pop); }
+.cs-shadow {
+  position: absolute; left: 50%; top: calc(var(--cs-cy) + var(--cs-hh) * 0.92); width: 190px; height: 26px; margin-left: -95px; border-radius: 50%; scale: var(--cs-k);
+  background: rgb(0 0 0 / 0.22); filter: blur(10px); z-index: 2; pointer-events: none;
+}
+.cs-card { position: relative; transform-style: preserve-3d; cursor: grab; touch-action: none; }
+.cs-card:active { cursor: grabbing; }
+.cs-card-in { position: relative; transform-style: preserve-3d; }
+/* 멈춰서 정면을 볼 때: 3D 를 내려 평평한 카드로 그린다(fx.applySpin). 3D 층에 남으면 글자가 뭉개져 흐려 보였다(2026-12-14 사용자) */
+.cs-flat, .cs-flat .cs-card-in { transform-style: flat; }
+.cs-flat .cs-front { transform: none; }
+.cs-flat .cs-back, .cs-flat .cs-slice, .cs-flat .cs-gloss { visibility: hidden; }
+/* 옆면, 면도 카드와 같은 계단 모서리다(crew.css .crew-notch). 둥글게 두면 돌릴 때 모서리 뒤로 둥근 옆면이 비쳤다 */
+.cs-slice, .cs-face { --crew-notch: 5px; }
+.cs-slice { position: absolute; inset: 0; background: var(--crew-frame-deep); }
+.cs-face { overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cs-back { position: absolute; inset: 0; transform: translateZ(2px); }
+.cs-front { position: relative; transform: rotateY(180deg) translateZ(2px); box-shadow: 0 18px 40px rgb(0 0 0 / 0.22); }
+.cs-gloss {
+  position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: 300%; pointer-events: none; opacity: 0.45; will-change: transform;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.6) 46%, transparent 58%);
+}
+.cs-back .cs-gloss { opacity: 0.2; }
+.cs-sweep {
+  position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: 250%; pointer-events: none; opacity: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.9) 50%, transparent 65%); transform: translateX(-72%);
+}
+.cs-revealed .cs-sweep { animation: cs-sweep var(--duration-crew-sweep-once) 100ms ease-out; }
+/* 결과 도장(NEW, 가진 카드). 그림 창 왼쪽 위에 비스듬히 찍힌다 */
+.cs-stamp {
+  position: absolute; left: 16px; top: 58px; z-index: 4; padding: 3px 7px;
+  background: var(--crew-stamp-new); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 0.04em;
+  opacity: 0; transform: scale(2.2) rotate(-18deg); transition: all var(--duration-crew-stamp) var(--ease-crew-back);
+}
+.cs-stamp--owned { background: var(--crew-stamp-owned); }
+.cs-revealed .cs-stamp { opacity: 1; transform: rotate(-8deg); }
+.cs-upgraded .cs-stamp { opacity: 0; }
+
+/* ── 업그레이드: 두구두구(점점 빨라지는 콩콩 + 테두리에 흰빛이 차오름) → 번쩍, 테두리 빛 두 바퀴 ── */
+.cs-trace { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; display: none; padding: 8px; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); -webkit-mask-composite: xor; }
+.cs-charge .cs-card-in { animation: cs-drum var(--duration-crew-drum) linear forwards; }
+.cs-charge .cs-front { animation: cs-chglow var(--duration-crew-drum) ease-in forwards; }
+.cs-charge .cs-trace { display: block; background: conic-gradient(from 0deg, #fff 0 var(--cs-t), transparent var(--cs-t)); filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px var(--crew-fx-glow)); animation: cs-chfill var(--duration-crew-drum) cubic-bezier(0.5, 0, 0.9, 0.6) forwards; }
+.cs-upgraded .cs-card-in { animation: cs-uppop var(--duration-crew-uppop) var(--ease-crew-back); }
+.cs-upgraded .cs-front { animation: cs-upglow var(--duration-crew-upglow) ease-out; }
+.cs-upgraded .cs-trace { display: block; background: conic-gradient(from var(--cs-t), transparent 0 72%, rgb(255 255 255 / 0.2) 82%, #fff 92%, transparent 100%); filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--crew-fx-glow)); animation: cs-trace calc(var(--duration-crew-uppop) * 1.15) cubic-bezier(0.4, 0, 0.2, 1) 2 forwards; }
+.cs-rarepop .cs-card-in { animation: cs-rarepop var(--duration-crew-rarepop) var(--ease-crew-pop); }
+
+/* ── 카드 묶음: 맨 위 카드를 옆으로 밀거나 눌러 한 장씩 넘긴다 ── */
+.cs-deck { position: absolute; left: 50%; top: var(--cs-cy); width: 280px; height: var(--cs-ch); translate: -50% -50%; scale: var(--cs-k); z-index: 3; perspective: 1000px; }
+.cs-dk { position: absolute; inset: 0; display: grid; align-items: center; transition: transform var(--duration-slow) var(--ease-crew-back), opacity var(--duration-base); }
+.cs-dk .cs-card { cursor: grab; }
+/* 차례를 기다리는 카드는 광택, 빛을 끈다(9장을 다 켜면 폰이 무거웠다, fitin 2026-12-10) */
+.cs-dk--rest .cs-gloss, .cs-dk--rest .cs-sweep, .cs-dk--rest .crew-rare::after, .cs-dk--rest .crew-spark { display: none; }
+.cs-rdark { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity var(--duration-slow); background: radial-gradient(120% 80% at 50% var(--cs-cy), #2c2c35 0%, #141418 55%, #09090b 100%); }
+.cs-rdark--on { opacity: 1; }
+.cs.is-dark .cs-dk--rest { opacity: 0 !important; }
+.cs.is-dark .cs-count, .cs.is-dark .cs-skip, .cs.is-dark .cs-caption small { color: rgb(255 255 255 / 0.72); }
+.cs.is-dark .cs-caption b { color: #fff; }
+
+/* ── 결과 모음: 3장씩 줄을 지어 놓이고 누르면 크게 본다. 칸 폭은 무대 크기(컨테이너 단위)에서 바로 정한다 ── */
+.cs-grid {
+  --cs-gap: 10px;
+  --cs-avail: calc(100cqh - 44px - var(--cs-grid-foot));
+  --cs-tw: min(calc((100cqw - 32px - var(--cs-gap) * 2) / 3), 132px, calc((var(--cs-avail) - var(--cs-gap) * (var(--cs-rows) - 1)) / var(--cs-rows) - 44px));
+  position: absolute; left: 0; right: 0; top: 44px; height: var(--cs-avail); z-index: 3;
+  display: grid; grid-template-columns: repeat(var(--cs-cols), var(--cs-tw)); gap: var(--cs-gap); place-content: center;
+}
+.cs-gtile { width: var(--cs-tw); animation: cs-gin var(--duration-crew-gin) cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.cs-gtile button { display: block; width: 100%; }
+
+@keyframes cs-pop { 0% { transform: none; } 30% { transform: scale(1.13); } 100% { transform: none; } }
+@keyframes cs-sweep { 0% { opacity: 1; transform: translateX(-72%); } 100% { opacity: 1; transform: translateX(18%); } }
+@keyframes cs-drum {
+  0% { transform: none; } 8% { transform: scale(1.025); } 16% { transform: none; } 30% { transform: scale(1.03); } 38% { transform: none; }
+  50% { transform: scale(1.035); } 56% { transform: none; } 66% { transform: scale(1.04); } 71% { transform: none; } 79% { transform: scale(1.045); }
+  83% { transform: none; } 89% { transform: scale(1.05); } 92% { transform: none; } 96% { transform: scale(1.06); } 100% { transform: scale(1.08); }
+}
+@keyframes cs-chglow { to { box-shadow: 0 0 0 3px #fff, 0 0 44px 14px rgb(255 255 255 / 0.95); } }
+@keyframes cs-chfill { from { --cs-t: 0deg; } to { --cs-t: 360deg; } }
+@keyframes cs-uppop { 0% { transform: scale(1.08); } 35% { transform: scale(1.16); } 100% { transform: none; } }
+@keyframes cs-upglow {
+  0% { box-shadow: 0 0 0 0 #fff; }
+  25% { box-shadow: 0 0 0 4px #fff, 0 0 28px 10px rgb(245 154 192 / 0.75), 0 0 60px 22px rgb(147 211 245 / 0.65); }
+  100% { box-shadow: 0 18px 40px rgb(0 0 0 / 0.3); }
+}
+@keyframes cs-trace { 0% { --cs-t: 0deg; opacity: 1; } 85% { opacity: 1; } 100% { --cs-t: 360deg; opacity: 0; } }
+@keyframes cs-rarepop { 0% { transform: scale(0.92); } 30% { transform: scale(1.24); } 60% { transform: scale(0.98); } 100% { transform: none; } }
+@keyframes cs-gin { from { opacity: 0; translate: 0 30px; scale: 0.8; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.cs-gtile { position: relative; }
+/* 결과 모음 칸의 작은 도장(NEW, 레어로 오른 카드는 RARE). 색 띠 대신 작은 배지(전역 지시) */
+.cs-gstamp {
+  position: absolute; left: -4px; top: -6px; z-index: 2; padding: 2px 6px; pointer-events: none;
+  background: var(--crew-stamp-new); color: #fff; font-size: 10.5px; font-weight: 900; transform: rotate(-8deg);
+}
+/* 결과 모음에서는 문구를 무대 바닥에 붙인다(두 줄로 접혀도 아래가 잘리지 않게) */
+.cs.is-grid .cs-caption { top: auto; bottom: 14px; }

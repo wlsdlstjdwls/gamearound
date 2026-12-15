@@ -11,6 +11,7 @@ import { setCrewProfileAction } from "@/app/(user)/me/dex/actions";
 import { useSession } from "@/components/auth/session-provider";
 import { CrewAvatar } from "@/components/crew/crew-avatar";
 import { ChipButton } from "@/components/ui/chip";
+import type { CrewGrade } from "@/lib/crew/grades";
 import type { CrewCode } from "@/lib/crew/catalog";
 import { CREW_MESSAGES as CM } from "@/lib/crew/messages";
 import { buttonClass, TEXT_LINK } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import { AVATAR_PICK_MAX_BYTES, avatarPrefix, ME_MESSAGES as M } from "@/lib/me/
 import { ROUTES } from "@/lib/routes";
 import { resizePhoto } from "@/lib/shops/photo-resize";
 
-export type CrewChoice = { code: CrewCode; rare: boolean; preferCrew: boolean } | null;
+export type CrewChoice = { code: CrewCode; grade: CrewGrade; shiny: boolean; preferCrew: boolean } | null;
 
 export function AvatarEditor({ userId, name, initialUrl, crew }: { userId: string; name: string; initialUrl: string | null; crew: CrewChoice }) {
   const toast = useToast();
@@ -89,7 +90,7 @@ export function AvatarEditor({ userId, name, initialUrl, crew }: { userId: strin
   return (
     <div className="flex items-center gap-5">
       {showCrew && crew ? (
-        <CrewAvatar avatar={{ kind: "crew", code: crew.code, rare: crew.rare }} name={name} className="size-24 shadow-hair sm:size-28" />
+        <CrewAvatar avatar={{ kind: "crew", code: crew.code, grade: crew.grade, shiny: crew.shiny }} name={name} className="size-24 shadow-hair sm:size-28" />
       ) : (
       <span className="relative flex size-24 shrink-0 sm:size-28 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[34px] font-black text-ink-2 shadow-hair">
         {url ? (

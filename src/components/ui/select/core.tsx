@@ -64,6 +64,8 @@ const FIELD_SIZE = {
   // md: 검색칸 옆 범위 고르기(검색어 칸, 검색 단추와 키를 맞춘다 — 셋 다 40px)
   md: { field: "h-10 px-3 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-3 py-2.5 text-[14px]" },
   lg: { field: "h-11 px-3.5 text-[14px]", shape: "tap rounded-[var(--radius-sm)]", label: "text-[12px]", option: "px-3.5 py-3 text-[14.5px]" },
+  // box: 각진 칸(2026-12-14 도감 거르기, 사용자 "셀렉 박스도 각지게"). 옆에 선 분할 단추와 같은 모서리, 같은 높이
+  box: { field: "h-9 px-3 text-[13px]", shape: "tap-inset rounded-[var(--radius-xs)]", label: "text-[11.5px]", option: "px-3 py-2 text-[13px]" },
   bar: {
     field: "h-9 px-3.5 text-[13.5px] sm:h-11 sm:text-[14px]",
     shape: "tap-inset rounded-full sm:rounded-[var(--radius-sm)]",

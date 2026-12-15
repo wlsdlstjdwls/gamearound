@@ -2,14 +2,18 @@
 
 import type { CrewCode } from "@/lib/crew/catalog";
 import type { CrewPackKind } from "@/lib/crew/constants";
-import type { DrawOutcome } from "@/lib/crew/draw";
+import type { DrawResult } from "@/lib/crew/draw";
+import type { CrewGrade } from "@/lib/crew/grades";
 
-export type OwnedCardDto = { code: CrewCode; rare: boolean };
+/** 가진 카드 한 장. 시크릿 색은 같은 코드라도 따로 한 장이다 */
+export type OwnedCardDto = { code: CrewCode; grade: CrewGrade; shiny: boolean };
 
 export type DexDto = {
   cards: OwnedCardDto[];
   stars: number;
   profileCode: CrewCode | null;
+  /** 프로필 카드를 시크릿 색으로 보이나 */
+  profileShiny: boolean;
   preferCrew: boolean;
   /** 지금 열 수 있는 팩 수(오늘의 팩 남은 것 + 받아 둔 팩) */
   packs: number;
@@ -20,8 +24,11 @@ export type DexDto = {
   justJoined: boolean;
   /** 오늘 한국 날짜. 기한에 연도를 붙일지 화면이 정한다 */
   today: string;
+  /** 관리자: 팩이 떨어져도 계속 열 수 있다(openPacks 의 unlimited) */
+  unlimited: boolean;
 };
 
-export type OpenedCardDto = { code: CrewCode; rare: boolean; outcome: DrawOutcome; stars: number; pack: CrewPackKind };
+/** 연 결과 한 장(lib/crew/draw 의 DrawResult + 팩 종류) */
+export type OpenedCardDto = DrawResult & { pack: CrewPackKind };
 
 export type CrewActionResult<T> = { ok: true; data: T } | { ok: false; error: string };

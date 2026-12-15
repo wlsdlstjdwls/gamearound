@@ -2,7 +2,7 @@
 // 캐릭터 목록 자체는 코드 상수(lib/crew/catalog)다 — 그림이 앱에 있어 목록도 앱과 같이 배포된다. 여기는 회원이 가진 것만 적는다.
 // 사람이 쓰는 세계라 크롤러가 건드리지 않는다. 파일을 가른 이유는 schema.ts 의 다른 잎 파일과 같다.
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { auditColumns } from "./audit";
 import { users } from "./schema";
 
@@ -13,21 +13,29 @@ import { users } from "./schema";
 export const crewPackKindEnum = pgEnum("crew_pack_kind", ["welcome", "daily", "sale", "pick"]);
 export type CrewPackKind = (typeof crewPackKindEnum.enumValues)[number];
 
-/** 회원이 가진 카드. 캐릭터 하나에 한 줄 — 레어판은 새 줄이 아니라 같은 칸에 붙는 표시다(기획서 5.1). */
+/**
+ * 회원이 가진 카드. 캐릭터 하나에 한 줄 — 등급은 새 줄이 아니라 같은 칸의 값이다(기획서 5.1).
+ * 2026-12-14 fitin 등급 사다리, 시크릿 색(0124): 등급(grade 0 일반, 1 레어, 2 에픽)을 더하고, 시크릿 색은 따로 한 줄이다 —
+ * 같은 캐릭터의 오리지널과 시크릿이 등급을 따로 쌓아서 기본 키가 (회원, 코드, 시크릿) 이다.
+ */
 export const crewCards = pgTable(
   "crew_cards",
   {
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
     /** lib/crew/catalog 의 CrewCode("human.warrior"). 목록에 없는 코드가 들어오지 않게 쓰기 경로가 거른다 */
     code: text("code").notNull(),
-    /** 레어판을 가졌는가. 일반 없이 레어가 먼저 나와도 이 줄 하나로 둘 다 가진 것이다 */
+    /** 레어 이상인가(grade >= 1). grade 이전 화면, 질의가 읽던 값이라 쓰기 경로가 grade 와 같이 맞춘다 */
     rare: boolean("rare").default(false).notNull(),
+    /** 가장 높은 등급(lib/crew/grades). 오르기만 한다 */
+    grade: smallint("grade").default(0).notNull(),
+    /** 시크릿 색 카드인가. 오리지널과 다른 줄이다 */
+    shiny: boolean("shiny").default(false).notNull(),
     /** 처음 얻은 길(팩 종류 또는 "first": 첫 카드). 도감에서 "어디서 얻었나" 를 보여 줄 때 쓴다 */
     via: text("via").notNull(),
     rareAt: timestamp("rare_at", { withTimezone: true }),
     ...auditColumns(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.code] })],
+  (t) => [primaryKey({ columns: [t.userId, t.code, t.shiny] })],
 );
 
 /**
@@ -49,6 +57,9 @@ export const crewPacks = pgTable(
     resultCode: text("result_code"),
     resultRare: boolean("result_rare"),
     resultStars: integer("result_stars"),
+    /** 결과 등급, 시크릿 색이었나(0124) */
+    resultGrade: smallint("result_grade"),
+    resultShiny: boolean("result_shiny"),
     ...auditColumns(),
   },
   (t) => [
@@ -64,6 +75,8 @@ export const crewWallets = pgTable("crew_wallets", {
   stars: integer("stars").default(0).notNull(),
   /** 프로필로 정한 카드 코드. 가진 카드만 들어온다 */
   profileCode: text("profile_code"),
+  /** 프로필 카드를 시크릿 색으로 보일지(0124). 그 시크릿 카드를 가진 경우만 참이 된다 */
+  profileShiny: boolean("profile_shiny").default(false).notNull(),
   /**
    * 사진이 있어도 캐릭터를 보일지(기획서 7.3). 사진이 없는 회원은 이 값과 상관없이 캐릭터가 보인다 —
    * "사진이 없으면 첫 카드가 저절로 프로필" 을 따로 쓰기 없이 지키려고 읽는 쪽(lib/crew/avatar)이 정한다
