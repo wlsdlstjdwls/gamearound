@@ -81,7 +81,8 @@ export const DETAIL_MESSAGES = {
   /** 아끼는 값은 오늘 살 수 있는 값에서 뺀다(lib/sales/forecast 의 forecastSaving) — 정가에서 빼지 않는다 */
   forecastSave: (amount: string) => ({ before: "기다리면 약 ", amount, after: " 아껴요" }),
   /** 오늘 값이 이미 예상 세일가 이하일 때. "0원 아껴요" 대신 지금 사도 된다는 말로 바꾼다 */
-  forecastNoSave: (cheaper: boolean) => (cheaper ? "지금 값이 예상 세일가보다 싸요" : "지금 값이 예상 세일가와 같아요"),
+  // 2026-12-15 사용자 "현재가와 예상 세일가가 동일합니다. 로 문구 변경" — 합니다체, 마침표
+  forecastNoSave: (cheaper: boolean) => (cheaper ? "현재가가 예상 세일가보다 저렴합니다." : "현재가와 예상 세일가가 동일합니다."),
   /** 히어로의 게시판 링크(game-detail/posts-link) */
   postsLink: (n: number) => `이 게임 리뷰와 공략 ${n.toLocaleString("ko-KR")}개 보기`,
   postsFirst: "이 게임 첫 리뷰 쓰기",
