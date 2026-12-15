@@ -1,21 +1,3 @@
-// 슈퍼루키 뼈대 — 제목과 설명, 인디 카드 격자(인디 목록과 같은 1~4열), 맨 아래 뽑는 기준 각주.
-// 카드 제목 앞 "N일 전 등록" 딱지는 카드 한 줄 안이라 높이를 바꾸지 않는다.
-import { IndieCardSkeleton } from "@/components/indie/indie-card-skeleton";
-import { SkeletonPage } from "@/components/ui/skeleton";
-import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
-import { HOME_GRID_CLASS } from "@/lib/games/grid";
-
-const SKELETON_CARDS = 8; // 4열 두 줄 — 실물은 최대 12장이지만 첫 화면만 채우면 된다
-
-export default function RookiesLoading() {
-  return (
-    <SkeletonPage gap={22}>
-      <ScreenIntroSkeleton />
-      <div className={HOME_GRID_CLASS}>
-        {Array.from({ length: SKELETON_CARDS }).map((_, i) => (
-          <IndieCardSkeleton key={i} />
-        ))}
-      </div>
-    </SkeletonPage>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

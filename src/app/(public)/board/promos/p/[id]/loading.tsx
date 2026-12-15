@@ -1,6 +1,3 @@
-// 게시판 글 상세 뼈대 — 글 상세 공통 틀(post-detail): 좁은 폭, 글 판(말머리, 제목, 작성자 줄, 본문, 좋아요 알약), 댓글 판, 이전/다음 글 줄.
-import { PostDetailSkeleton } from "@/components/community/skeleton";
-
-export default function Loading() {
-  return <PostDetailSkeleton />;
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

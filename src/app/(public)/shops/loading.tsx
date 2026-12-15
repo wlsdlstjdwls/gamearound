@@ -1,27 +1,3 @@
-// 매장 찾기 뼈대 — 제목 행 오른쪽 검색칸, 그 아래 흰 카드 격자(좁은 화면 한 줄, sm 둘, lg 셋).
-// 매장 카드는 이름 한 줄 + 주소, 전화 한 줄이라 게임 카드 격자를 빌리면 높이가 세 배로 튄다 — 본문과 같은 낮은 카드다.
-import { Bone, SkeletonPage } from "@/components/ui/skeleton";
-
-const SKELETON_CARDS = 6; // 1, 2, 3열에서 모두 나눠떨어진다
-
-export default function ShopsLoading() {
-  return (
-    <SkeletonPage gap={26}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <Bone className="h-[30px] w-32 sm:h-[37px]" />
-        <div className="flex flex-1 gap-2 sm:flex-none">
-          <Bone className="h-10 flex-1 rounded-xl sm:w-[220px] sm:flex-none" />
-          <Bone className="h-10 w-16 rounded-[9px]" />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: SKELETON_CARDS }).map((_, i) => (
-          <div key={i} className="card-panel flex flex-col gap-2 px-5 py-4">
-            <Bone className="h-[19px] w-2/5" />
-            <Bone className="h-3.5 w-4/5" />
-          </div>
-        ))}
-      </div>
-    </SkeletonPage>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

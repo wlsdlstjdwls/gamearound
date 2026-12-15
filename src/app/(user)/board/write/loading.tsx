@@ -1,8 +1,3 @@
-// 게시판 글쓰기 뼈대 — 글쓰기 폼(post-form)이 처음 열리는 모양: 카테고리 셋(리뷰 기본)이라 스포 고르기와 관련 게임 칸이 같이 서고,
-// 아래 판에 제목, 본문 에디터, 첨부, 맨 아래 등록 띠.
-import { PostFormSkeleton } from "@/components/community/skeleton";
-import { BOARD_CATEGORIES } from "@/lib/community/constants";
-
-export default function Loading() {
-  return <PostFormSkeleton categories={BOARD_CATEGORIES.length} review />;
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

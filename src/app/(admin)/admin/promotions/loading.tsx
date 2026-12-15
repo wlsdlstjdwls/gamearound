@@ -1,14 +1,3 @@
-// 광고노출관리 뼈대 — 머리, 조회조건 띠, 왼쪽 그리드와 처리 띠, 오른쪽 상세 판. 실물 목록 폭(720px)과 맞춘다.
-import { SkeletonBody } from "@/components/ui/skeleton";
-import { AdminHeadSkeleton, MasterDetailSkeleton } from "@/components/admin/skeletons";
-
-const ROWS = 5; // 자리 둘의 칸 수(3, 2)를 합친 만큼이 평소 걸린 광고 수다
-
-export default function AdminPromotionsLoading() {
-  return (
-    <SkeletonBody>
-      <AdminHeadSkeleton width="w-32" />
-      <MasterDetailSkeleton listWidth="720px" rows={ROWS} />
-    </SkeletonBody>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

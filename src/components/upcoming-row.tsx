@@ -13,10 +13,9 @@ import { Clamp } from "@/components/ui/tooltip";
 import { WEEKDAY_LABEL } from "@/lib/format";
 import { UPCOMING_MESSAGES as M } from "@/lib/games/messages";
 import { DEVICE_LABEL, devicesOf } from "@/lib/platform";
-import { Bone } from "@/components/ui/skeleton";
 import type { GameSummary } from "@/server/services/games";
 
-/** 줄 껍데기 — 뼈대(UpcomingRowSkeleton)가 같은 값을 써야 본문이 올 때 줄 높이가 바뀌지 않는다 */
+/** 줄 껍데기 */
 const ROW_SHELL = "group relative grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 rounded-[var(--radius-md)] bg-surface p-3 shadow-hair transition-shadow hover:shadow-2 sm:flex sm:gap-4 sm:p-3.5";
 /** 그림 칸(좁은 88, 넓은 132 폭, 스토어 가로 커버 비율) */
 const ROW_COVER = "relative aspect-[460/215] w-[88px] shrink-0 overflow-hidden rounded-[var(--radius-inset)] bg-surface-3 shadow-hair sm:w-[132px]";
@@ -105,57 +104,6 @@ export function UpcomingRow({ entry, subtitle, showDate = true }: { entry: RowEn
       <div className="col-start-2 flex items-center justify-end gap-2 sm:contents">
         <WishHeart slug={entry.game.slug} title={title} variant="release" className="relative z-10 shrink-0" />
       </div>
-    </div>
-  );
-}
-
-/**
- * 줄 뼈대 — 껍데기, 날짜 칸, 그림 칸, 제목 두 줄 자리, 출시 알림 단추 자리를 실물(위 UpcomingRow)과 같은 격자로 세운다.
- * 2026-11-11 전에는 출시 예정의 월별 목록 뼈대가 카드 격자(한 줄에 2~4장)라, 줄 목록(한 줄에 하나)이 올 때 화면이 통째로 바뀌었다(사용자)
- */
-export function UpcomingRowSkeleton() {
-  return (
-    <div className={ROW_SHELL} aria-hidden>
-      <div className="flex shrink-0 flex-col items-center gap-1 sm:w-14">
-        <Bone className="h-6 w-7 sm:h-7" />
-        <Bone className="h-3 w-10" />
-      </div>
-      <div className="flex min-w-0 items-center gap-3 sm:flex-1 sm:gap-4">
-        <span className={`${ROW_COVER} skeleton`} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Bone className="h-[18px] w-3/5 sm:h-5" />
-          {/* 좁은 화면은 제목 칸이 좁아 이름이 두 줄로 접히는 줄이 많다(실물 142 | 123px) — 둘째 줄 자리를 둔다 */}
-          <Bone className="h-[18px] w-2/5 sm:hidden" />
-          <Bone className="h-3.5 w-2/5" />
-        </div>
-      </div>
-      <div className="col-start-2 flex items-center justify-end sm:contents">
-        <Bone className="h-11 w-[104px] shrink-0 rounded-full sm:h-9 sm:w-[96px]" />
-      </div>
-    </div>
-  );
-}
-
-/** 날짜 묶음 안의 줄 뼈대(위 UpcomingRow showDate={false} 와 같은 껍데기). 좁은 화면은 제목이 두 줄로 접히는 줄이 많아 둘째 줄 자리를 둔다 */
-export function UpcomingCompactRowSkeleton() {
-  return (
-    <div className={COMPACT_SHELL} aria-hidden>
-      <span className={`${COMPACT_COVER} skeleton`} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Bone className="h-[18px] w-3/5 sm:h-5" />
-        <Bone className="h-[18px] w-2/5 sm:hidden" />
-        <Bone className="h-3.5 w-2/5" />
-      </div>
-      <Bone className="h-8 w-[84px] shrink-0 rounded-full" />
-    </div>
-  );
-}
-
-/** 줄 뼈대 여럿 — 실물 목록(ul.flex-col.gap-2.5)과 같은 간격. compact 는 날짜 묶음 안의 줄이다 */
-export function UpcomingRowsSkeleton({ rows, compact = false }: { rows: number; compact?: boolean }) {
-  return (
-    <div className={compact ? "flex flex-col gap-2" : "flex flex-col gap-2.5"} aria-busy="true">
-      {Array.from({ length: rows }).map((_, i) => (compact ? <UpcomingCompactRowSkeleton key={i} /> : <UpcomingRowSkeleton key={i} />))}
     </div>
   );
 }

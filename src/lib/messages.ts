@@ -35,9 +35,9 @@ export const OFFLINE_MESSAGES = {
   back: "다시 연결됐어요",
 } as const;
 
-/** 스켈레톤(loading.tsx)이 낭독기에 알리는 말. 화면마다 따로 두지 않는다 — 기다리는 일은 어디서나 같다 */
+/** 불러오는 중 표시(components/ui/loader)의 문구. 2026-12-14 사용자가 정한 글 그대로다 — 다른 문구의 "-해요" 체와 다르다 */
 export const LOADING_MESSAGES = {
-  label: "불러오는 중이에요",
+  label: "불러오는 중입니다.",
 } as const;
 
 /**

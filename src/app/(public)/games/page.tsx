@@ -22,7 +22,6 @@ import { GameFilterBar } from "@/components/game-filters/bar";
 import { ActiveFilters } from "@/components/game-filters/active";
 import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import { FilterStateProvider, PendingResults } from "@/components/game-filters/optimistic";
-import { PendingBar } from "@/components/ui/nav-pending";
 import { Pagination } from "@/components/pagination";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
@@ -36,9 +35,10 @@ import { withListRobots } from "@/lib/seo/constants";
 import { readGamesQuery } from "@/lib/games/read-query";
 import { hasExplicitListFilter } from "@/lib/onboarding/query";
 import { getMyListPreset } from "@/server/services/profiles";
-import { GAMES_PAGE_SIZE, getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
+import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
-import { FilterBarSkeleton, GamesGridSkeleton, ResultCountSkeleton } from "./skeletons";
+import { FilterBarHold } from "./skeletons";
+import { PageLoader } from "@/components/ui/loader";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -186,14 +186,14 @@ export default async function GamesPage({ searchParams }: Props) {
           왼쪽 진열대 메뉴는 걷었다(2026-11-16 같은 날 사용자 "필요없다") — 위 막대 하나가 거르는 자리다 */}
       <FilterStateProvider filter={query}>
         {/* 막대에는 키를 주지 않는다 — 다시 세우면 고른 값이 뼈대로 한 번 사라졌다 돌아온다 */}
-        <Suspense fallback={<FilterBarSkeleton />}>
+        <Suspense fallback={<FilterBarHold />}>
           <FilterBar filter={query} personal={personal} />
         </Suspense>
         <ActiveFilters filter={query} variant="strip" shownElsewhere />
 
         <PendingResults className="flex min-w-0 flex-col gap-6">
-          {/* 뼈대가 떠 있는 동안에도 로딩 띠를 세운다. 전환은 새 화면이 커밋되는 순간 끝나서 그 뒤로는 PendingResults 의 띠가 꺼진다 */}
-          <Suspense key={boundaryKey} fallback={<><PendingBar on /><ResultCountSkeleton /><GamesGridSkeleton cards={GAMES_PAGE_SIZE} gridClass={HOME_GRID_CLASS} /></>}>
+          {/* 결과 자리는 돌아가는 동그라미 하나로 기다린다(components/ui/loader, 2026-12-15 회색 뼈대를 걷었다) */}
+          <Suspense key={boundaryKey} fallback={<PageLoader className="min-h-[40vh]" />}>
             <Results filter={filter} />
           </Suspense>
         </PendingResults>

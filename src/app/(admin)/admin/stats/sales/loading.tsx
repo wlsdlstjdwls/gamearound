@@ -1,12 +1,3 @@
-// 통계 화면 뼈대 — 머리, 조회 띠, 숫자 칸, 그래프 판(admin-nav-speed).
-import { SkeletonBody } from "@/components/ui/skeleton";
-import { AdminHeadSkeleton, StatsSkeleton } from "@/components/admin/skeletons";
-
-export default function AdminStatsSalesLoading() {
-  return (
-    <SkeletonBody>
-      <AdminHeadSkeleton width="w-28" />
-      <StatsSkeleton />
-    </SkeletonBody>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

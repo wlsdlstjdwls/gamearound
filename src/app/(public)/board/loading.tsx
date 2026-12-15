@@ -1,7 +1,3 @@
-// 게시판 홈 뼈대 — 머리와 글쓰기 단추, 게시판 고르기 카드 셋(리뷰, 공략, 홍보), 왼쪽 급상승 + 댓글 기다리는 글, 오른쪽 새 홍보 패널(360).
-import { CommunityHomeSkeleton } from "@/components/community/home-skeleton";
-import { BOARD_CATEGORIES } from "@/lib/community/constants";
-
-export default function Loading() {
-  return <CommunityHomeSkeleton boards={BOARD_CATEGORIES.length} side="lg:grid-cols-[minmax(0,1fr)_360px]" actions={1} />;
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

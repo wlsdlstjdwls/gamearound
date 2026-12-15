@@ -1,21 +1,3 @@
-// 내 게임 통계 뼈대 — 제목, 집계 다섯 칸, 게임마다 판 하나.
-import { Bone, PageHeadSkeleton, SkeletonPage } from "@/components/ui/skeleton";
-
-const SKELETON_CARDS = 2; // 한 사람이 올리는 글은 몇 개 안 된다(INDIE_POSTS_PER_USER_MAX)
-const TILE_COUNT = 5; // 조회, 플레이하기, 찜, 댓글, 소식 받는 사람
-
-export default function IndieStatsLoading() {
-  return (
-    <SkeletonPage gap={20}>
-      <PageHeadSkeleton width="w-40" />
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3.5">
-        {Array.from({ length: TILE_COUNT }, (_, i) => (
-          <Bone key={i} className="h-[76px] rounded-[var(--radius-md)]" />
-        ))}
-      </div>
-      {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-        <Bone key={i} className="h-36 rounded-[var(--radius-panel)]" />
-      ))}
-    </SkeletonPage>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

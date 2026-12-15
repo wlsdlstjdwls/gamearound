@@ -18,7 +18,7 @@ import { DbUnavailable } from "@/components/db-unavailable";
 import { Pagination } from "@/components/pagination";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead, PageLead } from "@/components/ui/page";
-import { Bone } from "@/components/ui/skeleton";
+import { PageLoader, Spinner } from "@/components/ui/loader";
 import { cn } from "@/lib/cn";
 import { CATEGORY_LABEL, CATEGORY_LIST_PATH, isLoungeCategory, POPULAR_PERIOD_LABEL, POSTS_PAGE_SIZE, writePath } from "@/lib/community/constants";
 import { BOARD_PAGE_COPY, COMMUNITY_MESSAGES as M } from "@/lib/community/messages";
@@ -163,7 +163,7 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
           )}
         >
           <p className="hidden px-3 pb-1.5 pt-2 text-[11.5px] font-bold tracking-[0.06em] text-dim lg:block">{M.boardSideLabel}</p>
-          <Hold on={!menuScreen} fallback={<Bone className="h-10 w-full" />}>
+          <Hold on={!menuScreen} fallback={<div aria-busy="true" className="flex h-10 items-center justify-center"><Spinner /></div>}>
             <SideMenu family={family} allPath={allPath} current={base} />
           </Hold>
           <div className={cn(menuScreen && "max-sm:hidden")}>{sideFoot ?? <BoardGuide label={G.open} variant="menu" lounge={false} />}</div>
@@ -196,7 +196,7 @@ export function PostBoard({ title, categories, family, allPath, base, query, sid
                 </span>
               }
             />
-            <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<Bone className="h-[480px] w-full" />}>
+            <Hold on={!menuScreen} holdKey={JSON.stringify(query)} fallback={<PageLoader className="min-h-[480px]" />}>
               <Results categories={categories} base={base} query={query} pinned={pinned} />
             </Hold>
           </section>

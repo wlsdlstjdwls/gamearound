@@ -26,7 +26,7 @@ import { cn } from "@/lib/cn";
 import type { GameSummary } from "@/server/services/games";
 
 /**
- * 카드 껍데기. 뼈대(game-card-skeleton 의 GameListCardSkeleton)가 같은 값을 써야 본문이 올 때 격자가 밀리지 않는다.
+ * 카드 껍데기.
  *
  * **좁은 화면(sm 미만)은 두 칸 격자다**(2026-11-02 모바일 점검). 목업의 3단(이름 | 장르 | 값, 칸막이 둘)을 한 열에 그대로 쌓으면
  * 카드 한 장이 200px 남짓이라 390 화면에 3.5장만 들어왔다. 좁은 화면에서는 그림을 왼쪽 칸에 세우고 이름, 기기, 장르, 값을

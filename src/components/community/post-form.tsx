@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { PageHead } from "@/components/ui/page";
 import { RequiredMark } from "@/components/ui/required-mark";
 import { FormSelect } from "@/components/ui/select";
-import { Bone } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/loader";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -41,7 +41,12 @@ import type { PostCategory } from "@/server/db/schema";
 // 에디터(tiptap)는 글쓰기에서만 쓰는 큰 덩어리라 따로 받는다. 서버 렌더는 하지 않는다(브라우저 선택 영역에 기대는 부품)
 const RichEditor = dynamic(() => import("@/components/community/rich-editor").then((m) => m.RichEditor), {
   ssr: false,
-  loading: () => <Bone className="h-[380px] w-full rounded-xl" />,
+  // 에디터 자리 높이를 지키며 동그라미만 둔다(components/ui/loader) — 칸 하나 크기라 문구는 없다
+  loading: () => (
+    <div aria-busy="true" className="flex h-[380px] w-full items-center justify-center rounded-xl bg-surface-2">
+      <Spinner />
+    </div>
+  ),
 });
 
 type Errors = Partial<Record<"category" | "title" | "body" | "spoiler" | "promoType" | "link" | "gameSlug" | "indieSlug" | "form", string>>;

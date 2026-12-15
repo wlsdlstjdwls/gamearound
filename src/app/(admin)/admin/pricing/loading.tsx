@@ -1,12 +1,3 @@
-// 구독상품 뼈대 — 머리와 설정 판. 관리자 메뉴 이동이 서버 응답을 기다리며 멈춰 보이지 않게 한다(admin-nav-speed).
-import { SkeletonBody } from "@/components/ui/skeleton";
-import { AdminHeadSkeleton, ModerationRowsSkeleton } from "@/components/admin/skeletons";
-
-export default function AdminPricingLoading() {
-  return (
-    <SkeletonBody className="gap-5">
-      <AdminHeadSkeleton width="w-28" />
-      <ModerationRowsSkeleton rows={1} metaLines={3} />
-    </SkeletonBody>
-  );
-}
+// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
+// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
+export { PageLoader as default } from "@/components/ui/loader";

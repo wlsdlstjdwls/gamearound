@@ -2381,3 +2381,23 @@ body:has([data-fame-page="3"]) { --bg: var(--medal-3-tint); background: var(--me
   .ladder-chev > li:last-child { padding-right: 20px; border-radius: 0 var(--radius-md) var(--radius-md) 0;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--chev) 50%); }
 }
+
+/* 불러오는 중 표시(components/ui/loader) — 2026-12-14 사용자 확정 "돌아가는 동그라미": 연한 회색 고리 위로 검은 부분이 돈다.
+   기본 30px, 테두리 3px. 색은 시안 그대로 박는다 — 테마 토큰(--line, --ink)을 따르면 시안과 다른 회색, 먹색이 된다.
+   스켈레톤과 진행 막대는 쓰지 않는다(같은 날 사용자 "앞으로 로딩할 때는 해당 로딩바 사용") */
+:root {
+  --loader-track: #eeece8;
+  --loader-ink: #151515;
+  --loader-size: 30px;
+  --loader-border: 3px;
+  /* 한 바퀴 시간. 느리면 멈춘 듯 보이고(2026-12-15 사용자 "멈춘 것처럼 보여"), 빠르면 재촉하는 느낌이다 */
+  --duration-loader: 0.8s;
+}
+.loader-ring {
+  width: var(--loader-size);
+  height: var(--loader-size);
+  border-radius: 9999px;
+  border: var(--loader-border) solid var(--loader-track);
+  border-top-color: var(--loader-ink);
+  animation: spin var(--duration-loader) linear infinite;
+}
