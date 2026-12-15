@@ -34,6 +34,7 @@ import { PlaytestApply } from "@/components/indie/playtest-apply";
 import { PLAYTEST_MESSAGES } from "@/lib/indie/playtest-messages";
 import { addIndieCommentAction, deleteIndieCommentAction, updateIndieCommentAction } from "@/app/(public)/indie/actions";
 import { primaryPlayLink } from "@/lib/indie/promo";
+import { INDIE_PROMO_MESSAGES as PM } from "@/lib/indie/promo-messages";
 import { IndieReportButton } from "@/components/indie/report-button";
 import { FadeImage } from "@/components/ui/fade-image";
 import { Page, SectionHead } from "@/components/ui/page";
@@ -206,7 +207,7 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
 
           {stores.length > 0 && (
             <section aria-labelledby="indie-buy" className={BODY_SEGMENT}>
-              <SectionHead id="indie-buy" title={M.buyTitle} />
+              <SectionHead id="indie-buy" title={M.buyTitle} note={PM.priceAtStore} />
               <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {stores.map((st) => (
                   <li key={st.platform}>
