@@ -36,7 +36,8 @@ import {
   type IndiePlatform,
 } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M, INDIE_GENRE_LABEL, INDIE_PLATFORM_LABEL } from "@/lib/indie/messages";
-import { INDIE_STAGES } from "@/lib/indie/constants";
+import { INDIE_STAGES, type IndiePriceModel } from "@/lib/indie/constants";
+import { PriceChips } from "@/components/indie/price-chips";
 import type { IndieDetailDto } from "@/lib/indie/dto";
 import { FormChipRow } from "@/components/indie/form-chip-row";
 import { IndieLinkFields } from "@/components/indie/link-fields";
@@ -90,6 +91,8 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
   const seed = outer?.seed ?? null;
   // 지금 고른 개발 단계 — 등록 화면은 1단계 판(outer), 고치기 화면은 이 폼의 칩
   const currentStage = outer?.stage ?? stage;
+  // 가격 방식(선택). 빈 값이 "적지 않음" 이다 — 상세에 가격 줄이 서지 않는다
+  const [price, setPrice] = useState<IndiePriceModel | "">(post?.priceModel ?? "");
   const [genres, setGenres] = useState<Set<string>>(new Set(post?.genres ?? []));
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState<string | null>(null);
@@ -225,6 +228,9 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
         ) : (
           <TextField name="releaseNote" label={M.releaseNoteLabel} placeholder={M.releaseNotePlaceholder} defaultValue={post?.releaseNote ?? ""} maxLength={INDIE_RELEASE_NOTE_MAX} wrapperClassName="sm:max-w-[50%]" />
         )}
+        <FormChipRow label={M.priceLabel} note={M.priceHint}>
+          <PriceChips value={price} onChange={setPrice} />
+        </FormChipRow>
       </FormStep>
 
       <FormStep n={2} title={M.stepIntro}>

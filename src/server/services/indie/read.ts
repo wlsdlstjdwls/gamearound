@@ -13,7 +13,7 @@ import { getDb } from "@/server/db/client";
 import { containsPattern } from "@/lib/like-pattern";
 import { games, indiePostImages, indiePosts, type IndieStage } from "@/server/db/schema";
 import { displayTitle } from "@/server/services/games";
-import { INDIE_HOME_LIMIT, INDIE_HOME_MIN, INDIE_PAGE_SIZE, type IndiePlatform } from "@/lib/indie/constants";
+import { asIndiePriceModel, INDIE_HOME_LIMIT, INDIE_HOME_MIN, INDIE_PAGE_SIZE, type IndiePlatform } from "@/lib/indie/constants";
 import type { IndieCardDto, IndieDetailDto, IndieGameSectionDto, IndieImageDto, IndieMineRowDto } from "@/lib/indie/dto";
 import type { IndieSearchScope } from "@/lib/indie/query";
 
@@ -181,6 +181,7 @@ export const getIndiePostBySlug = cache(async (slug: string): Promise<IndieDetai
     platforms: p.platforms as IndiePlatform[],
     genres: p.genres,
     releaseNote: p.releaseNote,
+    priceModel: asIndiePriceModel(p.priceModel),
     links: p.links,
     youtubeId: p.youtubeId,
     images,

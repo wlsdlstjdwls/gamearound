@@ -3,7 +3,7 @@
 // 왜 서비스 파일이 아니라 여기인가: 폼과 그림 칸은 클라이언트 컴포넌트다. 서비스는 `server-only` 라
 // 타입만 가져가려 해도 그 경로를 가리키게 된다(lib/shops/game-option 과 같은 이유).
 import type { IndieLink, IndiePostStatus, IndieReview, IndieStage } from "@/server/db/schema";
-import type { IndiePlatform } from "./constants";
+import type { IndiePlatform, IndiePriceModel } from "./constants";
 
 export type IndieImageDto = { id: string; url: string; width: number; height: number };
 
@@ -41,6 +41,7 @@ export type IndieDetailDto = {
   platforms: IndiePlatform[];
   genres: string[];
   releaseNote: string | null;
+  priceModel: IndiePriceModel | null;
   links: IndieLink[];
   youtubeId: string | null;
   images: IndieImageDto[];

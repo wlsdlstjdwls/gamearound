@@ -66,6 +66,13 @@ describe("indiePostSchema", () => {
     expect(r.platforms).toEqual(["pc", "switch"]);
   });
 
+  it("가격 방식은 선택 칸이다 — 비우거나 빼면 null, 아는 값만 받는다", () => {
+    expect(indiePostSchema.parse(base).priceModel).toBeNull();
+    expect(indiePostSchema.parse({ ...base, priceModel: "" }).priceModel).toBeNull();
+    expect(indiePostSchema.parse({ ...base, priceModel: "paid_demo" }).priceModel).toBe("paid_demo");
+    expect(indiePostSchema.safeParse({ ...base, priceModel: "subscription" }).success).toBe(false);
+  });
+
   it("유튜브 주소는 ID 로 바꾸고, 못 읽으면 막는다", () => {
     expect(indiePostSchema.parse({ ...base, youtube: `https://youtu.be/${VID}` }).youtube).toBe(VID);
     expect(indiePostSchema.safeParse({ ...base, youtube: "https://vimeo.com/1" }).success).toBe(false);

@@ -13,6 +13,7 @@ import {
   INDIE_LINK_KINDS,
   INDIE_LINK_MAX,
   INDIE_PLATFORMS,
+  INDIE_PRICE_MODELS,
   INDIE_RELEASE_NOTE_MAX,
   INDIE_REPORT_REASON_MAX,
   INDIE_STAGES,
@@ -83,6 +84,11 @@ export const indiePostSchema = z.object({
     .trim()
     .max(INDIE_RELEASE_NOTE_MAX, M.releaseNoteTooLong(INDIE_RELEASE_NOTE_MAX))
     .transform((s) => s || null),
+  /** 가격 방식. 고르지 않으면(빈 값) null — 선택 칸이다(INDIE_PRICE_MODELS 주석) */
+  priceModel: z
+    .union([z.enum(INDIE_PRICE_MODELS), z.literal("")])
+    .optional()
+    .transform((v) => v || null),
   /** 빈칸이면 영상 없음. 적었는데 못 읽으면 막는다 — 조용히 버리면 "왜 영상이 안 뜨지" 가 된다 */
   youtube: z
     .string()

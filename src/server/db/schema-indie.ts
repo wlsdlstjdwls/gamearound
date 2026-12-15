@@ -56,6 +56,8 @@ export const indiePosts = pgTable("indie_posts", {
   genres: text("genres").array().default([]).notNull(),
   /** "2027년 상반기" 처럼 사람이 적는 말. 날짜로 받으면 미정인 게임이 거짓 날짜를 적는다 */
   releaseNote: text("release_note"),
+  /** 가격 방식(lib/indie/constants 의 INDIE_PRICE_MODELS). 선택 칸이라 null 이면 적지 않은 것이다. 금액은 받지 않는다(상수 주석) */
+  priceModel: text("price_model"),
   /** 개발자, 팀 이름. 가입 닉네임과 다를 수 있다 */
   developerName: text("developer_name").notNull(),
   links: jsonb("links").$type<IndieLink[]>().default([]).notNull(),

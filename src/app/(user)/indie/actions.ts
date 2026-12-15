@@ -82,6 +82,7 @@ function readForm(formData: FormData) {
     genres: formData.getAll("genres").map(String),
     storeLinks,
     releaseNote: text("releaseNote"),
+    priceModel: text("priceModel"),
     youtube: text("youtube"),
     links,
     gameId: text("gameId") || null,

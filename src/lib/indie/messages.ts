@@ -1,6 +1,6 @@
 // 인디 홍보 축의 사용자 문구 한 곳 — AGENTS §2. 문체는 "-해요"(AGENTS §6).
 import type { IndieStage } from "@/server/db/schema";
-import { storeLinkPlatform, type IndieGenre, type IndieLinkKind, type IndiePlatform } from "./constants";
+import { storeLinkPlatform, type IndieGenre, type IndieLinkKind, type IndiePlatform, type IndiePriceModel } from "./constants";
 import type { IndieSearchScope } from "./query";
 
 /**
@@ -32,6 +32,14 @@ export const INDIE_PLATFORM_LABEL: Record<IndiePlatform, string> = {
 };
 
 /** 카탈로그에도 있는 장르는 카탈로그 이름과 글자까지 같아야 한다 — 스토어 불러오기가 이름으로 맞춘다(lib/indie/genre-match) */
+/** 가격 방식 이름(lib/indie/constants 의 INDIE_PRICE_MODELS). 등록 칩과 상세 정보 줄이 같이 쓴다 */
+export const INDIE_PRICE_LABEL: Record<IndiePriceModel, string> = {
+  free: "무료",
+  free_iap: "무료(인앱 결제 있음)",
+  paid: "유료",
+  paid_demo: "유료(무료 체험판 있음)",
+};
+
 export const INDIE_GENRE_LABEL: Record<IndieGenre, string> = {
   action: "액션",
   adventure: "어드벤처",
@@ -120,6 +128,7 @@ export const INDIE_MESSAGES = {
   by: "제작자",
   platforms: "플랫폼",
   release: "출시",
+  price: "가격",
   links: "바로 가기",
   newWindow: "(새 창에서 열림)",
   trailer: "영상",
@@ -188,6 +197,10 @@ export const INDIE_FORM_MESSAGES = {
   stageLabel: "개발 단계",
   platformsLabel: "플랫폼",
   releaseNoteLabel: "출시 예정",
+  priceLabel: "가격",
+  priceHint: "선택",
+  /** 가격 칩의 "고르지 않음" — 적지 않으면 상세에 가격 줄이 서지 않는다 */
+  priceNone: "적지 않음",
   releaseNotePlaceholder: "예: 2027년 상반기",
   bodyLabel: "소개",
   bodyPlaceholder: "어떤 게임인지, 무엇이 재미있는지, 지금 어디까지 만들었는지 적어 주세요.",

@@ -71,6 +71,7 @@ export async function createIndiePost(userId: string, input: IndiePostInput, own
       platforms: input.platforms,
       genres: input.genres,
       releaseNote: input.releaseNote,
+      priceModel: input.priceModel,
       links: linksOf(input),
       youtubeId: input.youtube,
       ...createdBy("user", userId),
@@ -99,6 +100,7 @@ export async function updateIndiePost(postId: string, actor: IndieActor, input: 
       platforms: input.platforms,
       genres: input.genres,
       releaseNote: input.releaseNote,
+      priceModel: input.priceModel,
       links: linksOf(input),
       youtubeId: input.youtube,
       // 반려된 글을 고쳐 내면 재신청이다 — 다시 승인 대기로 돌아가고 옛 사유는 지운다(기획서 7.1, 2026-10-26 사용자 결정)

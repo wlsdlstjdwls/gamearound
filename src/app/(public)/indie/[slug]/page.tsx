@@ -38,7 +38,7 @@ import { IndieStoreButtons } from "@/components/indie/store-buttons";
 import { FadeImage } from "@/components/ui/fade-image";
 import { Page, SectionHead } from "@/components/ui/page";
 import { formatDotDate } from "@/lib/format";
-import { genreLabels, INDIE_MESSAGES as M, INDIE_PLATFORM_LABEL, INDIE_REVIEW_MESSAGES as RV } from "@/lib/indie/messages";
+import { genreLabels, INDIE_MESSAGES as M, INDIE_PLATFORM_LABEL, INDIE_PRICE_LABEL, INDIE_REVIEW_MESSAGES as RV } from "@/lib/indie/messages";
 import { storeLinkPlatform } from "@/lib/indie/constants";
 import { INDIE_FROM_PARAM, parseIndieFrom, type IndieFrom } from "@/lib/indie/query";
 import { classifyTraffic } from "@/lib/indie/traffic";
@@ -119,6 +119,8 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
     { label: M.platforms, value: post.platforms.map((p) => INDIE_PLATFORM_LABEL[p]).join(", ") },
     { label: M.genres, value: genreLabels(post.genres).join(", ") || null },
     { label: M.release, value: post.releaseNote },
+    // 가격 방식(등록 때 고르는 선택 칸). 적지 않았으면 줄째 빠진다(2026-12-15 사용자 "무료인지 유료인지 몰라")
+    { label: M.price, value: post.priceModel ? INDIE_PRICE_LABEL[post.priceModel] : null },
     { label: M.posted, value: formatDotDate(post.createdAt), nowrap: true },
   ].filter((m) => Boolean(m.value));
 

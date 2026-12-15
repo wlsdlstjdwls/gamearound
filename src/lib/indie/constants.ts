@@ -10,6 +10,19 @@ export const NEXT_ACTION_IMAGES_MIN = 3;
 export const INDIE_STAGES = ["in_development", "demo", "released"] as const;
 
 /**
+ * 가격 방식(선택 칸, 2026-12-15 사용자 "인디게임 등록할 때 무료인지 체험판인지 등 입력 받으면 안되나, 선택사항으로").
+ * 금액은 받지 않는다 — 스토어마다, 할인마다 달라 적어 둔 값이 곧 틀린 값이 된다. 무료인지, 돈을 내는지, 먼저 해 볼 수 있는지만 말한다.
+ * DB 는 글자 열(indie_posts.price_model)이고 null 이면 "적지 않음" 이다 — 화면은 그때 아무것도 세우지 않는다
+ */
+export const INDIE_PRICE_MODELS = ["free", "free_iap", "paid", "paid_demo"] as const;
+export type IndiePriceModel = (typeof INDIE_PRICE_MODELS)[number];
+
+/** DB 글자 열을 가격 방식으로 읽는다. 모르는 값(지운 방식 등)은 적지 않은 것으로 접는다 */
+export function asIndiePriceModel(v: string | null): IndiePriceModel | null {
+  return v && (INDIE_PRICE_MODELS as readonly string[]).includes(v) ? (v as IndiePriceModel) : null;
+}
+
+/**
  * 플랫폼 키. games 의 platformEnum 을 안 쓰는 이유: 저쪽은 우리가 수집하는 스토어 축이라
  * 모바일, 웹이 없다. 인디 게임은 그 둘에서 나오는 일이 흔하다.
  */
