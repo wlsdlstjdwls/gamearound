@@ -34,6 +34,11 @@ export function flattenSuggest(r: SuggestResult, q: string): SuggestOption[] {
  * 두 칸이 같은 글자에 같은 박자로 답한다.
  */
 export function useSuggestResult(query: string): SuggestResult | null {
+  return useSuggestState(query).result;
+}
+
+/** 받은 답과 그 답이 지금 글자의 답인지(fresh). 직전 답을 들고 있는 동안은 fresh 가 false 다 */
+function useSuggestState(query: string): { result: SuggestResult | null; fresh: boolean } {
   const q = query.trim();
   const enabled = normalizeForSearch(q).length >= SUGGEST_MIN_CHARS;
   const [state, setState] = useState<{ q: string; result: SuggestResult } | null>(null);
@@ -56,18 +61,21 @@ export function useSuggestResult(query: string): SuggestResult | null {
   }, [q, enabled]);
 
   // 지금 글자에 대한 답이 올 때까지는 직전 답을 그대로 둔다 — 타자마다 목록이 비었다 찼다 하면 깜빡인다
-  return enabled && state ? state.result : null;
+  if (!enabled || !state) return { result: null, fresh: false };
+  return { result: state.result, fresh: state.q === q };
 }
 
 /** 입력값을 받아 후보를 돌려준다. 두 글자 미만이면 묻지 않고 null(목록을 닫는다) */
 export function useSuggest(query: string): { options: SuggestOption[] | null; empty: boolean } {
   const q = query.trim();
-  const r = useSuggestResult(query);
+  const { result: r, fresh } = useSuggestState(query);
   return useMemo(() => {
     if (!r) return { options: null, empty: false };
-    const empty = r.games.length + r.genres.length + r.companies.length === 0;
+    // "결과가 없어요" 는 지금 글자의 답일 때만 말한다. 직전 글자의 빈 답을 들고 있는 동안 띄우면
+    // 없다고 했다가 곧 결과가 뜨는 깜빡임이 됐다(2026-12-15 사용자). 그동안은 "전체 결과 보기" 줄만 둔다
+    const empty = fresh && r.games.length + r.genres.length + r.companies.length === 0;
     return { options: flattenSuggest(r, q), empty };
-  }, [r, q]);
+  }, [r, q, fresh]);
 }
 
 export function SuggestPanel({
