@@ -57,9 +57,9 @@ const LEAD: Record<AuthCardMode, { title: readonly [string, string]; body?: stri
  * 둘째 칸은 기기 판정이던 것을 인디로 바꿨다(2026-10-30 사용자) — 가입할 이유로는 "내 게임을 알릴 수 있다" 가 더 크다.
  * 그림은 번호 대신 뜻을 말하는 아이콘이다(같은 날 "밋밋하다")
  */
-const POINT_WISH = { text: "찜해 두면 할인이 시작될 때 바로 알려 드려요", icon: <HeartIcon size={15} /> };
-const POINT_INDIE = { text: "인디 개발자라면 내 게임을 직접 소개할 수 있어요", icon: <SproutIcon size={15} /> };
-const POINT_PRICE = { text: "스토어마다 다른 가격을 한눈에 비교해요", icon: <TagIcon size={15} /> };
+const POINT_WISH = { text: "찜해 두면 할인이 시작될 때 바로 알려 드립니다.", icon: <HeartIcon size={15} /> };
+const POINT_INDIE = { text: "인디 개발자라면 내 게임을 직접 소개할 수 있습니다.", icon: <SproutIcon size={15} /> };
+const POINT_PRICE = { text: "스토어마다 다른 가격을 한눈에 비교합니다.", icon: <TagIcon size={15} /> };
 /** 등록하러 온 사람(context indie)에게는 인디 소개가 맨 앞이다 — 그 사람이 온 이유다(2026-12-15 사용자 "맥락이 끊겨") */
 const LEAD_POINTS: Record<SignInContext, readonly { text: string; icon: ReactNode }[]> = {
   default: [POINT_WISH, POINT_INDIE, POINT_PRICE],

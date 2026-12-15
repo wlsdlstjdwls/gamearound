@@ -12,7 +12,7 @@ export const SUGGEST_MESSAGES = {
   games: "게임",
   genres: "장르",
   companies: "개발사",
-  empty: "검색 결과가 없어요",
+  empty: "검색 결과가 없습니다.",
   seeAll: (q: string) => `"${q}" 전체 결과 보기`,
   genreCount: (n: number) => `${n.toLocaleString("ko-KR")}개`,
   listLabel: "검색어 추천",
