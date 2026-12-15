@@ -128,9 +128,13 @@ export async function listIndieForHome(): Promise<IndieCardDto[]> {
   return cards.length < INDIE_HOME_MIN ? [] : cards;
 }
 
-/** 라운지 홈 "인디 게임 최근 소식"(2026-11-18) — 새로 공개된 인디 게임 몇 장. 홈 줄과 달리 적어도 그대로 세운다 */
+/**
+ * 라운지 홈 "인디 게임 최근 소식"(2026-11-18) — 새로 공개된 인디 게임 몇 장. 홈 줄과 달리 적어도 그대로 세운다.
+ * 순서는 카드가 "며칠 전" 으로 적는 날(registeredAt = 승인일, 없으면 쓴 날)이다. 쓴 날 순서로 세웠더니
+ * 46, 56, 59, 62, 43일 전처럼 날짜가 뒤섞여 보였다(2026-12-15 허브 점검)
+ */
 export async function listRecentIndie(limit: number): Promise<IndieCardDto[]> {
-  const rows = await getDb().select(cardColumns).from(indiePosts).where(isPublic).orderBy(desc(indiePosts.createdAt)).limit(limit);
+  const rows = await getDb().select(cardColumns).from(indiePosts).where(isPublic).orderBy(desc(cardColumns.registeredAt)).limit(limit);
   return toCards(rows);
 }
 

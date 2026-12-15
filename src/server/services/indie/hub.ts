@@ -24,8 +24,8 @@ export const HUB_FAME_ROWS = 5;
 export const HUB_ROOKIE_CARDS = 3;
 /** 허브의 "명예의 전당 도전 중" 줄 수 */
 export const HUB_CHALLENGER_ROWS = 4;
-/** 허브의 "새로 올라온 인디 게임" 줄 수 */
-export const HUB_RECENT_ROWS = 5;
+/** 허브의 "최근 등록된 인디 게임" 수. 순위 판이 다 빈 달에는 세 칸 카드 격자로 서서(indie/hub 화면) 3의 배수인 6이다 */
+export const HUB_RECENT_ROWS = 6;
 /** "이번 주" 의 길이(허브 전체 인디 칸의 신규 수, 승급 소식) */
 const WEEK_DAYS = 7;
 /** 승급 소식 줄 수(라운지 홈 오른쪽 칸) */

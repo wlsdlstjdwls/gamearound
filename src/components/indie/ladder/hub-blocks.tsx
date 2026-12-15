@@ -69,7 +69,7 @@ export function ChallengerRows({ items }: { items: ChallengerIndie[] }) {
 }
 
 /** 승인된 날로부터 지난 날 — 화면이 그리는 시각 기준 */
-function daysSince(iso: string, now: number): number {
+export function daysSince(iso: string, now: number): number {
   return Math.floor((now - new Date(iso).getTime()) / 86_400_000);
 }
 

@@ -1,6 +1,7 @@
 // 인디게임 허브(/indie/hub, 2026-11-30 라운지 고도화 기획안 v0.3 화면 6) — 인디 게임 메뉴의 첫 화면.
 //   현황 숫자 넷(순위 확정까지, 슈퍼루키 자리, 도전 중, 전체), 이번 달 명예의 전당 TOP 5와 지난달 1위 한 줄,
-//   슈퍼루키 세 장, 명예의 전당 도전 중 | 새로 올라온 인디 게임, 등록 권유.
+//   슈퍼루키 세 장, 명예의 전당 도전 중 | 최근 등록된 인디 게임, 등록 권유.
+// 세 순위 판이 모두 비면 한 판으로 접고 최근 등록작을 카드로 넓게 세운다(2026-12-15 사용자 "빈 섹션 3개가 화면 대부분").
 // 전에는 메뉴를 누르면 명예의 전당이 바로 열려 단계가 섞여 보였다(기획안 "현재"). 허브가 단계를 요약하고 각 하위 메뉴로 보낸다.
 // 순위, 점수는 명예의 전당, 슈퍼루키 화면과 같은 함수에서 온다(services/indie/hub 머리 주석). 로그인을 묻지 않아 짧게 캐시한다.
 import type { Metadata } from "next";
@@ -8,7 +9,7 @@ import { HeadLink, NEWS_BOX, NewsHead } from "@/components/community/news-blocks
 import { EmptyNote } from "@/components/empty-state";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { IndieCard } from "@/components/indie/indie-card";
-import { ChallengerRows, HubFameRow, HubStatTile, RecentRows } from "@/components/indie/ladder/hub-blocks";
+import { ChallengerRows, daysSince, HubFameRow, HubStatTile, RecentRows } from "@/components/indie/ladder/hub-blocks";
 import { buttonClass } from "@/components/ui/button";
 import { InvitePanel } from "@/components/ui/invite-panel";
 import { SproutIcon, TrophyIcon, ClockIcon, TrendUpIcon } from "@/components/ui/icons";
@@ -33,9 +34,23 @@ export const metadata: Metadata = { title: M.hubTitle, description: M.hubLead };
 /** 도전 중 칸의 이동 자리(같은 화면 아래 마디) */
 const CHALLENGE_ID = "hub-challenge";
 
+/** 지난달 1위 한 줄 — 순위 판이 비어도 선다 */
+function LastTop({ lastTop }: { lastTop: { card: { slug: string; title: string } } }) {
+  return (
+    <p className="text-[13px] text-mut">
+      {`${M.lastTopLead} `}
+      <Link href={indieDetailHref(lastTop.card.slug, INDIE_FROM.hallOfFame)} className="font-bold text-ink underline-offset-[3px] hover:underline">
+        {lastTop.card.title}
+      </Link>
+      {M.lastTopTail}
+    </p>
+  );
+}
+
 export default async function IndieHubPage() {
   const hub = await nullIfDbUnavailable(getIndieHub());
   const now = new Date().getTime();
+  const boardsEmpty = hub !== null && hub.ranking.length === 0 && hub.rookies.length === 0 && hub.challengers.length === 0;
   return (
     <Page gap={26}>
       <PageHead menuScreen hideTitle title={M.hubEyebrow} />
@@ -61,6 +76,34 @@ export default async function IndieHubPage() {
             <HubStatTile i={3} label={M.statTotal} value={M.statTotalValue(hub.total)} note={M.statTotalNote(hub.newThisWeek)} href={ROUTES.indie} />
           </ul>
 
+          {boardsEmpty ? (
+            // 세 판이 다 비면 한 판으로 접고, 최근 등록작을 카드로 넓게 세운다(ladder-messages 의 emptyBoards 주석)
+            <>
+              <div className={NEWS_BOX}>
+                <EmptyNote icon={<TrophyIcon size={17} />} className="m-3" title={M.emptyBoardsTitle}>
+                  {M.emptyBoardsLead}
+                </EmptyNote>
+              </div>
+              {hub.lastTop && <LastTop lastTop={hub.lastTop} />}
+              <section aria-labelledby="hub-recent-heading" className="flex min-w-0 flex-col gap-2.5">
+                <NewsHead id="hub-recent-heading" title={M.recentTitle} action={<HeadLink href={ROUTES.indie}>{M.recentAll}</HeadLink>} />
+                {hub.recent.length === 0 ? (
+                  <div className={NEWS_BOX}>
+                    <EmptyNote icon={<ClockIcon size={17} />} className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote>
+                  </div>
+                ) : (
+                  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {hub.recent.map((card, i) => (
+                      <li key={card.slug} className="enter-item" style={stagger(i)}>
+                        <IndieCard post={card} badge={<Tag tone="neutral">{M.daysAgo(daysSince(card.registeredAt, now))}</Tag>} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          ) : (
+          <>
           <section aria-labelledby="hub-fame-heading" className="flex flex-col gap-2.5">
             <NewsHead id="hub-fame-heading" title={M.fameTitle} note={M.fameNote} action={<HeadLink href={ROUTES.hallOfFame}>{M.fameAll}</HeadLink>} />
             {hub.ranking.length === 0 ? (
@@ -74,15 +117,7 @@ export default async function IndieHubPage() {
                 ))}
               </ol>
             )}
-            {hub.lastTop && (
-              <p className="text-[13px] text-mut">
-                {`${M.lastTopLead} `}
-                <Link href={indieDetailHref(hub.lastTop.card.slug, INDIE_FROM.hallOfFame)} className="font-bold text-ink underline-offset-[3px] hover:underline">
-                  {hub.lastTop.card.title}
-                </Link>
-                {M.lastTopTail}
-              </p>
-            )}
+            {hub.lastTop && <LastTop lastTop={hub.lastTop} />}
           </section>
 
           <section aria-labelledby="hub-rookie-heading" className="flex flex-col gap-2.5">
@@ -138,6 +173,8 @@ export default async function IndieHubPage() {
               <div className={cn(NEWS_BOX, "flex-1")}>{hub.recent.length === 0 ? <EmptyNote icon={<ClockIcon size={17} />} className="m-3" title={M.recentEmpty}>{M.rookieEmptyLead}</EmptyNote> : <RecentRows items={hub.recent} now={now} />}</div>
             </section>
           </div>
+          </>
+          )}
         </>
       )}
 

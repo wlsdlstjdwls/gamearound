@@ -165,10 +165,17 @@ export const LADDER_MESSAGES = {
   challengeLeft: (k: number) => `문턱까지 ${n(k)}개`,
   challengeLikes: (k: number) => `찜 ${n(k)}/${HOF_MIN_LIKES}`,
   challengePct: (pct: number) => `${pct}%`,
-  recentTitle: "새로 올라온 인디 게임",
+  // "새로 올라온" 은 걷었다(2026-12-15 사용자 "43~62일 전 등록작이라 문구랑 안 맞아") — 기간을 자르지 않고 최근 순 몇 개라 그 사실대로 쓴다
+  recentTitle: "최근 등록된 인디 게임",
   recentAll: "모든 인디 게임",
   ctaHubBody: "슈퍼루키와 명예의 전당은 돈으로 살 수 없고, 반응으로만 올라가요. 출시 전 게임도 올릴 수 있어요.",
   recentEmpty: "아직 공개된 인디 게임이 없어요.",
+  /**
+   * 명예의 전당, 슈퍼루키, 도전 중이 모두 빈 달(2026-12-15 사용자 "빈 섹션 3개가 화면 대부분이라 비어 보인다").
+   * 빈 판 셋을 세우지 않고 한 판에서 어떻게 오르는지만 말한다
+   */
+  emptyBoardsTitle: "이번 달 순위는 아직 비어 있어요",
+  emptyBoardsLead: `찜이 ${HOF_MIN_LIKES}개 모이면 명예의 전당 순위에 오르고, 승인 후 ${ROOKIE_WINDOW_DAYS}일 안의 신작은 슈퍼루키 후보가 돼요.`,
   daysAgo: (d: number) => (d <= 0 ? "오늘" : `${n(d)}일 전`),
   ctaEyebrow: "개발자이신가요?",
 
