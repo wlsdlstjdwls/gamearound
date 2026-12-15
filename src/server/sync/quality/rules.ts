@@ -20,7 +20,9 @@ export type QualityRule =
   | "game_with_parent"
   | "duplicate_title"
   | "mixed_identity"
-  | "orphan_store_row";
+  | "orphan_store_row"
+  /** Game Pass 목록과 우리 Xbox 행의 에디션 짝. 점검기가 아니라 Game Pass 수집이 쌓는다(sync/gamepass-editions) */
+  | "gamepass_edition";
 export type Verdict = "auto" | "candidate" | "notify";
 
 /** 적용할 수 있는 고침. notify 는 고침이 없다 */
@@ -33,7 +35,22 @@ export type QualityFix =
   /** 섞인 스토어 판을 떼어 낸다. toGameId 가 null 이면 title 로 새 행을 세운다 */
   | { kind: "split_store_ref"; gameId: string; source: string; externalId: string; title: string; toGameId: string | null }
   /** 확정 연결 없이 화면에 걸린 플랫폼 줄을 지운다(rules-orphan) */
-  | { kind: "drop_platform_row"; platformRowId: string; gameId: string; externalId: string };
+  | { kind: "drop_platform_row"; platformRowId: string; gameId: string; externalId: string }
+  | GamepassAliasFix;
+
+/**
+ * Game Pass 목록의 제품 ID(catalogId)를 우리 Xbox 행(storeExternalId)과 같은 게임으로 잇는다(sync/gamepass-editions).
+ * 적용한 줄 자체가 짝 기록이다 — 다음 수집부터 run-subscriptions 가 적용된 줄을 읽어 목록 ID 에 짝을 더한다
+ */
+export interface GamepassAliasFix {
+  kind: "gamepass_alias";
+  catalogId: string;
+  storeExternalId: string;
+  gamePlatformId: string;
+  gameId: string;
+  /** 판정 때 그 목록 ID 가 실린 구독 키. 적용하면 바로 이 구독들에 넣고, 다음 수집부터는 목록이 정한다 */
+  subscriptionKeys: string[];
+}
 
 export interface QualityFinding {
   rule: QualityRule;

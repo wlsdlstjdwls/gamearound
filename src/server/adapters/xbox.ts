@@ -520,8 +520,8 @@ function correlationId(): string {
   return Math.random().toString(36).slice(2, 12);
 }
 
-/** products?bigIds= 주소. ID 를 쉼표로 잇는다 */
-function productsUrl(productIds: string[], language: string): string {
+/** products?bigIds= 주소. ID 를 쉼표로 잇는다. 제품 관계 읽기(xbox-relations)도 같은 주소를 쓴다 */
+export function productsUrl(productIds: string[], language: string): string {
   const u = new URL(`${XBOX_CATALOG_URL}/products`);
   u.searchParams.set("bigIds", productIds.join(","));
   u.searchParams.set("market", XBOX_MARKET);

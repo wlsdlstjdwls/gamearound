@@ -8,7 +8,7 @@
 // 스토어가 날짜를 주기 시작하면 그 값이 맞다.
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { dataCorrections, gameAliases, gamePlatforms, games, gameSourceRefs, playtimes, type SourceName } from "@/server/db/schema";
+import { dataCorrections, gameAliases, gamePlatforms, games, gameSourceRefs, gameSubscriptions, playtimes, subscriptions, type SourceName } from "@/server/db/schema";
 import { updatedBy, type AuditSource } from "@/server/db/audit";
 import { uniqueSlug } from "../game-writer";
 import { SOURCE_PLATFORMS, SOURCE_REGION } from "../constants";
@@ -94,7 +94,35 @@ export async function applyQualityFix(db: Db, fix: QualityFix, actor: QualityAct
       return splitStoreRef(db, fix, actor, audit);
     case "drop_platform_row":
       return dropPlatformRow(db, fix);
+    case "gamepass_alias":
+      return applyGamepassAlias(db, fix);
   }
+}
+
+/**
+ * Game Pass 에디션 짝을 적용한다(sync/gamepass-editions). 짝 기록은 적용된 data_issues 줄 자체라 여기서는 포함 행만 넣는다 —
+ * 다음 수집을 기다리지 않고 화면에 바로 서게 하려는 것이다. 그 뒤로는 목록이 정한다(빠지면 이탈로 찍힌다).
+ * 판정 뒤 그 행이 다른 상품을 가리키게 됐으면 멈춘다.
+ */
+async function applyGamepassAlias(db: Db, fix: Extract<QualityFix, { kind: "gamepass_alias" }>): Promise<string[]> {
+  const [row] = await db
+    .select({ id: gamePlatforms.id })
+    .from(gamePlatforms)
+    .where(and(eq(gamePlatforms.id, fix.gamePlatformId), eq(gamePlatforms.storeExternalId, fix.storeExternalId)));
+  if (!row) throw new StaleFixError("Xbox 상품");
+  const subs = fix.subscriptionKeys.length > 0
+    ? await db.select({ id: subscriptions.id }).from(subscriptions).where(inArray(subscriptions.key, fix.subscriptionKeys))
+    : [];
+  const now = new Date();
+  for (const sub of subs) {
+    const [hit] = await db
+      .select({ id: gameSubscriptions.id, removedAt: gameSubscriptions.removedAt })
+      .from(gameSubscriptions)
+      .where(and(eq(gameSubscriptions.gamePlatformId, fix.gamePlatformId), eq(gameSubscriptions.subscriptionId, sub.id)));
+    if (!hit) await db.insert(gameSubscriptions).values({ gamePlatformId: fix.gamePlatformId, subscriptionId: sub.id, addedAt: now });
+    else if (hit.removedAt !== null) await db.update(gameSubscriptions).set({ removedAt: null, addedAt: now }).where(eq(gameSubscriptions.id, hit.id));
+  }
+  return [fix.gameId];
 }
 
 /**

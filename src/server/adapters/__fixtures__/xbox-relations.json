@@ -1,0 +1,732 @@
+{
+ "Products": [
+  {
+   "ProductId": "9N40V65R2R3R",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "프리스타일 풋볼 2 스탠다드 에디션"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NL8MF491NRZ",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NL8MF491NRZ",
+       "RelationshipType": "Extends"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9NL8MF491NRZ",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "프리스타일 풋볼 2"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NQLB766X7WD",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P1S3PSQN6MP",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N1JBH05J0VM",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N40V65R2R3R",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P33Z32FH139",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NQNFXH7CVBF",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NWNP07L5MF5",
+       "RelationshipType": "Bundle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9N1JBH05J0VM",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "프리스타일 풋볼 2 디럭스 에디션"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NL8MF491NRZ",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NL8MF491NRZ",
+       "RelationshipType": "Extends"
+      },
+      {
+       "RelatedProductId": "9NCCCQ2XZ09T",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9PB8SPFCWMZZ",
+       "RelationshipType": "Parent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9N8117TM8JL3",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "디아블로® IV - 일반판"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NQRCD3W41L3",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NQRCD3W41L3",
+       "RelationshipType": "Extends"
+      },
+      {
+       "RelatedProductId": "9NPLQJ4SR3ND",
+       "RelationshipType": "Parent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9NQRCD3W41L3",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "디아블로 IV"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9P79RT6GWXS8",
+       "RelationshipType": "SellableBy"
+      },
+      {
+       "RelatedProductId": "9PHN1TBJMHS6",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N8RTHCPR5ZC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NTVC9XDJPNL",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NFSPW7BLH9R",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P9N0VB61K3H",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PP97VC2BL8H",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N1KDPQ8BGF2",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N8117TM8JL3",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P5F369NJ9PG",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NBM4LCNNL8G",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NND8R3KJBRW",
+       "RelationshipType": "Bundle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9NND8R3KJBRW",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "디아블로® IV: 증오의 시대 컬렉션"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NQRCD3W41L3",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NQRCD3W41L3",
+       "RelationshipType": "Extends"
+      },
+      {
+       "RelatedProductId": "9NPLQJ4SR3ND",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NRCGT69B9WB",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9N8LDD6QL2W4",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NDN53WG80N0",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9N2JCS7D5V6F",
+       "RelationshipType": "Parent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "BP96WRTVD7C1",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "Mirror's Edge™"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "CFQ7TTC0K5DH",
+       "RelationshipType": "SellableBy"
+      },
+      {
+       "RelatedProductId": "CFQ7TTC0K5DH",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9NBLGGH40D9R",
+       "RelationshipType": "SellableBy"
+      },
+      {
+       "RelatedProductId": "9VWGNH0VBZRD",
+       "RelationshipType": "SellableBy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9NFZHXPSB473",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "알케론 (게임 미리 보기)"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9PF4B4MD1QZC",
+       "RelationshipType": "SellableBy"
+      },
+      {
+       "RelatedProductId": "9PF4B4MD1QZC",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9PF4B4MD1QZC",
+       "RelationshipType": "Extends"
+      },
+      {
+       "RelatedProductId": "9MX6HLSSP410",
+       "RelationshipType": "Parent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9PF4B4MD1QZC",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "알케론"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9N1FJXSWNK66",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NFZHXPSB473",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MTG03VPTHS8",
+       "RelationshipType": "Bundle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9MTG03VPTHS8",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "알케론 친구 패스"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9PF4B4MD1QZC",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "9PF4B4MD1QZC",
+       "RelationshipType": "Extends"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "BX1DTCBD1HXJ",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "War Thunder"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "BNF8L81JP61P",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "BR5WTKWVXXKH",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "BTMVX8PTF15Z",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "BTD3RN00W2C8",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P35L8P13B2L",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NXHJZDCKS6C",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NN1M1HT4L9Z",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P2TWQKMJT3D",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N541TFTJHDP",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N04HRZFK3N4",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PFL41V85C56",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PB35X7G0MPK",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PD4F78JFN7M",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MVPTS2QT3MG",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MVF3G0ZT4V0",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NBJ1XX8KGNQ",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NBZN9P98VCG",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P1GSMRMBW0W",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N650GF1LT18",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N6R02F68LWC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N4GGF411BCC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NKMQ7Z164KN",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MZWM2PRW580",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NHG7KPT3JLQ",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NQVP4HD5PQ2",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NX1GLNTP0XP",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NWPL968FG4X",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N3K2KW3T8CB",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MV0DLBNGBTL",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N3T6Z1LM5N0",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NWNR4G1RRQL",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NHFHBBWSCSB",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N33JCXNW94F",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NF15RP1Z4WS",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N7ZDN4QCMLV",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NVMB6KWHV83",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N5ZGK4BFW45",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P9BDG43B6KR",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PNXRZ0RSGD5",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NGDLSC2W857",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PLRX6V8FQB5",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NJX2BJTT04F",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PGQ10210V32",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NGHHPT7NJHX",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N31C351767Q",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PC9CDGLRKK7",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NW5V0K8QM3D",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N73B8DFRSVR",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PFBP8JK1BCS",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NZ5GFM4TCDZ",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NQ2R1CQ6BNC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NFNCVDKHVLJ",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PHP808RDDQ3",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N5R7PXKG480",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NNR6Q2XRZPC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P10N2N94T4J",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NXPQ279PKL6",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N8T0XWWNZLC",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NL2H6BHHRG5",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P04JH7XXWW6",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NP6G9SHTTN2",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NGNJ3GV6G6Z",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P8L12D335L6",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NV85B4FJ81F",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N5QWNW38SB4",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PMPCRR90RG0",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N21NQ26PDWS",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N2DPHJ6D2DW",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MXT56ZCJ4Q2",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NCN6DS4H93H",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PBC70W32T0W",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NNQ4B3JRRVG",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N53WLRWXVTV",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N158L393RJJ",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PMJH8KB7HRR",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9N671NN7KPNB",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NGSG7LPKFBW",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NJH8RMTK7LP",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P50RQCF6201",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P92MHXQ5FL1",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NR3GT1D25RD",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9MXQD6SR3XPS",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9NL35BLMDPBF",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P3BK6TMVZGP",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9P9NF3C84BSR",
+       "RelationshipType": "Bundle"
+      },
+      {
+       "RelatedProductId": "9PJR9S9HMWQH",
+       "RelationshipType": "Bundle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ProductId": "9NR3GT1D25RD",
+   "ProductKind": "Game",
+   "LocalizedProperties": [
+    {
+     "ProductTitle": "War Thunder - Be Prepared! Bundle"
+    }
+   ],
+   "MarketProperties": [
+    {
+     "RelatedProducts": [
+      {
+       "RelatedProductId": "9NC7XP2QJRSJ",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "BX1DTCBD1HXJ",
+       "RelationshipType": "Parent"
+      },
+      {
+       "RelatedProductId": "BX1DTCBD1HXJ",
+       "RelationshipType": "Extends"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

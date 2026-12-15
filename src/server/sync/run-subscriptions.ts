@@ -10,6 +10,8 @@ import { AdapterError } from "@/server/adapters/types";
 import { sleep } from "@/lib/async";
 import { SUBSCRIPTION_MIN_CATALOG_SIZE } from "./constants";
 import { recordError, type Ctx } from "./context";
+import { loadEditionAliases, refreshEditionCandidates, withEditionAliases } from "./gamepass-editions";
+import type { CatalogList } from "./gamepass-editions/match";
 
 /** 카탈로그 ID 목록을 우리 game_platforms 행으로 바꾼다. 모르는 제품은 조용히 버린다(우리가 안 다루는 게임) */
 async function resolvePlatformRows(ctx: Ctx, platform: typeof gamePlatforms.$inferSelect.platform, externalIds: string[]) {
@@ -86,16 +88,33 @@ export async function runSubscriptions(ctx: Ctx, source: SubscriptionSource): Pr
   const adapter = getSubscriptionAdapter(source);
   const rows = await ctx.db.select().from(subscriptions).where(eq(subscriptions.isActive, true));
 
+  // Game Pass 목록은 에디션 하나의 ID 만 싣는다. 같은 게임의 다른 판을 가진 우리 행은 짝으로 잇는다(sync/gamepass-editions)
+  const editions = source === "gamepass";
+  const aliases = editions ? await loadEditionAliases(ctx) : [];
+  const catalogs: CatalogList[] = [];
+  let complete = true;
+
   for (const [i, sub] of rows.entries()) {
     // 수집 키가 없는 구독은 카탈로그로 받을 길이 없다 — 게임 단건이 채우거나(PS Plus) 관리자가 넣는다
     if (!sub.catalogId) continue;
     try {
       if (i > 0) await sleep(adapter.minIntervalMs);
       const ids = await adapter.fetchCatalog(sub.catalogId);
-      await applySubscriptionCatalog(ctx, sub, ids);
+      await applySubscriptionCatalog(ctx, sub, editions ? withEditionAliases(ids, aliases) : ids);
+      catalogs.push({ key: sub.key, ids });
       ctx.processed++;
     } catch (e) {
+      complete = false;
       recordError(ctx, `subscription:${sub.key}`, e);
+    }
+  }
+
+  // 짝 후보는 목록이 다 받아진 회차에만 고친다 — 빠진 목록의 열린 후보가 "사라진 것" 으로 지워지지 않게
+  if (editions && complete && catalogs.length > 0) {
+    try {
+      await refreshEditionCandidates(ctx, catalogs, aliases);
+    } catch (e) {
+      recordError(ctx, "subscription:edition-candidates", e);
     }
   }
 }

@@ -4,7 +4,6 @@
 // 게임 단위가 아니라 카탈로그 전체 단위로 받으므로 StoreAdapter 가 아니라 SubscriptionAdapter 다.
 import { AdapterError, type SubscriptionAdapter } from "./types";
 import { createHttpClient } from "./http";
-import { withEditionAliases } from "./gamepass-aliases";
 
 export const GAMEPASS_CATALOG_URL = "https://catalog.gamepass.com/sigls/v2";
 /** Display Catalog 와 같은 시장, 언어를 쓴다 — 여기서 받은 ID 를 xbox 어댑터의 결과와 맞춰야 한다 */
@@ -66,7 +65,7 @@ export const gamepassAdapter: SubscriptionAdapter = {
     if (ids.length === 0) {
       throw new AdapterError(`Game Pass 카탈로그가 비어 있음 (${catalogId}) — 응답 형태 변경 의심`, "gamepass", true);
     }
-    // 목록은 에디션 하나의 ID 만 싣는다. 우리 행이 같은 게임의 다른 에디션이면 별칭표로 잇는다(gamepass-aliases 머리말)
-    return withEditionAliases(ids);
+    // 같은 게임의 다른 에디션을 가진 우리 행과 잇는 일은 sync/gamepass-editions 가 한다(어댑터는 DB 의 짝 기록을 못 읽는다)
+    return ids;
   },
 };
