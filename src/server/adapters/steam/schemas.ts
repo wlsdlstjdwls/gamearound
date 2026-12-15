@@ -108,7 +108,14 @@ export const storeItemSchema = z.object({
       library_capsule: z.string().optional(),
     })
     .optional(),
-  release: z.object({ steam_release_date: z.number().optional(), is_coming_soon: z.boolean().optional() }).optional(),
+  /**
+   * original_steam_release_date: 스팀에 처음 나온 날. 앞서 해보기를 마친 게임은 steam_release_date 가 정식판 날로 바뀐다
+   * (2026-12-15 실측: Palworld steam_release_date 2026-07-09, original_steam_release_date 2024-01-19).
+   * 다른 스토어(Xbox 2024-01-19)와 게임 출시일이 처음 판 날을 쓰므로 스팀도 처음 날을 쓴다(parse-store-items)
+   */
+  release: z
+    .object({ steam_release_date: z.number().optional(), original_steam_release_date: z.number().optional(), is_coming_soon: z.boolean().optional() })
+    .optional(),
   categories: z.object({ supported_player_categoryids: z.array(z.number()).default([]) }).optional(),
   /**
    * 구동 환경(data_request.include_platforms). 이미 켜 놓고 받던 값인데 파서가 버리고 있었다 —

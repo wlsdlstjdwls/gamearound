@@ -26,6 +26,7 @@ import {
   parseDlcIds,
   parseFeaturedCandidates,
   parseStoreItemDiscount,
+  parseStoreItemFirstRelease,
   parseStoreItems,
   parseSteamPatchNotes,
   parseStoreSearch,
@@ -40,7 +41,7 @@ export type { StoreItem } from "./schemas";
 const http = createHttpClient({ source: "steam", label: "Steam" });
 
 /** GetItems 는 input_json 쿼리 하나로 받는다. appid 여러 개를 한 번에 넣을 수 있다(STEAM_GETITEMS_BATCH) */
-function storeItemsUrl(appids: string[], language: "koreana" | "english", full: boolean): string {
+function storeItemsUrl(appids: string[], language: "koreana" | "english", full: boolean, withRelease = false): string {
   const input = {
     ids: appids.map((id) => ({ appid: Number(id) })),
     context: { language, country_code: "KR", steam_realm: 1 },
@@ -57,7 +58,8 @@ function storeItemsUrl(appids: string[], language: "koreana" | "english", full: 
           include_supported_languages: true,
           include_tag_count: 20,
         }
-      : { include_basic_info: true },
+      : // 단건 경로는 처음 출시일(original_steam_release_date)이 필요해 출시 블록만 더한다 — 요청 수는 그대로다
+        { include_basic_info: true, ...(withRelease ? { include_release: true } : {}) },
   };
   const u = new URL(STEAM_STOREITEMS_URL);
   u.searchParams.set("input_json", JSON.stringify(input));
@@ -173,20 +175,24 @@ export const steamAdapter: StoreAdapter = {
 
   /**
    * koreana + english 2회 호출(영문 제목/출시일 확보). 사이 간격은 minIntervalMs 의 절반만 둔다.
-   * 할인 중일 때만 GetItems 를 1회 더 호출해 종료 시각, 행사명을 붙인다(할인 아닌 게임엔 요청을 늘리지 않음).
-   * GetItems 실패는 가격 수집을 막지 않는다 — 부가 정보라 경고만 남기고 넘어간다.
+   * 이어서 GetItems 를 1회 더 호출해 처음 출시일과(할인 중이면) 종료 시각, 행사명을 붙인다. 2026-12-15 전에는 할인 중일 때만 불렀는데,
+   * appdetails 의 날짜는 앞서 해보기를 마친 게임에서 정식판 날이라 배치 경로(처음 판 날)와 번갈아 다른 날을 썼다.
+   * 이 경로는 배치가 실패했을 때의 폴백이라 요청 하나 더는 드물다. GetItems 실패는 가격 수집을 막지 않는다 — 경고만 남긴다.
    */
   async fetch(appid: string): Promise<StoreSnapshot> {
     const rawKo = await http.json(appDetailsUrl(appid, "koreana"));
     await sleep(Math.floor(steamAdapter.minIntervalMs / 2));
     const rawEn = await http.json(appDetailsUrl(appid, "english"));
     const snapshot = parseAppDetails(rawKo, appid, rawEn);
-    if (!snapshot.discountPct || snapshot.discountPct <= 0) return snapshot;
     try {
-      const info = parseStoreItemDiscount(await http.json(storeItemsUrl([appid], "koreana", false)), appid);
-      return { ...snapshot, discountEndsAt: info.discountEndsAt, discountName: info.discountName };
+      const raw = await http.json(storeItemsUrl([appid], "koreana", false, true));
+      const firstRelease = parseStoreItemFirstRelease(raw, appid);
+      const withRelease = firstRelease ? { ...snapshot, releaseDate: firstRelease } : snapshot;
+      if (!snapshot.discountPct || snapshot.discountPct <= 0) return withRelease;
+      const info = parseStoreItemDiscount(raw, appid);
+      return { ...withRelease, discountEndsAt: info.discountEndsAt, discountName: info.discountName };
     } catch (e) {
-      console.warn(`[steam] 할인 기간 조회 실패 (appid=${appid}): ${errorMessage(e)}`);
+      console.warn(`[steam] 출시일, 할인 기간 조회 실패 (appid=${appid}): ${errorMessage(e)}`);
       return snapshot;
     }
   },

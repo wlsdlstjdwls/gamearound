@@ -10,6 +10,7 @@ import {
   parseFeaturedCandidates,
   parseSteamDate,
   parseStoreItemDiscount,
+  parseStoreItemFirstRelease,
   parseStoreItems,
   parseStoreSearch,
   parseTopSellerCandidates,
@@ -193,6 +194,16 @@ describe("parseStoreItems 의 종류 판정", () => {
   // 출시예정 목록에는 체험판이 섞여 온다(2026-09-16 실측 100건 중 10건). 본편으로 새면 안 된다
   const items = (type: number, extra: Record<string, unknown> = {}) => ({
     response: { store_items: [{ appid: 7, type, name: "Foo", success: 1, visible: true, ...extra }] },
+  });
+
+  it("앞서 해보기를 마친 게임은 처음 판 날을 출시일로 쓴다", () => {
+    // 2026-12-15 Palworld 실측값 — steam_release_date 는 정식판(2026-07-09), 처음 판 날은 2024-01-19
+    const release = { release: { steam_release_date: 1783652772, original_steam_release_date: 1705651175 } };
+    expect(parseStoreItems(items(0, release), items(0)).get("7")?.releaseDate).toBe("2024-01-19");
+    expect(parseStoreItemFirstRelease(items(0, release), "7")).toBe("2024-01-19");
+    expect(parseStoreItemFirstRelease(items(0), "7")).toBeNull();
+    const only = { release: { steam_release_date: 1705651175 } };
+    expect(parseStoreItems(items(0, only), items(0)).get("7")?.releaseDate).toBe("2024-01-19");
   });
 
   it("type 1 은 체험판이다", () => {

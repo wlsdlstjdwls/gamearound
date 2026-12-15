@@ -25,6 +25,17 @@ export function unixToIsoDate(sec: number | undefined): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }
 
+/**
+ * 단건 경로(appdetails)용 — 스팀에 처음 나온 날. appdetails 의 날짜 글자는 정식판 날만 줘서
+ * 배치 경로(처음 판 날)와 단건 경로가 번갈아 다른 날을 쓰게 된다. 처음 날이 없으면 null(appdetails 값을 그대로 둔다)
+ */
+export function parseStoreItemFirstRelease(raw: unknown, appid: string): string | null {
+  const parsed = storeItemsSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const item = parsed.data.response.store_items.find((i) => String(i.appid) === appid);
+  return unixToIsoDate(item?.release?.original_steam_release_date);
+}
+
 /** 문자열 센트 → KRW 정수. 빈 값/파싱 실패는 null */
 function centsStrToKrw(v: string | undefined): number | null {
   if (!v) return null;
@@ -136,7 +147,8 @@ export function parseStoreItems(rawKo: unknown, rawEn?: unknown): Map<string, St
       discountEndsAt: discount?.discount_end_date ? new Date(discount.discount_end_date * 1000).toISOString() : null,
       discountName: steamDiscountLabel(discount?.discount_description),
       currentVersion: null,
-      releaseDate: unixToIsoDate(item.release?.steam_release_date),
+      // 처음 판 날이 먼저다 — 앞서 해보기를 마친 게임은 steam_release_date 가 정식판 날이라 상세 상단(가장 이른 날)과 PC 카드가 갈렸다
+      releaseDate: unixToIsoDate(item.release?.original_steam_release_date) ?? unixToIsoDate(item.release?.steam_release_date),
       // appdetails 경로와 같은 규칙 — 출시 예정인데 날짜가 없으면 미정
       releaseTba: item.release?.is_coming_soon === undefined ? undefined : item.release.is_coming_soon && !item.release.steam_release_date,
       // 두 신호를 모두 본다 — appdetails 경로와 같은 규칙이다(type 이 게임인데 본편만 가리키는 확장팩이 있다).
