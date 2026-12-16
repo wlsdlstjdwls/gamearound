@@ -67,6 +67,18 @@ export const DETAIL_MESSAGES = {
   forecastCycleSource: (days: number) => `이전 세일 간격(약 ${days}일)으로 예상했습니다.`,
   forecastSameSaleSource: (name: string, pct: number) => `작년 ${name} 할인율(-${pct}%)로 예상했습니다.`,
   forecastRecentSource: (pct: number) => `최근 세일 할인율(-${pct}%)로 예상했습니다.`,
+  forecastPeersSource: (count: number, pct: number) => `비슷한 가격대 스팀 게임 ${count.toLocaleString("ko-KR")}개의 첫 할인율(-${pct}%)로 예상했습니다.`,
+  /** 비슷한 게임이 첫 할인까지 걸린 날. 이 게임이 언제 할인한다는 말이 아니라 그 게임들에 있었던 일이다 */
+  forecastPeersWhen: (days: number) => `비슷한 게임은 출시 약 ${days}일 뒤에 처음 할인했습니다.`,
+  /** 예상가가 여럿일 때 둘째부터 붙는 이름(2026-12-16 사용자 "예측이 여러 개 나와도 됨") */
+  forecastEstimateLabel: {
+    "same-sale": (name: string) => `작년 ${name} 기준`,
+    recent: "최근 세일 기준",
+    peers: "비슷한 게임 기준",
+  } as const,
+  /** 바깥 기록 출처(IsThereAnyDeal 이용 약관: 밝히거나 링크를 단다). 제휴처럼 읽히지 않게 "가져왔다" 로만 쓴다 */
+  forecastCredit: { before: "이전 가격 기록 일부는 ", link: "IsThereAnyDeal", after: "에서 가져왔습니다." },
+  forecastNewWindow: "(새 창에서 열림)",
   forecastNow: "지금 가격",
   forecastRunning: (name: string | null, daysLeft: number | null) => `${name ?? "할인"} 중${daysLeft !== null ? `, ${daysLeft}일 남음` : ""}`,
   /** 이전 세일 최저가 칸 이름(2026-12-16 사용자 "2025년 설 세일 (최저가) 이렇게") — 스팀 세일 기간이 아니면 달로 부른다 */

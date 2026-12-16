@@ -27,8 +27,8 @@ describe("summarizeHistory", () => {
     expect(h.maxDiscountPct).toBe(50);
     expect(h.saleStarts).toEqual(["2026-07-10T00:00:00Z", "2026-09-10T00:00:00Z"]);
     expect(h.sales).toEqual([
-      { first: "2026-07-10T00:00:00Z", last: "2026-07-10T00:00:00Z", started: true, pct: 50 },
-      { first: "2026-09-10T00:00:00Z", last: "2026-09-10T00:00:00Z", started: true, pct: 40 },
+      { first: "2026-07-10T00:00:00Z", last: "2026-07-10T00:00:00Z", until: "2026-07-20T00:00:00Z", started: true, pct: 50 },
+      { first: "2026-09-10T00:00:00Z", last: "2026-09-10T00:00:00Z", until: null, started: true, pct: 40 },
     ]);
   });
 
@@ -46,7 +46,7 @@ describe("summarizeHistory", () => {
       { t: "2026-07-04T00:00:00Z", price: 20_000, discountPct: 60 },
     ]);
     expect(h.saleStarts).toEqual(["2026-07-02T00:00:00Z"]);
-    expect(h.sales).toEqual([{ first: "2026-07-02T00:00:00Z", last: "2026-07-04T00:00:00Z", started: true, pct: 60 }]);
+    expect(h.sales).toEqual([{ first: "2026-07-02T00:00:00Z", last: "2026-07-04T00:00:00Z", until: null, started: true, pct: 60 }]);
   });
 
   it("0원과 정가 그대로인 값은 세일 최저가로 치지 않는다", () => {
@@ -110,8 +110,25 @@ describe("forecastDiscount", () => {
     ];
     const f = forecastDiscount({ rows: [row({})], history, now });
     expect(f?.next?.name).toBe("할로윈 세일");
-    expect(f?.expected).toEqual({ price: 12_000, list: 30_000, pct: 60, basis: "same-sale", saleName: "할로윈 세일", year: 2025 });
+    // 작년 같은 세일이 먼저, 할인율이 다른 최근 세일도 함께(사용자 "예측이 여러 개 나와도 됨")
+    expect(f?.estimates).toEqual([
+      { price: 12_000, list: 30_000, pct: 60, basis: "same-sale", saleName: "할로윈 세일", year: 2025 },
+      { price: 24_000, list: 30_000, pct: 20, basis: "recent", at: "2026-08-01T00:00:00Z" },
+    ]);
     expect(f?.lowest).toMatchObject({ price: 12_000, pct: 60, saleName: "할로윈 세일" });
+  });
+
+  it("세일 앞에 시작해 세일 뒤에 끝난 할인도 그 세일의 할인으로 본다(바깥 기록은 바뀐 순간만 남는다)", () => {
+    const last = occurrenceIn(halloween, 2025);
+    const history = [
+      summarizeHistory("steam", [
+        { t: iso(last.startsAt, -20), price: 30_000, discountPct: 0, external: true },
+        { t: iso(last.startsAt, -10), price: 22_500, discountPct: 25, external: true },
+        { t: iso(last.endsAt, 10), price: 30_000, discountPct: 0, external: true },
+      ]),
+    ];
+    const f = forecastDiscount({ rows: [row({})], history, now });
+    expect(f?.estimates[0]).toMatchObject({ basis: "same-sale", pct: 25 });
   });
 
   it("같은 세일 기록이 없으면 가장 최근 할인율로 셈한다 — 이전 최저가와 다른 값이다", () => {
@@ -130,7 +147,7 @@ describe("forecastDiscount", () => {
     });
     expect(f?.next).toMatchObject({ name: null, basis: "cycle", cycleDays: 61 });
     expect(f?.lowest).toEqual({ price: 30_000, pct: 50, at: "2026-06-10T00:00:00Z", saleName: null });
-    expect(f?.expected).toEqual({ price: 36_000, list: 60_000, pct: 40, basis: "recent", at: "2026-08-10T00:00:00Z" });
+    expect(f?.estimates).toEqual([{ price: 36_000, list: 60_000, pct: 40, basis: "recent", at: "2026-08-10T00:00:00Z" }]);
   });
 
   it("예상가는 스토어처럼 10원 단위로 내린다", () => {
@@ -139,16 +156,38 @@ describe("forecastDiscount", () => {
       history: [summarizeHistory("ps5", [{ t: "2026-09-01T00:00:00Z", price: 16_120, discountPct: 25 }])],
       now,
     });
-    expect(f?.expected?.price).toBe(16_120);
+    expect(f?.estimates[0]?.price).toBe(16_120);
   });
 
-  it("할인한 적이 없으면 예상가와 이전 최저가를 말하지 않는다(비슷한 게임 통계는 아직 없다)", () => {
+  it("할인한 적이 없고 비슷한 게임 통계도 없으면 예상가와 이전 최저가를 말하지 않는다", () => {
     const f = forecastDiscount({ rows: [row({})], history: [], now });
     expect(f?.running).toBeNull();
     expect(f?.next?.basis).not.toBe("cycle");
     expect(f?.lowest).toBeNull();
-    expect(f?.expected).toBeNull();
+    expect(f?.estimates).toEqual([]);
     expect(f?.current).toEqual({ price: 30_000, list: 30_000, pct: null });
+  });
+
+  it("할인한 적이 없으면 같은 정가대 비슷한 게임의 첫 할인율로 셈한다", () => {
+    const peers = [
+      { band: 1, pct: 21, days: 47, count: 221 },
+      { band: 2, pct: 25, days: 45, count: 109 },
+    ];
+    const f = forecastDiscount({ rows: [row({})], history: [], now, peers });
+    expect(f?.estimates).toEqual([{ price: 22_500, list: 30_000, pct: 25, basis: "peers", count: 109, days: 45 }]);
+  });
+
+  it("제 할인 기록이 있으면 비슷한 게임 통계는 쓰지 않는다", () => {
+    const peers = [{ band: 2, pct: 25, days: 45, count: 109 }];
+    const history = [summarizeHistory("steam", [{ t: "2026-08-01T00:00:00Z", price: 21_000, discountPct: 30 }])];
+    const f = forecastDiscount({ rows: [row({})], history, now, peers });
+    expect(f?.estimates.map((e) => e.basis)).toEqual(["recent"]);
+  });
+
+  it("바깥 기록이 섞였으면 external 로 알린다", () => {
+    const history = [summarizeHistory("steam", [{ t: "2025-08-01T00:00:00Z", price: 21_000, discountPct: 30, external: true }])];
+    expect(forecastDiscount({ rows: [row({})], history, now })?.external).toBe(true);
+    expect(forecastDiscount({ rows: [row({})], history: [], now })?.external).toBe(false);
   });
 
   it("다른 스토어의 할인 기록은 쓰지 않는다", () => {

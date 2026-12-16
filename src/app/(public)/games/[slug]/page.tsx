@@ -44,6 +44,7 @@ import { decodeSlugParam } from "@/lib/slug";
 import { GAME_NEWS_SECTION_ID, gamePath, ROUTES } from "@/lib/routes";
 import { cheapestPlatform, displayTitle, getGameBySlugCached, getGamePatchesCached } from "@/server/services/games";
 import { getDiscountHistory } from "@/server/services/prices";
+import { getFirstDiscountPeers } from "@/server/services/settings";
 import { HOME_REGION, type Platform } from "@/server/db/schema";
 
 /** 검색결과, SNS 카드에 들어가는 설명 길이 상한 */
@@ -72,10 +73,10 @@ export default async function GameDetailPage({ params }: Props) {
    * 가격 이력(그래프), 세션, 찜, 기기, 파는 곳은 여기서 기다리지 않는다 — 각자 Suspense 안에서 받는다(game-detail/slots).
    * 시간당 가격 눈금(getPricePerHourScale)은 뺐다: 그 칸은 2026-09-22 부터 내려 둔 상태라 받기만 하고 안 썼다.
    */
-  const loaded = await orDbDown(Promise.all([getGameBySlugCached(slug), getGamePatchesCached(slug), getDiscountHistory(slug)]));
+  const loaded = await orDbDown(Promise.all([getGameBySlugCached(slug), getGamePatchesCached(slug), getDiscountHistory(slug), getFirstDiscountPeers()]));
   // 장애를 404 로 그리지 않는다(orDbDown 주석) — 판 하나를 세우고 다시 시도하게 둔다
   if (loaded === DB_DOWN) return <DbUnavailablePage retryHref={gamePath(slug)} />;
-  const [game, patchGroups, discountHistory] = loaded;
+  const [game, patchGroups, discountHistory, peers] = loaded;
   if (!game) notFound();
 
   const title = displayTitle(game);
@@ -99,7 +100,7 @@ export default async function GameDetailPage({ params }: Props) {
   // 할인 예측은 한국 계정으로 사는 기준 통화 값만 본다 — 근거(스냅샷 요약)도 같은 기준으로 접혀 온다(services/prices)
   const forecastRows = game.platforms.filter((p) => p.region === HOME_REGION && p.currency === DISPLAY_CURRENCY);
   const now = new Date();
-  const forecast = forecastDiscount({ rows: forecastRows, history: discountHistory, now });
+  const forecast = forecastDiscount({ rows: forecastRows, history: discountHistory, now, peers });
   // 플랫폼 카드를 고르면 예측도 그 묶음 값으로 바뀐다(game-detail/platform-pick, 2026-10-27 사용자). 묶음마다 미리 셈해 넘긴다
   const brandKeys = [...new Set(forecastRows.map((p) => brandKeyOf(p.platform)))];
   const forecastByBrand = Object.fromEntries(
@@ -110,6 +111,7 @@ export default async function GameDetailPage({ params }: Props) {
         rows: forecastRows.filter((p) => brandKeyOf(p.platform) === k),
         history: discountHistory.filter((h) => brandKeyOf(h.platform as Platform) === k),
         now,
+        peers,
       }),
     ]),
   );
@@ -121,6 +123,7 @@ export default async function GameDetailPage({ params }: Props) {
       rows: forecastRows.filter((p) => familyOf(p.platform) === "pc"),
       history: discountHistory.filter((h) => familyOf(h.platform) === "pc"),
       now,
+      peers,
     });
   }
   // 처음 고른 카드 = 줄의 맨 앞에 선, 파는 플랫폼 카드(2026-10-27 사용자: "처음 들어왔을 때 가장 맨 앞 서비스 중인 플랫폼이 선택되고").

@@ -125,7 +125,8 @@
 // v42(2026-12-15): Game Pass 에디션 별칭표로 새로 붙은 포함 7건과, 시험 반영에서 잠깐 잘못 붙었다 지운 포함을 옛 캐시 상세에서 비운다
 //   (로컬 수집이라 태그 무효화가 안 나갔다 — v36 과 같은 데이터 정리)
 // v43(2026-12-16): 할인 기록 요약(PlatformHistory)에 sales(할인 한 번씩), low.pct. 옛 캐시엔 sales 가 없어 예상가 셈이 깨진다
-export const DTO_CACHE_VERSION = "v43";
+// v45(2026-12-16): 할인 기록 요약에 바깥 기록(IsThereAnyDeal)을 섞고 external, 할인마다 끝난 때(until)를 더했다. 옛 캐시엔 2026-09 앞의 세일이 없다
+export const DTO_CACHE_VERSION = "v45";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;

@@ -7,13 +7,16 @@
 // 값은 서비스 값 줄 그대로 한 줄이다: 빨간 할인율, 굵은 값, 줄 그은 정가(game-card 의 값 줄, 사용자 "줄바꿈되고?").
 // 사라, 기다려라는 말하지 않는다 — 이전 기록과 그것으로 본 예상만 적는다. 빨강은 할인율에만 쓴다.
 // 옛 판(D-숫자, 아끼는 돈, 값 막대)은 걷었다 — 같은 숫자가 세 번 나오고 권유처럼 읽혔다.
+// 예상가가 여럿이면(작년 같은 세일, 최근 세일, 비슷한 게임) 첫째를 크게, 나머지는 이름을 붙여 작게 둔다.
+// 바깥 기록(IsThereAnyDeal)을 셈에 썼으면 바닥에 출처를 밝힌다 — 그쪽 이용 약관이 권한다.
 import { formatPrice } from "@/lib/currency";
 import { cn } from "@/lib/cn";
 import { kstDateKey } from "@/lib/format";
 import { DETAIL_MESSAGES as D } from "@/lib/games/detail-messages";
-import type { Forecast } from "@/lib/sales/forecast";
+import type { Estimate, Forecast } from "@/lib/sales/forecast";
 import { CalendarIcon } from "@/components/ui/icons";
 import { DiscountText } from "@/components/ui/discount";
+import { ITAD_SITE_URL } from "@/lib/sales/forecast";
 import type { Currency } from "@/server/db/schema";
 
 type Tier = 1 | 2 | 3;
@@ -67,13 +70,43 @@ function SureMark({ basis }: { basis: NonNullable<Forecast["next"]>["basis"] }) 
   );
 }
 
+/** 예상가 하나를 무엇으로 셈했는지 한 문장 */
+function estimateSource(e: Estimate): string {
+  if (e.basis === "same-sale") return D.forecastSameSaleSource(e.saleName, e.pct);
+  if (e.basis === "recent") return D.forecastRecentSource(e.pct);
+  return D.forecastPeersSource(e.count, e.pct);
+}
+
+const estimateLabel = (e: Estimate) =>
+  e.basis === "same-sale" ? D.forecastEstimateLabel["same-sale"](e.saleName) : D.forecastEstimateLabel[e.basis];
+
+/** 둘째부터의 예상가. 이름을 위에, 값 줄을 아래에 — 값 줄은 접지 않는다 */
+function OtherEstimates({ estimates, currency }: { estimates: Estimate[]; currency: Currency }) {
+  if (estimates.length === 0) return null;
+  return (
+    <ul className="mt-1 flex min-w-0 flex-col gap-1.5">
+      {estimates.map((e) => (
+        <li key={e.basis} className="flex min-w-0 flex-col">
+          <span className="text-[12.5px] font-bold text-mut">{estimateLabel(e)}</span>
+          <PriceLine pct={e.pct} price={e.price} list={e.list} currency={currency} big={false} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function NextBox({ tier, forecast, currency }: { tier: Tier; forecast: Forecast; currency: Currency }) {
-  const { next, expected } = forecast;
+  const { next, estimates } = forecast;
+  const [main, ...others] = estimates;
   const big = tier === 1;
   const date = next ? ymd(next.startsAt) : null;
+  // 비슷한 게임이 첫 할인까지 걸린 날은 날짜를 달리 말할 길이 없을 때만 붙인다. 일정표가 날짜를 말하는데 덧붙이면
+  // 몇 해 전에 나온 게임(Factorio)에도 "출시 약 56일 뒤" 가 붙어 엉뚱하게 읽혔다(2026-12-16 실측)
+  const peersDays = !next && main?.basis === "peers" ? main.days : null;
   const sources = [
     next ? (next.basis === "cycle" ? D.forecastCycleSource(next.cycleDays ?? 0) : D.forecastWhenSource[next.basis]) : null,
-    expected ? (expected.basis === "same-sale" ? D.forecastSameSaleSource(expected.saleName, expected.pct) : D.forecastRecentSource(expected.pct)) : null,
+    main ? estimateSource(main) : null,
+    peersDays !== null ? D.forecastPeersWhen(peersDays) : null,
   ].filter(Boolean);
   const when = date ? D.forecastStarts(Number(date[1]), Number(date[2])) : null;
   return (
@@ -90,10 +123,11 @@ function NextBox({ tier, forecast, currency }: { tier: Tier; forecast: Forecast;
           )}
           {next?.name && <span className="text-[14px] font-bold text-ink-2">{next.name}</span>}
           <div className="mt-1.5 flex min-w-0 flex-col gap-0.5 border-t border-line-soft pt-2.5">
-            {expected ? (
+            {main ? (
               <>
                 <span className="text-[12.5px] font-bold text-mut">{D.forecastExpectedLabel}</span>
-                <PriceLine pct={expected.pct} price={expected.price} list={expected.list} currency={currency} big />
+                <PriceLine pct={main.pct} price={main.price} list={main.list} currency={currency} big />
+                <OtherEstimates estimates={others} currency={currency} />
               </>
             ) : (
               <span className="text-[14px] text-mut">{D.forecastExpectedUnknown}</span>
@@ -110,11 +144,14 @@ function NextBox({ tier, forecast, currency }: { tier: Tier; forecast: Forecast;
           ) : (
             <b className="text-[15px] text-dim">{D.forecastWhenUnknown}</b>
           )}
-          {expected ? (
-            <span className="flex min-w-0 items-baseline gap-1.5 text-[13px] text-mut">
-              {D.forecastExpectedLabel}
-              <PriceLine pct={expected.pct} price={expected.price} list={expected.list} currency={currency} big={false} />
-            </span>
+          {main ? (
+            <>
+              <span className="flex min-w-0 items-baseline gap-1.5 text-[13px] text-mut">
+                {D.forecastExpectedLabel}
+                <PriceLine pct={main.pct} price={main.price} list={main.list} currency={currency} big={false} />
+              </span>
+              <OtherEstimates estimates={others} currency={currency} />
+            </>
           ) : (
             <span className="text-[13px] text-mut">{D.forecastExpectedUnknown}</span>
           )}
@@ -190,6 +227,16 @@ export function DiscountForecast({
       <div className="mt-auto flex flex-col gap-3 pt-1">
         {action && <div className="flex w-full [&>*]:flex-1">{action}</div>}
         {forecast && <p className="text-[12px] leading-[1.6] text-mut">{D.forecastDisclaimer}</p>}
+        {forecast?.external && (
+          <p className="text-[12px] leading-[1.6] text-mut">
+            {D.forecastCredit.before}
+            <a href={ITAD_SITE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              {D.forecastCredit.link}
+              <span className="sr-only"> {D.forecastNewWindow}</span>
+            </a>
+            {D.forecastCredit.after}
+          </p>
+        )}
       </div>
     </section>
   );

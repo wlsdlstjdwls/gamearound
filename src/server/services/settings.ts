@@ -9,9 +9,15 @@ import { siteSettings } from "@/server/db/schema";
 import { createdBy, updatedBy } from "@/server/db/audit";
 import { FAME_INTRO_DEFAULTS, parseFameIntroSettings, type FameIntroSettings } from "@/lib/indie/fame-intro";
 import { PRICING_DEFAULTS, parsePricingSettings, type PricingSettings } from "@/lib/pricing/settings";
+import { PEER_SETTING_KEY, parsePeerStats, type PeerStats } from "@/lib/sales/forecast";
 
 /** 설정 이름. DB 키와 같다 */
-export const SETTING_KEYS = { fameIntro: "fame_intro", pricing: "pricing" } as const;
+export const SETTING_KEYS = {
+  fameIntro: "fame_intro",
+  pricing: "pricing",
+  /** 비슷한 게임의 첫 할인 통계. 사람이 아니라 하루 크론이 쓴다(sync/first-discount-peers) */
+  firstDiscountPeers: PEER_SETTING_KEY,
+} as const;
 
 /** 설정 캐시 태그. 저장 액션이 민다 */
 export const SETTINGS_TAG = "site-settings";
@@ -63,4 +69,14 @@ export async function setPricingSettings(adminUserId: string, value: PricingSett
     .insert(siteSettings)
     .values({ key: SETTING_KEYS.pricing, value, ...createdBy("admin", adminUserId) })
     .onConflictDoUpdate({ target: siteSettings.key, set: { value, ...updatedBy("admin", adminUserId) } });
+}
+
+/** 비슷한 게임의 첫 할인 통계(할인 예측). 없거나 모양이 틀리면 빈 목록 — 예상가 하나를 덜 말할 뿐 화면은 선다 */
+export async function getFirstDiscountPeers(): Promise<PeerStats[]> {
+  try {
+    return parsePeerStats(await readSettingCached(SETTING_KEYS.firstDiscountPeers));
+  } catch (e) {
+    console.warn(`[settings] first_discount_peers 읽기 실패: ${String(e)}`);
+    return [];
+  }
 }

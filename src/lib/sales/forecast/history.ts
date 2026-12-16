@@ -14,13 +14,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const MIN_CYCLE_DAYS = 14;
 
 /** 한 플랫폼의 가격 스냅샷 한 점 */
-export type HistoryPoint = { t: string; price: number; discountPct: number };
+export type HistoryPoint = { t: string; price: number; discountPct: number; external?: boolean };
 
 /**
- * 할인 한 번. first 는 할인으로 본 첫 점, last 는 마지막 점이다.
+ * 할인 한 번. first 는 할인으로 본 첫 점, last 는 마지막 점, until 은 할인이 아닌 값을 처음 다시 본 때다(아직 할인 중이면 null).
+ * until 이 따로 있는 이유: 바깥 기록(IsThereAnyDeal)은 값이 바뀐 순간만 남겨 할인 한 번이 점 하나다 — first 와 last 가 같아
+ * 12-04 에 시작해 이듬해 1-05 에 끝난 할인이 그 사이의 겨울 세일과 겹친다는 것을 last 로는 알 수 없다.
  * started 는 할인이 아닌 점 뒤에 시작을 본 경우만 참이다 — 첫 스냅샷부터 할인 중이면 언제 시작했는지 모른다
  */
-export type SaleEpisode = { first: string; last: string; started: boolean; pct: number };
+export type SaleEpisode = { first: string; last: string; until: string | null; started: boolean; pct: number };
 
 /** 한 플랫폼의 할인 기록 요약(스냅샷에서 뽑는다, summarizeHistory) */
 export type PlatformHistory = {
@@ -36,6 +38,8 @@ export type PlatformHistory = {
   saleStarts: string[];
   /** 할인 한 번씩(오래된 순) */
   sales: SaleEpisode[];
+  /** 바깥 기록(IsThereAnyDeal)이 한 점이라도 섞였다. 화면이 출처를 밝힌다 */
+  external: boolean;
 };
 
 /** 스냅샷 몇 점을 한 플랫폼의 할인 기록 요약으로 접는다. 순서가 섞여 와도 된다 */
@@ -59,20 +63,24 @@ export function summarizeHistory(platform: string, points: HistoryPoint[]): Plat
     if (onSale) {
       const prev = sales.at(-1);
       // 끝난 지 짧게 다시 보이면 같은 행사다(위 MIN_CYCLE_DAYS 와 같은 이유) — 새 할인으로 세지 않고 이어 붙인다
-      if (!open && prev && closedAt && Date.parse(p.t) - Date.parse(closedAt) < MIN_CYCLE_DAYS * DAY_MS) open = prev;
+      if (!open && prev && closedAt && Date.parse(p.t) - Date.parse(closedAt) < MIN_CYCLE_DAYS * DAY_MS) {
+        open = prev;
+        open.until = null;
+      }
       if (!open) {
-        open = { first: p.t, last: p.t, started: prevOnSale === false, pct: p.discountPct };
+        open = { first: p.t, last: p.t, until: null, started: prevOnSale === false, pct: p.discountPct };
         sales.push(open);
       }
       open.last = p.t;
       open.pct = Math.max(open.pct, p.discountPct);
     } else if (open) {
       closedAt = p.t;
+      open.until = p.t;
       open = null;
     }
     prevOnSale = onSale;
   }
-  return { platform, low, maxDiscountPct, saleStarts, sales };
+  return { platform, low, maxDiscountPct, saleStarts, sales, external: points.some((p) => p.external === true) };
 }
 
 /**

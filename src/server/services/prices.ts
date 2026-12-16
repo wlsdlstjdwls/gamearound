@@ -2,7 +2,7 @@
 import { unstable_cache } from "next/cache";
 import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
-import { gamePlatforms, games, news, priceSnapshots, syncLogs, HOME_REGION, type Currency, type Platform } from "@/server/db/schema";
+import { extPricePoints, gamePlatforms, games, news, priceSnapshots, syncLogs, HOME_REGION, type Currency, type Platform } from "@/server/db/schema";
 import { PLATFORM_ORDER } from "@/lib/platform";
 import { visiblePlatformsOnly } from "@/server/db/visibility";
 import { DTO_CACHE_VERSION } from "@/lib/cache";
@@ -169,10 +169,23 @@ async function getDiscountHistoryRaw(slug: string): Promise<PlatformHistory[]> {
     .innerJoin(gamePlatforms, eq(gamePlatforms.id, priceSnapshots.gamePlatformId))
     .innerJoin(games, eq(games.id, gamePlatforms.gameId))
     .where(and(eq(games.slug, slug), eq(gamePlatforms.region, HOME_REGION), eq(gamePlatforms.currency, BASE_CURRENCY), visiblePlatformsOnly()));
+  // 바깥 기록(IsThereAnyDeal, 2026-12-16)도 같은 줄에 섞는다 — 우리 기록이 2026-09 부터라 그 앞의 세일을 메운다.
+  // 할인 예측만 이렇게 읽는다. 그래프와 알림은 우리가 본 값(price_snapshots)만 쓴다(db/schema-ext-history 머리 주석)
+  const ext = await db
+    .select({ platform: gamePlatforms.platform, t: extPricePoints.capturedAt, price: extPricePoints.price, discountPct: extPricePoints.discountPct })
+    .from(extPricePoints)
+    .innerJoin(gamePlatforms, eq(gamePlatforms.id, extPricePoints.gamePlatformId))
+    .innerJoin(games, eq(games.id, gamePlatforms.gameId))
+    .where(and(eq(games.slug, slug), eq(gamePlatforms.region, HOME_REGION), eq(gamePlatforms.currency, BASE_CURRENCY), visiblePlatformsOnly()));
   const byPlatform = new Map<string, HistoryPoint[]>();
   for (const r of rows) {
     const list = byPlatform.get(r.platform) ?? [];
     list.push({ t: r.t.toISOString(), price: r.price, discountPct: r.discountPct ?? 0 });
+    byPlatform.set(r.platform, list);
+  }
+  for (const r of ext) {
+    const list = byPlatform.get(r.platform) ?? [];
+    list.push({ t: r.t.toISOString(), price: r.price, discountPct: r.discountPct, external: true });
     byPlatform.set(r.platform, list);
   }
   return [...byPlatform].map(([platform, points]) => summarizeHistory(platform, points));

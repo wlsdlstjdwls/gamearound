@@ -12,17 +12,22 @@
 //   4. 다음 세일 예상가 — 2026-12-16 사용자 확정 순서로 고른 할인율을 지금 정가에 곱한다.
 //      a. 다음 세일이 이름 있는 스팀 세일이면 작년 같은 세일에서 받은 할인율
 //      b. 아니면 가장 최근 할인의 할인율
-//      c. 한 번도 할인한 적이 없으면 비슷한 게임의 첫 할인율 통계 — 아직 없다. 게임 사이 집계(DB)가 필요해
-//         이 순수 함수 밖의 일이라 미뤘다. 그동안 값은 말하지 않는다(null).
+//      c. 한 번도 할인한 적이 없으면 비슷한 정가대 스팀 게임의 첫 할인율(./peers, 셈은 sync/first-discount-peers)
 //      전에는 기록 최저가를 그대로 예상가로 써서 3 과 늘 같은 숫자였다(사용자 "예상이랑 이전 세일하고 똑같은데?").
+//      a, b 가 둘 다 있고 할인율이 다르면 둘 다 돌려준다(사용자 "예측이 여러 개 나와도 됨"). 화면은 첫째를 크게 쓴다.
 // 맞히는 것이 아니라 이전 기록으로 본 값이라, 무엇으로 셈했는지(basis)를 함께 돌려준다. 사라, 기다려라는 말하지 않는다.
 import { occurrenceIn, STEAM_SALES, upcomingSales } from "@/lib/sales/calendar";
 import { nextByCycle, type PlatformHistory, type SaleEpisode } from "@/lib/sales/forecast/history";
+import { peerFor, type PeerStats } from "@/lib/sales/forecast/peers";
 
 export { MIN_CYCLE_DAYS, nextByCycle, summarizeHistory } from "@/lib/sales/forecast/history";
 export type { HistoryPoint, PlatformHistory, SaleEpisode } from "@/lib/sales/forecast/history";
+export { bandOf, PEER_MIN_COUNT, PEER_PRICE_BANDS, PEER_SETTING_KEY, parsePeerStats, peerFor, type PeerStats } from "@/lib/sales/forecast/peers";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 바깥 기록의 출처 링크(Forecast.external 일 때 화면이 단다). 어댑터 상수(adapters/itad)와 같은 값 — 화면이 서버 모듈을 불러오지 않게 여기 둔다 */
+export const ITAD_SITE_URL = "https://isthereanydeal.com";
 
 /** 일정표가 주는 근거가 스팀에만 있다 — 스팀 행의 플랫폼 값 */
 const CALENDAR_PLATFORM = "steam";
@@ -47,13 +52,18 @@ export type Forecast = {
   /** 이전 세일 최저가. saleName 은 그 값을 본 때가 스팀 세일 기간이면 그 이름 */
   lowest: { price: number; pct: number; at: string; saleName: string | null } | null;
   /**
-   * 다음 세일 예상가 = 지금 정가 x (1 - pct). same-sale 은 작년 같은 세일(saleName, year), recent 는 가장 최근 할인(at)이다
+   * 다음 세일 예상가들(앞이 먼저). 값 = 지금 정가 x (1 - pct).
+   * same-sale 은 작년 같은 세일(saleName, year), recent 는 가장 최근 할인(at), peers 는 비슷한 게임 count 개의 첫 할인이다
    */
-  expected:
-    | { price: number; list: number; pct: number; basis: "same-sale"; saleName: string; year: number }
-    | { price: number; list: number; pct: number; basis: "recent"; at: string }
-    | null;
+  estimates: Estimate[];
+  /** 바깥에서 받은 기록(IsThereAnyDeal)을 셈에 썼다 — 화면이 출처를 밝힌다(이용 약관) */
+  external: boolean;
 };
+
+export type Estimate =
+  | { price: number; list: number; pct: number; basis: "same-sale"; saleName: string; year: number }
+  | { price: number; list: number; pct: number; basis: "recent"; at: string }
+  | { price: number; list: number; pct: number; basis: "peers"; count: number; days: number | null };
 
 /**
  * 원화 값 끝자리. 스토어는 10원 단위로 판다(21,500원 x 75% = 16,125원이 아니라 16,120원으로 팔았다, 2026-12-16 실크송 실측).
@@ -78,7 +88,8 @@ export function steamSaleAt(at: string): string | null {
   return null;
 }
 
-const overlaps = (e: SaleEpisode, from: Date, to: Date) => Date.parse(e.first) < to.getTime() && Date.parse(e.last) >= from.getTime();
+/** 할인 한 번이 그 기간과 겹치나. 끝은 할인이 풀린 때(until), 모르면 마지막으로 본 점이다 */
+const overlaps = (e: SaleEpisode, from: Date, to: Date) => Date.parse(e.first) < to.getTime() && Date.parse(e.until ?? e.last) > from.getTime();
 
 /** 4-a: 다음 세일이 이름 있는 스팀 세일이면, 작년 그 세일 기간에 스팀에서 받은 가장 큰 할인율 */
 function sameSaleRate(next: Forecast["next"], history: PlatformHistory[]): { pct: number; saleName: string; year: number } | null {
@@ -104,7 +115,7 @@ function recentRate(priced: ForecastRow[], history: PlatformHistory[]): { platfo
   return candidates[0] ?? null;
 }
 
-export function forecastDiscount(input: { rows: ForecastRow[]; history: PlatformHistory[]; now: Date }): Forecast | null {
+export function forecastDiscount(input: { rows: ForecastRow[]; history: PlatformHistory[]; now: Date; peers?: PeerStats[] }): Forecast | null {
   const { now } = input;
   const priced = input.rows.filter((r) => r.currentPrice !== null && r.currentPrice > 0);
   if (priced.length === 0) return null;
@@ -142,18 +153,25 @@ export function forecastDiscount(input: { rows: ForecastRow[]; history: Platform
     ? { price: seen.price, pct: seen.pct, at: seen.at, saleName: seen.platform === CALENDAR_PLATFORM ? steamSaleAt(seen.at) : null }
     : null;
 
-  // 4. 다음 세일 예상가 — 정가가 있는 행에만 곱한다
-  let expected: Forecast["expected"] = null;
+  // 4. 다음 세일 예상가 — 정가가 있는 행에만 곱한다. 같은 할인율은 한 번만 말한다
+  const estimates: Estimate[] = [];
   const same = sameSaleRate(next, history);
   const steamList = priced.find((r) => r.platform === CALENDAR_PLATFORM)?.listPrice ?? null;
   if (same && steamList) {
-    expected = { price: salePrice(steamList, same.pct), list: steamList, pct: same.pct, basis: "same-sale", saleName: same.saleName, year: same.year };
-  } else {
-    const recent = recentRate(priced, history);
-    const list = recent ? priced.find((r) => r.platform === recent.platform)?.listPrice ?? null : null;
-    if (recent && list) expected = { price: salePrice(list, recent.pct), list, pct: recent.pct, basis: "recent", at: recent.at };
+    estimates.push({ price: salePrice(steamList, same.pct), list: steamList, pct: same.pct, basis: "same-sale", saleName: same.saleName, year: same.year });
+  }
+  const recent = recentRate(priced, history);
+  const recentList = recent ? priced.find((r) => r.platform === recent.platform)?.listPrice ?? null : null;
+  if (recent && recentList && !estimates.some((e) => e.pct === recent.pct)) {
+    estimates.push({ price: salePrice(recentList, recent.pct), list: recentList, pct: recent.pct, basis: "recent", at: recent.at });
+  }
+  // 4-c. 이 게임의 할인 기록이 하나도 없을 때만. 제 기록이 있으면 남의 통계는 덜 맞는 말이다
+  const neverSold = history.every((h) => h.sales.length === 0) && !onSale;
+  const peer = neverSold && steamList && input.peers ? peerFor(input.peers, steamList) : null;
+  if (peer && steamList) {
+    estimates.push({ price: salePrice(steamList, peer.pct), list: steamList, pct: peer.pct, basis: "peers", count: peer.count, days: peer.days });
   }
 
-  if (!running && !next && !expected && !lowest) return null;
-  return { running, current, next, lowest, expected };
+  if (!running && !next && estimates.length === 0 && !lowest) return null;
+  return { running, current, next, lowest, estimates, external: history.some((h) => h.external) };
 }
