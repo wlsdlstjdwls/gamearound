@@ -1,6 +1,7 @@
 // 스토어 소스 실행 — 수집 → 검증 → 반영 3단계. 검증을 통과하지 못하면 아무것도 반영하지 않는다.
 import { getStoreAdapter, type StoreSource } from "@/server/adapters";
-import { BATCH_SIZE, SOURCE_PLATFORMS, SOURCE_REGION } from "./constants";
+import { BATCH_SIZE, PLATFORM_SKU_SOURCES, SOURCE_PLATFORMS, SOURCE_REGION } from "./constants";
+import { attachPlatformSkus } from "./platform-sku";
 import { isoDay, judgePrices, withKnownRelease } from "./price-guard";
 import { recordError, type Ctx, type RunOptions } from "./context";
 import { listParentDlcs } from "./dlc-list";
@@ -85,6 +86,17 @@ export async function runStore(ctx: Ctx, source: StoreSource, opts: RunOptions):
     }
   } catch (e) {
     recordError(ctx, `${source}:siblings`, e);
+  }
+  // 발견이 버린 같은 게임의 다른 기기판(닌텐도 스위치2판)을 그 기기 줄로 붙인다(sync/platform-sku).
+  // 가격 회차에서만 돈다 — 닌텐도 발견 회차는 신규 60건이 상세 4초 간격이라 이미 240초를 써서, 여기 30초를 얹으면
+  // 서울 크론 함수 상한(300초)을 넘는다. 가격 회차는 배치 API 라 여유가 있다(constants 의 CRON_PLAN 주석)
+  if (!opts.seedTop && PLATFORM_SKU_SOURCES.includes(source)) {
+    try {
+      const attached = await attachPlatformSkus(ctx, source, adapter);
+      if (attached > 0) console.log(`[sync:${source}] 없던 기기 줄 ${attached}건 붙임`);
+    } catch (e) {
+      recordError(ctx, `${source}:platform-sku`, e);
+    }
   }
   // 아래 단계(DLC, 사양, 패치)는 목록 값으로 가격만 반영한 게임에는 돌리지 않는다. 그 게임들은 이번 회차에 상세를 안 봤고,
   // 큰 세일 회차에는 수백 건이라 단계마다 게임당 요청을 내면 예산을 넘는다(2026-11-10 로컬 실측: PS 528건 회차가

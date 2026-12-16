@@ -36,6 +36,7 @@ import { recentlyViewedSlugs } from "@/server/game-views";
 import { fetchWithRetry } from "./retry";
 import { loadGameTitlesFor } from "./title-candidates";
 import { autoRefTitles, swapToStandardSku } from "./edition-swap";
+import { rowExternalId } from "./row-sku";
 import { prefersStandardSku } from "@/lib/edition-rank";
 import { sweepPriceMoves, sweepShare } from "./price-sweep";
 import type { Ctx } from "./context";
@@ -217,7 +218,8 @@ async function refreshRows(
   return db
     .select({
       gameId: gameSourceRefs.gameId,
-      externalId: gameSourceRefs.externalId,
+      // 닌텐도는 스위치, 스위치2 줄이 상품 번호를 따로 가질 수 있다 — 줄마다 제 번호로 묻는다(row-sku)
+      externalId: rowExternalId(source),
       slug: games.slug,
       platform: gamePlatforms.platform,
     })
@@ -265,7 +267,7 @@ async function refreshRows(
     .orderBy(
       ...(opts.popular
         ? [sql`${gamePlatforms.popularityRank} asc nulls last`, sql`${gamePlatforms.userScoreCount} desc nulls last`]
-        : [sql`max(${gamePlatforms.lastSyncedAt}) over (partition by ${gameSourceRefs.gameId}, ${gameSourceRefs.externalId}) asc nulls first`]),
+        : [sql`max(${gamePlatforms.lastSyncedAt}) over (partition by ${gameSourceRefs.gameId}, ${rowExternalId(source)}) asc nulls first`]),
     )
     .limit(opts.limit);
 }

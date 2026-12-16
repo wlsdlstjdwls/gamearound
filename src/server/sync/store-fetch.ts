@@ -132,7 +132,8 @@ export async function fetchStoreBatched(ctx: Ctx, source: StoreSource, adapter: 
       missing.push(target.externalId);
       // game_platforms 행이 **아예 없는** ref 가 있다(제목 역매칭으로 붙었지만 그 나라에 없는 상품).
       // 그때 이 호출은 고칠 행이 없어 아무 일도 안 한다 — 그래서 아래 missing 집계가 따로 필요하다
-      if (target.gameId) await markPlatformFailed(ctx, target.gameId, SOURCE_PLATFORMS[source], SOURCE_REGION[source]);
+      // 기기를 아는 대상은 그 줄만 — 닌텐도 스위치2 상품이 빠졌다고 멀쩡한 스위치 줄까지 실패로 적지 않는다(sync/row-sku)
+      if (target.gameId) await markPlatformFailed(ctx, target.gameId, target.platform ? [target.platform] : SOURCE_PLATFORMS[source], SOURCE_REGION[source]);
     }
     if (b < batches.length - 1) await sleep(adapter.minIntervalMs);
   }

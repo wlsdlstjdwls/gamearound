@@ -11,6 +11,7 @@ import type { PriceQuote } from "@/server/adapters/types";
 import type { StoreSource } from "@/server/adapters";
 import { MATCHED_FOR_SYNC, PRICE_SWEEP_COMPARE_CHUNK, SOURCE_PLATFORMS, SOURCE_REGION } from "@/server/sync/constants";
 import { missingRefExcluded } from "@/server/sync/missing-refs";
+import { rowExternalId } from "@/server/sync/row-sku";
 import type { Ctx } from "@/server/sync/context";
 
 /** 훑기가 견주는 데 쓰는 칸 */
@@ -66,8 +67,8 @@ function chunked<T>(xs: T[]): T[][] {
  */
 export async function sweepIds(ctx: Ctx, source: StoreSource): Promise<string[]> {
   const res = await ctx.db.execute<{ e: string }>(sql`
-    select ${gameSourceRefs.externalId} as e ${sweepFrom(source)}
-    group by ${gameSourceRefs.externalId}
+    select ${rowExternalId(source)} as e ${sweepFrom(source)}
+    group by 1
     order by min(${gamePlatforms.lastSyncedAt}) asc nulls last`);
   return res.rows.map((r) => r.e);
 }
@@ -82,10 +83,10 @@ export async function compareBatchSnaps(ctx: Ctx, source: StoreSource, snaps: Ar
     const res = await ctx.db.execute<BaseRow>(sql`
       with q as (select * from jsonb_to_recordset(${JSON.stringify(part)}::jsonb) as q(e text, c int, p int)),
       b as (
-        select ${gameSourceRefs.externalId} as e, ${gamePlatforms.platform} as platform, ${gamePlatforms.listPrice} as list_price,
+        select ${rowExternalId(source)} as e, ${gamePlatforms.platform} as platform, ${gamePlatforms.listPrice} as list_price,
           ${gamePlatforms.currentPrice} as current_price, ${gamePlatforms.discountPct} as discount_pct,
           ${gamePlatforms.storeUrl} is not null as has_url, ${gamePlatforms.lastSyncedAt} as ls
-        ${sweepFrom(source)} and ${gameSourceRefs.externalId} in (select e from q)
+        ${sweepFrom(source)} and ${rowExternalId(source)} in (select e from q)
       )
       select e, platform, list_price, current_price, discount_pct, has_url from b
       where exists (select 1 from q where q.e = b.e and (coalesce(q.p, 0) <> coalesce(b.discount_pct, 0) or q.c is distinct from b.current_price))

@@ -18,6 +18,7 @@ import { DEFAULT_FETCH_BATCH_SIZE, PRICE_SWEEP_MAX_MS, PRICE_SWEEP_PAGE_RETRY_DE
 import { recordError, type Ctx } from "@/server/sync/context";
 import { syncListSubscriptions } from "@/server/sync/list-subscriptions";
 import { fetchWithRetry } from "@/server/sync/retry";
+import { rowExternalId } from "@/server/sync/row-sku";
 import { compareBatchSnaps, compareListQuotes, sweepIds, sweepJoin, sweepListTotal, sweepScope, type SweepBase } from "@/server/sync/price-sweep/compare";
 
 export type SweepRow = {
@@ -120,7 +121,8 @@ async function hydrateMoves(ctx: Ctx, source: StoreSource, found: Found[]): Prom
   const rows = await ctx.db
     .select({
       gameId: gameSourceRefs.gameId,
-      externalId: gameSourceRefs.externalId,
+      // 견주기(compare)가 줄의 상품 번호로 골랐으면 여기서도 같은 번호로 찾아야 스위치2 줄이 빠지지 않는다(row-sku)
+      externalId: rowExternalId(source),
       slug: games.slug,
       platform: gamePlatforms.platform,
       storeUrl: gamePlatforms.storeUrl,
@@ -128,7 +130,7 @@ async function hydrateMoves(ctx: Ctx, source: StoreSource, found: Found[]): Prom
     .from(gameSourceRefs)
     .innerJoin(games, eq(games.id, gameSourceRefs.gameId))
     .innerJoin(gamePlatforms, sweepJoin(source))
-    .where(and(sweepScope(source), inArray(gameSourceRefs.externalId, ids)));
+    .where(and(sweepScope(source), inArray(rowExternalId(source), ids)));
   const byKey = new Map<string, typeof rows>();
   for (const r of rows) {
     const key = `${r.externalId}:${r.platform}`;

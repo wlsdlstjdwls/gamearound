@@ -837,6 +837,32 @@ export const SALE_END_FILL_MAX_AGE_DAYS = 7;
  * 훑기는 시간 상한(PRICE_SWEEP_MAX_MS)이 있어 느려도 회차를 넘기지 않는다.
  */
 export const PRICE_SWEEP_SOURCES: StoreSource[] = ["nintendo", "nintendo_jp", "psstore", "xbox", "epic", "steam"];
+
+/**
+ * 기기 줄마다 상품 번호가 따로 있을 수 있는 소스. 이 소스는 갱신과 훑기가 ref 번호가 아니라 **줄의 상품 번호**로 묻는다.
+ *
+ * 왜(2026-12-16 실측): 닌텐도는 같은 게임을 스위치판과 스위치2판(Nintendo Switch 2 Edition 등) 두 상품으로 판다.
+ * ref 는 게임당 하나라 스위치2판은 발견에서 "다른 SKU" 로 버려졌고, 공개 게임 225개에 스위치2 줄이 없었다(81개는 값도 달랐다,
+ * 젤다 야숨 스위치 74,800원, 스위치2 84,800원). 스위치2 줄을 따로 둔 한 게임은 ref 번호로만 묻는 탓에 11-17 값에 멈춰 있었다.
+ * PS 는 한 콘셉트가 두 기기를 덮고(platform-siblings), Xbox 는 기기가 하나라 넣지 않는다.
+ */
+export const PLATFORM_SKU_SOURCES: StoreSource[] = ["nintendo"];
+
+/**
+ * 줄의 번호를 쓸 수 있는 꼴. 이 꼴이 아니면 ref 번호로 물러선다.
+ * 닌텐도 줄 18개가 "psprices:…" 같은 가격 사이트 번호를 쥐고 있었다(2026-12-16 실측) — 그 번호로 물으면 가격 API 가 빈손으로 돌아온다.
+ */
+export const PLATFORM_SKU_ID_PATTERN: Partial<Record<StoreSource, string>> = { nintendo: "^[0-9]+$" };
+
+/**
+ * 버린 상품을 상세로 다시 봐 없는 기기 줄로 붙이는 한 회차 몫(sync/platform-sku). 닌텐도 상세는 한 건에 4초 간격이라
+ * 8건이면 30초 남짓이다. 가격 회차(하루 4회, 배치 API 라 짧다)에 얹어 하루 32건 — 발견이 하루에 버리는 수보다 넉넉하다.
+ * 이미 쌓인 225개는 scripts/attach-platform-skus 로 한 번에 붙였다. 이 몫은 새로 버려지는 것을 따라가기만 하면 된다.
+ */
+export const PLATFORM_SKU_ATTACH_LIMIT = 8;
+
+/** 다시 본 버린 상품의 사유 머리말. 이 말로 시작하면 다음 회차가 다시 묻지 않는다 */
+export const PLATFORM_SKU_CHECKED_REASON = "기기판 확인:";
 /**
  * 훑기 한 번에 쓸 시간 상한. 넘으면 거기까지 본 것만으로 고른다(다음 회차는 오래된 행부터 다시 본다).
  * 150초 = 한국 약 194요청 x (응답 0.5초 + 간격 0.15초) = 126초에 여유. 크론 몫 어림(cron-plan.test)이 이 값을 통째로 더한다.
