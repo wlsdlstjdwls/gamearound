@@ -128,7 +128,9 @@
 // v45(2026-12-16): 할인 기록 요약에 바깥 기록(IsThereAnyDeal)을 섞고 external, 할인마다 끝난 때(until)를 더했다. 옛 캐시엔 2026-09 앞의 세일이 없다
 // v46(2026-12-16): 검수 대기 42건을 스크립트로 반영했다 — 중복 게임 7행 합치기, Game Pass 에디션 24건, Holdfast 와 Total War: NAPOLEON 분리(주소 교체),
 //   "Call of Duty" 행의 엉뚱한 PS5 줄 떼기. 로컬 반영이라 태그 무효화가 안 나갔다(v42 와 같은 데이터 정리)
-export const DTO_CACHE_VERSION = "v46";
+// v47(2026-12-16): 디럭스 같은 웃돈 판이 붙어 있던 Xbox 연결 65건을 기본판으로 바꿨다(scripts/swap-edition-skus).
+//   로컬 반영이라 태그 무효화가 안 나갔다(v46 과 같은 데이터 정리)
+export const DTO_CACHE_VERSION = "v47";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;
