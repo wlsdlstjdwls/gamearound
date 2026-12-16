@@ -1122,3 +1122,5 @@ export * from "./schema-system";
 export * from "./schema-list-stats";
 // 도감(캐릭터 카드 뽑기, 2026-12-11). 회원이 가진 카드, 받은 팩, 별(schema-crew 머리 주석)
 export * from "./schema-crew";
+// 바깥 가격 기록(IsThereAnyDeal, 2026-12-16). 할인 예측만 읽는다 — 왜 price_snapshots 와 따로인지는 그 파일 머리 주석
+export * from "./schema-ext-history";

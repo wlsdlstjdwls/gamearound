@@ -883,6 +883,13 @@
       "when": 1795766400000,
       "tag": "0125_indie_price_model",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1795852800000,
+      "tag": "0126_ext_price_history",
+      "breakpoints": true
     }
   ]
 }

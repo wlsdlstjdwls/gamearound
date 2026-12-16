@@ -1,0 +1,102 @@
+[
+  {
+    "timestamp": "2026-12-03T18:16:17+01:00",
+    "shop": {
+      "id": 61,
+      "name": "Steam"
+    },
+    "deal": {
+      "price": {
+        "amount": 22400,
+        "amountInt": 22400,
+        "currency": "KRW"
+      },
+      "regular": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "cut": 30
+    }
+  },
+  {
+    "timestamp": "2026-10-22T19:23:39+02:00",
+    "shop": {
+      "id": 61,
+      "name": "Steam"
+    },
+    "deal": {
+      "price": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "regular": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "cut": 0
+    }
+  },
+  {
+    "timestamp": "2026-10-01T22:39:16+02:00",
+    "shop": {
+      "id": 61,
+      "name": "Steam"
+    },
+    "deal": {
+      "price": {
+        "amount": 22400,
+        "amountInt": 22400,
+        "currency": "KRW"
+      },
+      "regular": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "cut": 30
+    }
+  },
+  {
+    "timestamp": "2026-09-08T19:21:43+02:00",
+    "shop": {
+      "id": 61,
+      "name": "Steam"
+    },
+    "deal": {
+      "price": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "regular": {
+        "amount": 32000,
+        "amountInt": 32000,
+        "currency": "KRW"
+      },
+      "cut": 0
+    }
+  },
+  {
+    "timestamp": "2025-01-01T00:00:00+01:00",
+    "shop": {
+      "id": 61,
+      "name": "Steam"
+    },
+    "deal": {
+      "price": {
+        "amount": 9.99,
+        "amountInt": 999,
+        "currency": "USD"
+      },
+      "regular": {
+        "amount": 19.99,
+        "amountInt": 1999,
+        "currency": "USD"
+      },
+      "cut": 50
+    }
+  }
+]

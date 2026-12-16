@@ -23,6 +23,7 @@
     "ranks:sync": "tsx scripts/sync-ranks.ts",
     "patch:ko": "tsx scripts/patch-ko.ts",
     "requirements:backfill": "tsx scripts/backfill-requirements.ts",
+    "itad:backfill": "tsx scripts/backfill-itad-history.ts",
     "parts:rematch": "tsx scripts/rematch-parts.ts",
     "news:rematch": "tsx scripts/rematch-news.ts",
     "floors:backfill": "tsx scripts/backfill-floors.ts",
