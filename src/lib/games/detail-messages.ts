@@ -50,39 +50,33 @@ export const DETAIL_MESSAGES = {
   chartEmpty: "가격이 바뀌면 기록이 쌓이고, 그때부터 그래프가 그려져요.",
   chartShort: (since: string) => `가격 기록은 ${since}부터 모으고 있어요. 날이 지날수록 그래프가 채워져요.`,
   forecastTitle: "할인 예측",
-  // "기록이 쌓이면" 꼴은 쓰지 않는다(2026-11-11 사용자 "할인 기록을 쌓는단 말이 맘에 안 듦") — 지금 없는 것만 짧게 말한다
-  forecastExpected: "예상 가격",
-  /** 두 줄이다(2026-11-11 사용자 확정 문구, 줄바꿈까지). 화면은 줄마다 block 으로 세운다 */
-  // 첫 줄은 -습니다체다(2026-11-20 사용자 지정 "없어요 -> 없습니다")
-  forecastNoRecord: ["아직 예상 가격이 없습니다.", "조금만 기다려 주세요."] as const,
   forecastAlert: "알림 설정하기",
-  /** 예측 판의 "언제" 칸(2026-11-11 사용자 "그림이나 UI 로 가시성 높게"). 큰 D-숫자 위의 머리말 */
-  forecastWhenHead: (name: string | null) => (name ? `${name}까지` : "다음 할인까지"),
-  forecastDday: (n: number) => `D-${n}`,
-  /** 예측이 없는 빈 판의 D-숫자 자리(2026-11-23 빈 판을 값 있는 꼴로 세움) */
-  forecastDdayUnknown: "D-?",
-  /** 다음 할인 날을 셀 근거가 없을 때 D-? 밑 한 줄(습니다체, 할인 예측 판의 다른 고지와 같다) */
-  forecastWhenUnknown: "할인 기록이 더 쌓이면 시기를 예측합니다.",
-  /** D-숫자 밑 예상 시작 날짜 */
-  forecastStartsOn: (day: string) => `${day} 시작 예상`,
-  /** 낭독기는 "D-37" 을 "디 빼기 삼십칠" 로 읽는다 — 말로 바꿔 준다 */
-  forecastDdaySr: (n: number) => `${n}일 남았어요`,
-  /** 근거 딱지. 예전 문장 꼴("공지된 일정이에요.")을 딱지 크기로 줄였다 */
-  forecastBasisTag: { confirmed: "공지된 일정", estimated: "예년 일정 추정" } as const,
-  forecastCycleTag: (days: number) => `지난 주기 약 ${days}일`,
-  /** 진행 중 할인 띠 */
-  forecastRunningNow: (name: string | null) => `지금 ${name ?? "할인"} 중`,
-  forecastRunningLeftShort: (n: number) => `${n}일 뒤 끝나요`,
-  /** 값 막대의 양끝 이름표(2026-11-23 두 줄 막대를 한 줄로 합침, components/discount-forecast 의 PriceBar) */
-  forecastNowLabel: "지금 가격",
-  /** 진행 중 할인이 있으면 견줄 값은 지금 값이 아니라 그 할인이 끝난 뒤의 값이다 */
-  forecastAfterRunLabel: "할인 끝나면",
-  forecastSaleLabel: (name: string | null) => (name ? `${name} 예상` : "다음 할인 예상"),
-  /** 아끼는 값은 오늘 살 수 있는 값에서 뺀다(lib/sales/forecast 의 forecastSaving) — 정가에서 빼지 않는다 */
-  forecastSave: (amount: string) => ({ before: "기다리면 약 ", amount, after: " 아껴요" }),
-  /** 오늘 값이 이미 예상 세일가 이하일 때. "0원 아껴요" 대신 지금 사도 된다는 말로 바꾼다 */
-  // 2026-12-15 사용자 "현재가와 예상 세일가가 동일합니다. 로 문구 변경" — 합니다체, 마침표
-  forecastNoSave: (cheaper: boolean) => (cheaper ? "현재가가 예상 세일가보다 저렴합니다." : "현재가와 예상 세일가가 동일합니다."),
+  // 할인 예측 판(components/discount-forecast, 2026-12-16 사용자 확정 시안).
+  // 이전 기록으로 본 사실과 예상 값만 말한다 — 사라, 기다려라, 아낄 수 있다는 권유는 쓰지 않는다(사용자 "그런 멘트는 싹다 바꿔야").
+  // "근거", "지난", "기록이 쌓이면" 꼴은 쓰지 않는다(같은 날 사용자). 습니다체, 마침표
+  forecastNext: "다음 세일",
+  /** 다음 세일 날이 공지된 것인지 셈한 것인지 */
+  forecastSure: { confirmed: "확정", estimated: "예상", cycle: "예상" } as const,
+  forecastStarts: (month: number, day: number) => `${month}월 ${day}일 시작`,
+  forecastDaysUntil: (n: number) => `${n}일 뒤`,
+  forecastWhenUnknown: "시기는 아직 알 수 없습니다",
+  forecastExpectedLabel: "예상가",
+  forecastExpectedUnknown: "예상가는 아직 알 수 없습니다.",
+  /** 다음 세일 칸 밑 한 줄 — 날짜와 예상가를 무엇으로 셈했는지 */
+  forecastWhenSource: { confirmed: "스토어가 공지한 일정입니다.", estimated: "예년 세일 시기로 예상했습니다." } as const,
+  forecastCycleSource: (days: number) => `이전 세일 간격(약 ${days}일)으로 예상했습니다.`,
+  forecastSameSaleSource: (name: string, pct: number) => `작년 ${name} 할인율(-${pct}%)로 예상했습니다.`,
+  forecastRecentSource: (pct: number) => `최근 세일 할인율(-${pct}%)로 예상했습니다.`,
+  forecastNow: "지금 가격",
+  forecastRunning: (name: string | null, daysLeft: number | null) => `${name ?? "할인"} 중${daysLeft !== null ? `, ${daysLeft}일 남음` : ""}`,
+  /** 이전 세일 최저가 칸 이름(2026-12-16 사용자 "2025년 설 세일 (최저가) 이렇게") — 스팀 세일 기간이 아니면 달로 부른다 */
+  forecastLowest: (year: string, sale: string | null, month: number) => `${year}년 ${sale ?? `${month}월 할인`} (최저가)`,
+  forecastNoSaleLabel: "이전 세일",
+  forecastNoSale: "할인한 적 없음",
+  /** 할인 중일 때 이전 최저가 칸 오른쪽 — 지금 값과의 사이를 사실로만 */
+  forecastVsNow: (diff: number, amount: string) => (diff > 0 ? `지금보다 ${amount} 낮음` : diff === 0 ? "지금 가격과 같음" : `지금이 ${amount} 더 낮음`),
+  /** 예측도 값도 없는 판. 두 줄이다 */
+  forecastEmpty: ["아직 할인 예측이 없습니다.", "세일 소식이 나오면 바로 알려 드립니다."] as const,
   /** 히어로의 게시판 링크(game-detail/posts-link) */
   postsLink: (n: number) => `이 게임 리뷰와 공략 ${n.toLocaleString("ko-KR")}개 보기`,
   postsFirst: "이 게임 첫 리뷰 쓰기",
@@ -95,11 +89,8 @@ export const DETAIL_MESSAGES = {
   /** 스크롤 머리바의 단추(game-headbar) */
   /** 피드백 v11 #8 로 "가격 알림 관리" 로 바꿨다가 2026-11-16 사용자 지시로 "가격 알림" 으로 되돌렸다. 긴 말은 히어로 단추 칸에서 종 아이콘을 눌러 작게 만들었다 */
   headbarAlert: "가격 알림",
-  /**
-   * 할인 예측 아래 알림. 문장마다 한 줄이다(2026-11-11 사용자: 습니다체, 마침표, 문장 줄바꿈). 다른 문구의 "-해요" 체와 다른 이유:
-   * 이 자리는 안내가 아니라 고지라 사용자가 격식체를 골랐다
-   */
-  forecastDisclaimer: ["지난 가격과 세일 일정으로 예측한 참고 정보입니다.", "실제 할인 시기와 가격은 다를 수 있습니다."],
+  /** 할인 예측 아래 고지. 안내가 아니라 고지라 격식체다(2026-11-11 사용자). 2026-12-16 한 문장으로 줄였다 */
+  forecastDisclaimer: "실제 세일 일정과 가격은 달라질 수 있습니다.",
   /** 2026-11-23 사용자 "최신 관련 뉴스 -> 최신 뉴스" */
   newsHeading: "최신 뉴스",
   newsMore: "더보기",

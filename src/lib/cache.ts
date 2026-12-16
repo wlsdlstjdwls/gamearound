@@ -124,7 +124,8 @@
 // v41(2026-12-04): NewsDto.game.coverUrl(썸네일을 못 쓰는 매체 기사의 대신 그림). 옛 캐시엔 이 칸이 없어 루리웹 기사가 빈 면으로 남는다
 // v42(2026-12-15): Game Pass 에디션 별칭표로 새로 붙은 포함 7건과, 시험 반영에서 잠깐 잘못 붙었다 지운 포함을 옛 캐시 상세에서 비운다
 //   (로컬 수집이라 태그 무효화가 안 나갔다 — v36 과 같은 데이터 정리)
-export const DTO_CACHE_VERSION = "v42";
+// v43(2026-12-16): 할인 기록 요약(PlatformHistory)에 sales(할인 한 번씩), low.pct. 옛 캐시엔 sales 가 없어 예상가 셈이 깨진다
+export const DTO_CACHE_VERSION = "v43";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;
