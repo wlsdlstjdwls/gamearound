@@ -130,7 +130,9 @@
 //   "Call of Duty" 행의 엉뚱한 PS5 줄 떼기. 로컬 반영이라 태그 무효화가 안 나갔다(v42 와 같은 데이터 정리)
 // v47(2026-12-16): 디럭스 같은 웃돈 판이 붙어 있던 Xbox 연결 65건을 기본판으로 바꿨다(scripts/swap-edition-skus).
 //   로컬 반영이라 태그 무효화가 안 나갔다(v46 과 같은 데이터 정리)
-export const DTO_CACHE_VERSION = "v47";
+// v48(2026-12-16): 닌텐도 스위치2 줄 224개, 스위치 줄 27개를 로컬 스크립트로 붙였다(scripts/attach-platform-skus).
+//   태그 무효화가 안 나갔다(v47 과 같은 데이터 정리)
+export const DTO_CACHE_VERSION = "v48";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;
