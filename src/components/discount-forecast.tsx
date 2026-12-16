@@ -1,8 +1,10 @@
 // 할인 예측 판(기획서 v2.0 S-05). 계산은 lib/sales/forecast, 여기는 보여 주기만 한다.
 //
 // 2026-12-16 사용자 확정 시안으로 다시 그렸다. 판이 말하는 것은 셋이고, 무엇을 맨 위에 둘지는 상태가 정한다:
-//   세일 중이면   지금 가격 > 이전 세일 최저가 > 다음 세일
-//   세일 아니면   다음 세일(언제, 예상가) > 이전 세일 최저가 > 지금 가격
+//   세일 중이면   지금 가격 > 다음 세일 > 이전 세일 최저가
+//   세일 아니면   다음 세일(언제, 예상가) > 지금 가격 > 이전 세일 최저가
+// 우선순위는 지금 가격, 다음 세일, 이전 세일 최저가 순이다(2026-12-16 사용자). 세일 중이 아니면 지금 가격은 정가라
+// 할 말이 없어 다음 세일이 맨 위로 오르고, 이전 세일 최저가는 어느 상태에서나 맨 아래다.
 // 맨 위는 띄운 큰 칸, 둘째는 흰 칸, 셋째는 회색 칸이다(사용자 "현재 세일 중이면 지금 가격이 맨 위에 포인트, 아니면 다음 세일 예측").
 // 값은 서비스 값 줄 그대로 한 줄이다: 빨간 할인율, 굵은 값, 줄 그은 정가(game-card 의 값 줄, 사용자 "줄바꿈되고?").
 // 사라, 기다려라는 말하지 않는다 — 이전 기록과 그것으로 본 예상만 적는다. 빨강은 할인율에만 쓴다.
@@ -200,7 +202,7 @@ export function DiscountForecast({
   currency: Currency;
   action?: React.ReactNode;
 }) {
-  const order = forecast?.running ? [NowBox, LowestBox, NextBox] : [NextBox, LowestBox, NowBox];
+  const order = forecast?.running ? [NowBox, NextBox, LowestBox] : [NextBox, NowBox, LowestBox];
   return (
     // 판은 옆 가격 그래프 높이까지 늘어난다(부르는 쪽 격자가 늘이고, h-full 로 받는다). 단추와 고지는 바닥에 붙는다
     <section aria-labelledby="forecast-heading" className="flex h-full flex-col gap-3 rounded-[var(--radius-panel)] bg-surface p-5 shadow-[var(--elev-card)]">
