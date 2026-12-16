@@ -17,6 +17,7 @@ import { DISPLAY_TIME_ZONE } from "@/lib/format";
 import type { SyncRunHealth } from "@/lib/admin/sync-health";
 import { RUNNING_GRACE_MINUTES } from "@/server/services/admin-activity";
 import { SOURCE_PLATFORMS, SOURCE_REGION } from "@/server/sync/constants";
+import { clearMatchRejection, recordMatchRejection } from "@/server/sync/match-rejections";
 
 /**
  * 로그 한 줄에서 items(만진 게임 목록)는 뺀다. 한 줄에 수백 건이 실려 있어 로그 표 100줄이면
@@ -162,7 +163,7 @@ export async function approveMatch(gameId: string, source: SourceName): Promise<
  * 2026-11-17 실측으로 이렇게 남은 엉뚱한 상품 줄이 365개였다(데이터 점검 orphan_store_row 가 남은 것을 잡는다).
  */
 export async function rejectMatch(gameId: string, source: SourceName): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const db = getDb();
   const rows = await db
     .update(gameSourceRefs)
@@ -171,6 +172,8 @@ export async function rejectMatch(gameId: string, source: SourceName): Promise<v
     .returning({ externalId: gameSourceRefs.externalId });
   if (rows.length === 0) throw new Error("해당 소스 매핑이 없습니다");
   const rejected = rows[0].externalId;
+  // none 줄의 번호는 다음 재검색이 덮는다 — 거절은 따로 적어야 오래 간다(db/schema-match)
+  await recordMatchRejection(db, { gameId, source, externalId: rejected }, { source: "admin", userId: admin.id });
   // 스토어 소스만 플랫폼 줄이 있다(메타 소스 hltb, 위키데이터 등은 줄이 없다)
   const platforms = (SOURCE_PLATFORMS as Partial<Record<SourceName, readonly string[]>>)[source];
   if (rejected && platforms) {
@@ -190,6 +193,8 @@ export async function rejectMatch(gameId: string, source: SourceName): Promise<v
 /** 수동 매핑 upsert (game_id, source) 기준. confidence는 비움 */
 export async function setManualRef(gameId: string, source: SourceName, externalId: string, url: string | null): Promise<void> {
   await requireAdmin();
+  // 예전에 거절한 상품을 사람이 다시 붙이는 것이면 그 거절은 무른 것이다
+  await clearMatchRejection(getDb(), { gameId, source, externalId });
   await getDb()
     .insert(gameSourceRefs)
     .values({ gameId, source, externalId, url, matchedBy: "manual", confidence: null })

@@ -11,6 +11,7 @@ import { normalizeTitle, seriesConflict, trigramSimilarity } from "@/lib/slug";
 import { productKindConflict } from "@/lib/product-kind";
 import { MATCHED_FOR_SYNC, SOURCE_PLATFORMS } from "./constants";
 import { fillMatchedMedia } from "./match-media";
+import { rejectedExternalIds, withoutRejected } from "./match-rejections";
 
 export const AUTO_MATCH_THRESHOLD = 0.9;
 export const PENDING_MATCH_THRESHOLD = 0.7;
@@ -139,6 +140,7 @@ export function guardTakenRef(row: RefRow, takenByOther: boolean): RefRow {
 async function searchBestCandidate(
   adapter: { search: (q: string) => Promise<SearchCandidate[]> },
   game: { titleEn: string; titleKo: string | null },
+  rejected: ReadonlySet<string>,
 ): Promise<BestCandidate | null> {
   let best: BestCandidate | null = null;
   const tried = new Set<string>();
@@ -147,7 +149,7 @@ async function searchBestCandidate(
     const query = normalizeTitle(title);
     if (!query || tried.has(query)) continue;
     tried.add(query);
-    const hit = pickBestCandidate(game.titleEn, game.titleKo, await adapter.search(query));
+    const hit = pickBestCandidate(game.titleEn, game.titleKo, withoutRejected(await adapter.search(query), rejected));
     if (hit && (!best || hit.similarity > best.similarity)) best = hit;
     if (best && best.similarity >= AUTO_MATCH_THRESHOLD) break;
   }
@@ -179,7 +181,8 @@ export async function matchGameToSource(gameId: string, source: SearchableSource
   if (existing?.matchedBy === "manual") return { gameId, source, decision: "skipped-manual" };
 
   const adapter = getSearchableAdapter(source);
-  const best = await searchBestCandidate(adapter, game);
+  // 사람이 거절한 상품은 후보에서 뺀다. 빼지 않으면 같은 검색이 같은 후보를 다시 데려와 거절이 14일짜리가 된다(db/schema-match)
+  const best = await searchBestCandidate(adapter, game, await rejectedExternalIds(db, gameId, source));
   const found = refRowFor(best);
   const row = guardTakenRef(found, found.matchedBy === "auto" && (await refTakenByOther(gameId, source, found.externalId)));
 

@@ -14,6 +14,7 @@ import { uniqueSlug } from "../game-writer";
 import { SOURCE_PLATFORMS, SOURCE_REGION } from "../constants";
 import type { StoreSource } from "@/server/adapters";
 import type { QualityFix } from "./rules";
+import { recordMatchRejection } from "@/server/sync/match-rejections";
 
 export interface QualityActor {
   source: AuditSource;
@@ -89,7 +90,7 @@ export async function applyQualityFix(db: Db, fix: QualityFix, actor: QualityAct
       return filled.map((r) => r.gameId);
     }
     case "unlink_meta_ref":
-      return unlinkMetaRef(db, fix, audit);
+      return unlinkMetaRef(db, fix, audit, actor);
     case "split_store_ref":
       return splitStoreRef(db, fix, actor, audit);
     case "drop_platform_row":
@@ -198,7 +199,12 @@ async function splitStoreRef(
  * 수집은 null 로 덮지 않는다(§7). 관리자가 잠근 칸은 지우지 않는다. 끊은 연결은 none 으로 두어 다시 묻는 주기(NONE_RETRY_DAYS)에 맡긴다.
  * 위키데이터의 회사 연결은 출처 칸이 없어 가려 지울 수 없다 — 남긴다.
  */
-async function unlinkMetaRef(db: Db, fix: Extract<QualityFix, { kind: "unlink_meta_ref" }>, audit: ReturnType<typeof updatedBy>): Promise<string[]> {
+async function unlinkMetaRef(
+  db: Db,
+  fix: Extract<QualityFix, { kind: "unlink_meta_ref" }>,
+  audit: ReturnType<typeof updatedBy>,
+  actor: QualityActor,
+): Promise<string[]> {
   const source = fix.source as SourceName;
   const cut = await db
     .update(gameSourceRefs)
@@ -206,6 +212,8 @@ async function unlinkMetaRef(db: Db, fix: Extract<QualityFix, { kind: "unlink_me
     .where(and(eq(gameSourceRefs.gameId, fix.gameId), eq(gameSourceRefs.source, source), eq(gameSourceRefs.externalId, fix.externalId), eq(gameSourceRefs.matchedBy, "auto")))
     .returning({ gameId: gameSourceRefs.gameId });
   if (cut.length === 0) throw new StaleFixError("연결");
+  // 끊은 짝을 적는다. 안 적으면 NONE_RETRY_DAYS 뒤 재검색이 같은 후보를 다시 붙인다(db/schema-match)
+  await recordMatchRejection(db, { gameId: fix.gameId, source, externalId: fix.externalId }, { source: actor.source, userId: actor.adminUserId ?? undefined });
   const rows = await db.select({ id: gamePlatforms.id }).from(gamePlatforms).where(eq(gamePlatforms.gameId, fix.gameId));
   const locks = await db
     .select({ table: dataCorrections.table, rowId: dataCorrections.rowId, field: dataCorrections.field })

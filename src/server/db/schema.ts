@@ -1124,3 +1124,5 @@ export * from "./schema-list-stats";
 export * from "./schema-crew";
 // 바깥 가격 기록(IsThereAnyDeal, 2026-12-16). 할인 예측만 읽는다 — 왜 price_snapshots 와 따로인지는 그 파일 머리 주석
 export * from "./schema-ext-history";
+// 사람이 거절한 (게임, 상품) 짝(2026-12-16). 재검색이 같은 후보를 다시 붙이지 못하게 한다 — 이유는 그 파일 머리 주석
+export * from "./schema-match";
