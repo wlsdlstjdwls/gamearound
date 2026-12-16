@@ -60,16 +60,23 @@ export function DiscountBadge({ pct, size = "md", className }: { pct: number | n
   );
 }
 
+/** 빨간 할인율 글자 크기. lg 는 가격 비교 카드(값 22~24px), sm 은 합친 카드의 줄(값 18~19px) — 값보다 한 단계 작게 */
+const RATE_SIZE = {
+  lg: "text-[18px] sm:text-[20px]",
+  sm: "text-[15px] sm:text-[16px]",
+} as const;
+
 /**
- * 값 앞에 서는 빨강 할인율 배지(플랫폼별 가격 비교, 2026-11-23 사용자 "할인율이 금액 앞에, 빨간색으로", "배지로").
- * 모양과 크기는 DiscountBadge 와 같고 면만 빨강이다. 채운 파랑 배지는 다른 자리(카드, 목록)에 그대로 둔다.
+ * 값 앞에 서는 빨간 할인율 글자(플랫폼별 가격 비교, 2026-11-23 사용자 "할인율이 금액 앞에, 빨간색으로").
+ * 2026-12-16 채운 배지에서 글자로 바꿨다(사용자 "할인율 뱃지 말고 그냥 빨간 숫자로"). 게임 카드, 할인 예측의 값 줄과 같은 모양이다.
+ * 값과 글자 기준선을 맞추므로 부르는 쪽은 items-baseline 으로 세운다
  */
-export function DiscountRate({ pct, size = "sm", className }: { pct: number | null | undefined; size?: keyof typeof BADGE_SIZE; className?: string }) {
+export function DiscountRate({ pct, size = "lg", className }: { pct: number | null | undefined; size?: keyof typeof RATE_SIZE; className?: string }) {
   if (!pct || pct <= 0) return null;
   return (
-    <span className={cn("inline-flex shrink-0 items-center self-center rounded-[var(--radius-xs)] bg-danger font-extrabold leading-none tracking-[-0.02em] text-on-ink", BADGE_SIZE[size], className)}>
+    <b className={cn("shrink-0 font-extrabold leading-none tracking-[-0.02em] text-danger tabular-nums", RATE_SIZE[size], className)}>
       <DiscountText pct={pct} />
-    </span>
+    </b>
   );
 }
 

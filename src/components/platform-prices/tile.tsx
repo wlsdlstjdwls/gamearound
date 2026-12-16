@@ -188,7 +188,7 @@ export function PriceTile({
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
             <dt className="shrink-0 text-[13px] text-mut">{D.currentPriceRow}</dt>
-            <dd className="flex min-w-0 items-center justify-end gap-1.5 whitespace-nowrap">
+            <dd className="flex min-w-0 items-baseline justify-end gap-1.5 whitespace-nowrap">
               {/* 값을 아직 못 받았으면 "-" 대신 말로 한다(2026-10-07) — 큰 "-" 는 0원으로도 고장으로도 읽혔다 */}
               {/* 할인율이 값 앞(2026-11-23 사용자). 역대 최저가는 머리 딱지 자리로 갔다(HeadMarks) */}
               {hasDiscount && <DiscountRate pct={p.discountPct} />}

@@ -43,14 +43,14 @@ function StoreLine({ p, cheapest }: { p: PlatformPriceItem; cheapest: boolean })
           <span className="truncate">{lineName(p)}</span>
           {isPreorder(p) && <Tag>{PREORDER_LABEL}</Tag>}
         </dt>
-        <dd className="flex min-w-0 items-center justify-end gap-1.5 whitespace-nowrap">
+        <dd className="flex min-w-0 items-baseline justify-end gap-1.5 whitespace-nowrap">
           {p.currentPrice === null ? (
             <PendingNote icon={<ClockIcon size={14} />}>{GAME_MESSAGES.pricePending}</PendingNote>
           ) : (
             <>
               {hasDiscount && p.listPrice !== null && <span className="text-[12px] text-dim-2 line-through">{formatPrice(p.listPrice, p.currency)}</span>}
               {/* 할인율은 값 앞, 빨강(tile 과 같다). 역대 최저가는 카드 머리 딱지 자리(HeadMarks) */}
-              {hasDiscount && <DiscountRate pct={p.discountPct} />}
+              {hasDiscount && <DiscountRate pct={p.discountPct} size="sm" />}
               <span className={cn("text-[18px] font-extrabold tracking-[-0.03em] sm:text-[19px]", cheapest ? "text-acc" : "text-ink")}>{formatPrice(p.currentPrice, p.currency)}</span>
             </>
           )}
