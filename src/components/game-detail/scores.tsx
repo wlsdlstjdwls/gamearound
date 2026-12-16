@@ -5,11 +5,12 @@
 // 점수가 없어도 칸 셋은 늘 선다(2026-11-16 사용자). 없는 칸은 흐린 "-" 다 — 칸 수가 게임마다 달라지면 화면이 들쭉날쭉하다.
 // IGN 은 2026-10-27 부터 오픈크리틱 리뷰 목록에서 뽑아 온다(adapters/opencritic).
 //
-// 플레이타임: 큰 숫자 세 칸 + 칸마다 얇은 막대(2026-11-23, PlaytimeTiles 주석). 시간당 가격이 붙는 막대 카드(playtime-card)는 따로 남아 있다 —
+// 플레이타임: 세 칸마다 고리 안에 숫자(2026-12-16, PlaytimeTiles 주석). 시간당 가격이 붙는 막대 카드(playtime-card)는 따로 남아 있다 —
 // 시간당 가격(SHOW_PRICE_PER_HOUR)을 되살릴 때 그 카드가 다시 쓰인다.
 import { DETAIL_MESSAGES as D } from "@/lib/games/detail-messages";
 import { toPositiveNumber } from "@/lib/price-per-hour";
 import { cn } from "@/lib/cn";
+import { stagger } from "@/lib/motion";
 import { ClockIcon } from "@/components/ui/icons";
 import { CriticLogo, type CriticKey } from "@/components/game-detail/critic-logos";
 import { scoreLines, type GameDetail, type PlaytimeDto } from "@/server/services/games";
@@ -71,18 +72,60 @@ function PlaytimeClock() {
   );
 }
 
-/** 천 시간 넘는 값(MMO)이 하나라도 있으면 숫자를 한 단계 작게 — 세 칸 폭에서 "1,250시간" 이 넘친다 */
+/** 천 시간 넘는 값(MMO)이 하나라도 있으면 숫자를 한 단계 작게 — 고리 안에서 "1,250" 이 넘친다 */
 const LONG_HOURS_FROM = 1000;
+
+/** 고리 한 변(px)과 굵기. 오른쪽 기둥의 세 칸(한 칸 약 96px)에 들어가는 크기 */
+const RING_SIZE = 80;
+const RING_STROKE = 6;
+/** 가장 긴 값이 한 바퀴다. 값이 있으면 아주 짧아도 보이게 이만큼은 채운다 */
+const RING_FULL = 100;
+const RING_MIN = 6;
+/**
+ * 고리 색 — 한 색을 밝기로만 나눈다(playtime-card 의 막대와 같은 사다리). 길고 짧은 것은 좋고 나쁨이 아니라 값에 뜻을 붙이는 색은 쓰지 않는다
+ */
+const RING_STROKE_CLASS = { mainStoryHours: "stroke-acc", mainExtraHours: "stroke-acc-2", completionistHours: "stroke-acc-3" } as const;
+
+/** 고리 하나. 그림은 보조 신호라 낭독기에서 숨기고, 값은 가운데 글자와 dd 가 말한다 */
+function PlaytimeRing({ pct, strokeClass, index, children }: { pct: number; strokeClass: string; index: number; children: React.ReactNode }) {
+  const r = RING_SIZE / 2 - RING_STROKE / 2;
+  return (
+    <div className="relative grid place-items-center" style={{ width: RING_SIZE, height: RING_SIZE }}>
+      <svg width={RING_SIZE} height={RING_SIZE} className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={r} fill="none" strokeWidth={RING_STROKE} className="stroke-surface-2" />
+        {pct > 0 && (
+          <circle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={r}
+            fill="none"
+            strokeWidth={RING_STROKE}
+            strokeLinecap="round"
+            pathLength={RING_FULL}
+            className={cn("ring-grow", strokeClass)}
+            style={{ ...stagger(index), "--ring-gap": RING_FULL - pct } as React.CSSProperties}
+          />
+        )}
+      </svg>
+      <span className="relative flex flex-col items-center leading-none">{children}</span>
+    </div>
+  );
+}
 
 /**
  * 플레이타임 — 세 칸 가로(메인 스토리 | 메인 + 서브 | 완전 정복). 2026-11-23 사용자: 세로 세 줄(이름, 막대, 시간)로 바꿨다가
  * "여전히 보기 그래, 이전처럼 3열이 나을 듯" — 큰 숫자 세 칸으로 되돌렸다. 숫자 밑 얇은 막대는 2026-12-15 걷었다(사용자 "플레이타임 바도 없애줘").
- * 값이 없으면 같은 세 칸에 흐린 "-" 와 밑에 도는 시계와 문구
+ * 2026-12-16 칸마다 숫자를 고리 안에 넣었다(사용자 "원형으로 된 차트처럼"). 세 칸 가로는 그대로다.
+ * 고리는 가장 긴 값(대개 완전 정복)을 한 바퀴로 두고 그만큼 채운다 — 세 값은 몫이 아니라 겹쳐서(메인 < 메인 + 서브 < 완전 정복)
+ * 파이로 나누면 합이 전체인 것처럼 읽힌다.
+ * 값이 없으면 같은 세 칸에 빈 고리, 흐린 "-" 와 밑에 도는 시계와 문구
  */
 export function PlaytimeTiles({ playtime, className }: { playtime: PlaytimeDto | null; className?: string }) {
   const values = PLAYTIME_KEYS.map((k) => ({ key: k, hours: toPositiveNumber(playtime?.[k]) }));
   const empty = values.every((v) => v.hours === null);
   const longHours = values.some((v) => v.hours !== null && v.hours >= LONG_HOURS_FROM);
+  const max = Math.max(0, ...values.map((v) => v.hours ?? 0));
+  const pctOf = (h: number | null) => (h === null || max <= 0 ? 0 : Math.max(RING_MIN, (h / max) * RING_FULL));
   return (
     // 글자 크기는 화면 폭이 아니라 이 판 폭으로 정한다(@container) — 옆 기둥에 서면 넓은 화면에서도 세 칸이 좁다(2026-11-10)
     <section aria-labelledby="playtime-heading" className={cn("@container flex flex-col gap-3 rounded-[var(--radius-panel)] bg-surface p-4 shadow-[var(--elev-card)]", className)}>
@@ -90,21 +133,24 @@ export function PlaytimeTiles({ playtime, className }: { playtime: PlaytimeDto |
         <ClockIcon size={16} className="text-mut" />
         {D.playtimeTitle}
       </h2>
-      <dl className="grid grid-cols-3 border-t border-line pt-3">
+      <dl className="grid grid-cols-3 gap-1 border-t border-line pt-3.5">
         {values.map((v, i) => (
-          <div key={v.key} className={cn("flex min-w-0 flex-col gap-1.5 px-2.5", i === 0 ? "pl-0" : "border-l border-line", i === values.length - 1 && "pr-0")}>
-            <dt className="truncate text-[12px] leading-[1.4] text-mut">{D.playtimeItems[v.key]}</dt>
-            <dd className="flex min-w-0 flex-col gap-2">
-              <span
-                className={cn(
-                  "whitespace-nowrap font-extrabold leading-none tracking-[-0.03em]",
-                  v.hours === null ? "text-dim-2" : "text-ink",
-                  longHours ? "text-[16px] @[22rem]:text-[20px]" : "text-[20px] @[22rem]:text-[24px]",
-                )}
-              >
-                {v.hours === null ? "-" : hoursText(v.hours)}
-                {v.hours !== null && <small className="ml-0.5 text-[12px] font-bold tracking-normal text-mut">{D.playtimeUnit}</small>}
-              </span>
+          <div key={v.key} className="flex min-w-0 flex-col items-center gap-2">
+            {/* 이름표가 DOM 에서 먼저다(dl 규칙). 눈에는 고리 아래 선다(order) */}
+            <dt className="order-2 max-w-full truncate text-[12px] leading-[1.4] text-mut">{D.playtimeItems[v.key]}</dt>
+            <dd className="order-1">
+              <PlaytimeRing pct={pctOf(v.hours)} strokeClass={RING_STROKE_CLASS[v.key]} index={i}>
+                <span
+                  className={cn(
+                    "whitespace-nowrap font-extrabold tracking-[-0.03em]",
+                    v.hours === null ? "text-dim-2" : "text-ink",
+                    longHours ? "text-[15px]" : "text-[19px]",
+                  )}
+                >
+                  {v.hours === null ? "-" : hoursText(v.hours)}
+                </span>
+                {v.hours !== null && <small className="mt-1 text-[11px] font-bold text-mut">{D.playtimeUnit}</small>}
+              </PlaytimeRing>
             </dd>
           </div>
         ))}

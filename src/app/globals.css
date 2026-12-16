@@ -640,6 +640,11 @@
   from { width: 0; }
   to { width: var(--bar-w, 0%); }
 }
+/* 플레이타임 고리(playtime-card 의 PlaytimeRings). 둘레를 pathLength 100 으로 맞춰 두고 비어 있는 몫(dashoffset)을 줄여 그린다 */
+@keyframes ring-grow {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--ring-gap, 100); }
+}
 /* 할인 배지 — 커버 오른쪽 위에 앉는다.
    기울인 "도장" 이었다가 2026-09-22 에 똑바른 배지로 돌아왔다(아래 .stamp 주석 참조).
    그래서 회전이 빠졌다 — 크게 들어와 제자리보다 살짝 작아졌다가 앉는 것만 남는다. */
@@ -1548,6 +1553,12 @@ li:has([data-more-open]) {
 .bar-grow {
   width: var(--bar-w, 0%);
   animation: bar-grow var(--duration-slow) var(--ease-out-emph) both;
+  animation-delay: var(--stagger, 0ms);
+}
+.ring-grow {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--ring-gap, 100);
+  animation: ring-grow var(--duration-slow) var(--ease-out-emph) both;
   animation-delay: var(--stagger, 0ms);
 }
 /* 누르는 느낌 — 마우스/터치 공통. disabled면 없음 */
