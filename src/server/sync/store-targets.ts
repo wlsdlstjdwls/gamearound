@@ -35,6 +35,8 @@ import { getRedis } from "@/server/redis";
 import { recentlyViewedSlugs } from "@/server/game-views";
 import { fetchWithRetry } from "./retry";
 import { loadGameTitlesFor } from "./title-candidates";
+import { autoRefTitles, swapToStandardSku } from "./edition-swap";
+import { prefersStandardSku } from "@/lib/edition-rank";
 import { sweepPriceMoves, sweepShare } from "./price-sweep";
 import type { Ctx } from "./context";
 
@@ -462,6 +464,8 @@ async function seedTargets(ctx: Ctx, source: StoreSource, seedWant: number, page
   // 두 번째 SKU 는 수집하지 않는다 — 수집하면 본편 가격이 에디션 가격(보통 더 비싸다)으로 덮인다.
   const among = [...new Set([...titles.map((t) => t.id), ...[...ownerByCode.values()].map((g) => g.id)])];
   const refOwned = await gamesWithRef(db, source, among);
+  // 먼저 붙은 SKU 가 웃돈 판(디럭스 등)이면 나중에 온 기본판으로 갈아 끼운다(sync/edition-swap 머리 주석)
+  const heldTitles = await autoRefTitles(db, source, among);
   // 매칭에서 떨어진 기록(none)만 가진 게임. refOwned 에 들어 있어 아래에서 "다른 SKU" 로 걸러지는데,
   // 이유가 다르다 — 매칭은 "닮지 않았다" 고 했고 발견은 "닮았다" 고 한다. 두 판정이 엇갈리면
   // 새 게임으로도, 그 게임의 ref 로도 만들지 않고 사람 몫으로 남긴다(중복도 오매칭도 안 만드는 쪽)
@@ -500,6 +504,19 @@ async function seedTargets(ctx: Ctx, source: StoreSource, seedWant: number, page
       out.push(candidateAsTarget(c, null));
       continue;
     }
+    const held = heldTitles.get(hit.game.id);
+    if (refOwned.has(hit.game.id) && held?.matchedTitle && prefersStandardSku({ gameTitle: hit.game.titleEn, current: held.matchedTitle, candidate: c.title })) {
+      const r = await swapToStandardSku(db, { gameId: hit.game.id, source, fromExternalId: held.externalId, to: { externalId: c.externalId, url: c.url, title: c.title }, now: ctx.now });
+      if (r.swapped) {
+        // 같은 실행에서 웃돈 판을 먼저 대상에 넣었으면 뺀다 — 둘 다 받으면 같은 플랫폼 줄을 두 SKU 가 번갈아 덮는다
+        const stale = out.findIndex((t) => t.externalId === held.externalId);
+        if (stale >= 0) out.splice(stale, 1);
+        heldTitles.set(hit.game.id, { externalId: c.externalId, matchedTitle: c.title });
+        out.push({ ...candidateAsTarget(c, hit.game), needsDetail: true });
+        absorbed++;
+        continue;
+      }
+    }
     if (refOwned.has(hit.game.id)) {
       const reason = unmatchedOnly.has(hit.game.id)
         ? `${hit.game.slug} 와 제목이 닮았지만 매칭은 탈락시킨 후보 — 사람 판정 몫`
@@ -509,6 +526,7 @@ async function seedTargets(ctx: Ctx, source: StoreSource, seedWant: number, page
     }
     await linkRef(db, source, hit.game.id, c, hit.similarity, ctx.now);
     refOwned.add(hit.game.id);
+    heldTitles.set(hit.game.id, { externalId: c.externalId, matchedTitle: c.title });
     // 흡수한 대상도 이 소스로는 처음 받는 것이다 — 신규와 같이 상세로 받아야 기기, 작품 코드가 맞게 선다(needsDetail 주석)
     out.push({ ...candidateAsTarget(c, hit.game), needsDetail: true });
     absorbed++;
