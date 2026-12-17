@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminNextPath, adminSignInPath, isAdminAreaPath, signInPathFor } from "./sign-in-path";
+import { adminNextPath, adminSignInPath, isAdminAreaPath, isLoginRequiredPath, signInPathFor } from "./sign-in-path";
 import { ROUTES } from "@/lib/routes";
 
 describe("isAdminAreaPath", () => {
@@ -30,4 +30,21 @@ describe("adminSignInPath", () => {
 describe("signInPathFor", () => {
   it("관리자 영역은 관리자 로그인으로", () => expect(signInPathFor("/shops/admin")).toBe("/admin/sign-in?next=%2Fshops%2Fadmin"));
   it("회원 영역은 회원 로그인으로", () => expect(signInPathFor("/wishlist")).toBe("/sign-in?next=%2Fwishlist"));
+});
+
+describe("isLoginRequiredPath", () => {
+  it("회원, 관리자, 판매자 영역은 로그인이 필요하다", () => {
+    expect(isLoginRequiredPath(ROUTES.wishlist)).toBe(true);
+    expect(isLoginRequiredPath(`${ROUTES.alerts}?tab=x`)).toBe(true);
+    expect(isLoginRequiredPath(`${ROUTES.admin}/users`)).toBe(true);
+  });
+  it("게임 목록, 상세, 홈, 관리자 로그인 화면은 필요 없다", () => {
+    expect(isLoginRequiredPath(ROUTES.home)).toBe(false);
+    expect(isLoginRequiredPath("/games/hades-ii")).toBe(false);
+    expect(isLoginRequiredPath(ROUTES.adminSignIn)).toBe(false);
+    expect(isLoginRequiredPath(null)).toBe(false);
+  });
+  it("앞부분만 같은 다른 경로는 영역이 아니다", () => {
+    expect(isLoginRequiredPath(`${ROUTES.wishlist}x`)).toBe(false);
+  });
 });
