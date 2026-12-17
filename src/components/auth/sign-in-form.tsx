@@ -38,6 +38,8 @@ export function SignInForm({ next, admin = false }: { next: string; admin?: bool
       {admin && navigating && <GreetIntro />}
       <input type="hidden" name="next" value={next} />
 
+      {/* 보내는 동안 칸은 readOnly 로 잠근다. disabled 는 잠긴 칸 모양(회색 면, 테두리 없음)으로 바뀌어 누르는 순간 칸 테두리가
+          사라져 보였다(2026-12-17 사용자 "로그인 누르면 필드 테두리가 사라지거나 이상해진다"). 입력은 똑같이 막힌다 */}
       <div className="reveal" style={stagger(1)}>
         <TextField
           label="이메일"
@@ -47,14 +49,14 @@ export function SignInForm({ next, admin = false }: { next: string; admin?: bool
           autoCapitalize="none"
           inputMode="email"
           autoFocus
-          disabled={busy}
+          readOnly={busy}
           onKeyDown={(e) => focusNextOnEnter(e, passwordRef)}
           {...fieldProps("email")}
         />
       </div>
 
       <div className="reveal" style={stagger(2)}>
-        <PasswordField ref={passwordRef} label="비밀번호" placeholder="비밀번호" autoComplete="current-password" disabled={busy} {...fieldProps("password")} />
+        <PasswordField ref={passwordRef} label="비밀번호" placeholder="비밀번호" autoComplete="current-password" readOnly={busy} {...fieldProps("password")} />
         {/* 칸 바로 밑, 오른쪽 — 비밀번호를 못 떠올린 사람의 눈이 머무는 자리다. 줄 높이를 44px 로 맞춰 터치 타깃을 지킨다 */}
         {!admin && (
           <div className="flex justify-end">

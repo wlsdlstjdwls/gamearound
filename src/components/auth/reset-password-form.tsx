@@ -43,7 +43,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           hint={M.passwordHint}
           autoComplete="new-password"
           autoFocus
-          disabled={busy}
+          readOnly={busy}
           strengthOf={password}
           onKeyDown={(e) => focusNextOnEnter(e, confirmRef)}
           {...pw}
@@ -55,7 +55,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </div>
 
       <div className="reveal" style={stagger(2)}>
-        <PasswordField ref={confirmRef} label={M.newPasswordConfirmLabel} placeholder="한 번 더 입력" autoComplete="new-password" disabled={busy} {...fieldProps("passwordConfirm")} />
+        <PasswordField ref={confirmRef} label={M.newPasswordConfirmLabel} placeholder="한 번 더 입력" autoComplete="new-password" readOnly={busy} {...fieldProps("passwordConfirm")} />
       </div>
 
       <div className="reveal pt-1" style={stagger(3)}>

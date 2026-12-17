@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
           autoCapitalize="none"
           inputMode="email"
           autoFocus
-          disabled={busy}
+          readOnly={busy}
           {...fieldProps("email")}
         />
       </div>
@@ -61,7 +61,7 @@ export function ForgotPasswordForm() {
 export function BackToSignIn({ index }: { index: number }) {
   return (
     <p className="reveal text-center text-sm" style={stagger(index)}>
-      <Link href={ROUTES.signIn} className="font-semibold text-acc-hover underline-offset-4 hover:underline">
+      <Link href={ROUTES.signIn} className="font-bold text-ink underline underline-offset-4">
         {M.backToSignIn}
       </Link>
     </p>
