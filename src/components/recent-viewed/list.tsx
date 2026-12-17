@@ -1,16 +1,20 @@
 "use client";
-// 찜 목록 화면의 "최근 본" 탭 내용(2026-12-17 시안 5번 C안). 이 브라우저에 적어 둔 최근 본 게임, 인디 게임을 본 순서대로 세운다.
-// 카드는 찜 카드와 같은 판(흰 면, 둥근 표지, 카드 전체가 상세로 가는 링크)이다. 값은 적어 두지 않았다 — 낡은 값을 보여 주느니 상세에서 본다.
+// 찜 목록 화면의 "최근 본 게임" 탭 내용(2026-12-17 시안 5번 C안). 계정에 쌓인 최근 본 게임, 인디 게임을 본 순서대로 세운다(서버가 준 items).
+// 2026-12-17 사용자 "로그인한 회원은 기기 아니고 계정에 속하게": 손님일 때 이 브라우저에 쌓인 목록이 있으면 처음 열 때 계정으로 옮기고 비운다.
+// 카드는 찜 카드와 같은 판(흰 면, 둥근 표지, 카드 전체가 상세로 가는 링크)이다. 값은 적지 않는다 — 낡은 값을 보여 주느니 상세에서 본다.
+// 지우기, 전체 지우기는 누른 순간 사라지고 실패하면 되돌린다(규약 6).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { ClockIcon } from "@/components/ui/icons";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ImageFallback } from "@/components/ui/image-fallback";
-import { Spinner } from "@/components/ui/loader";
 import { SectionHead } from "@/components/ui/page";
 import { Clamp } from "@/components/ui/tooltip";
-import { useRecentViewed } from "@/components/recent-viewed/store";
+import { guestRecentViewed } from "@/components/recent-viewed/store";
+import { useToast } from "@/components/ui/toast";
+import { clearViewsAction, mergeViewsAction, removeViewAction } from "@/app/(user)/wishlist/recent-actions";
 import { formatAgo } from "@/lib/format";
 import { stagger } from "@/lib/motion";
 import { RECENT_VIEWED_MESSAGES as M, type RecentViewed } from "@/lib/recent-viewed";
@@ -26,18 +30,52 @@ function useNow(): number | null {
   return now;
 }
 
-export function RecentViewedList() {
-  const { items, ready, remove, clear } = useRecentViewed();
-  const now = useNow();
+/** 손님일 때 쌓인 브라우저 목록을 계정으로 한 번 옮긴다. 옮기면 브라우저 목록을 비우고 화면을 다시 받는다 */
+function useMergeGuestList() {
+  const guest = guestRecentViewed.useList();
+  const router = useRouter();
+  const sent = useRef(false);
+  useEffect(() => {
+    if (sent.current || guest.length === 0) return;
+    sent.current = true;
+    void mergeViewsAction(guest.map(({ kind, slug, at }) => ({ kind, slug, at }))).then((r) => {
+      if (!r.ok) return;
+      guestRecentViewed.clear();
+      router.refresh();
+    });
+  }, [guest, router]);
+}
 
-  if (!ready) {
-    return (
-      <div role="status" className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-[13px] text-mut">
-        <Spinner />
-        불러오는 중입니다.
-      </div>
-    );
+export function RecentViewedList({ items: initial }: { items: RecentViewed[] }) {
+  const now = useNow();
+  const toast = useToast();
+  const [items, setItems] = useState(initial);
+  // 서버가 새 목록을 주면(옮겨 담은 뒤 refresh) 그것을 따른다 — 렌더 중 비교로 맞춘다(effect 로 맞추면 한 번 옛 목록이 그려진다)
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) {
+    setSeen(initial);
+    setItems(initial);
   }
+  useMergeGuestList();
+
+  const remove = (it: RecentViewed) => {
+    const before = items;
+    setItems(before.filter((x) => !(x.kind === it.kind && x.slug === it.slug)));
+    void removeViewAction({ kind: it.kind, slug: it.slug }).then((r) => {
+      if (r.ok) return;
+      setItems(before);
+      toast(r.error);
+    });
+  };
+  const clear = () => {
+    const before = items;
+    setItems([]);
+    void clearViewsAction().then((r) => {
+      if (r.ok) return;
+      setItems(before);
+      toast(r.error);
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -99,7 +137,6 @@ export function RecentViewedList() {
               </li>
             ))}
           </ul>
-          <p className="text-[12.5px] text-dim">{M.note}</p>
         </>
       )}
     </div>

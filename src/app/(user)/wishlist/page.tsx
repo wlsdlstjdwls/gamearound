@@ -4,8 +4,8 @@
 // 2026-10-27(사용자): 줄에서 카드로("게임 목록이 카드 형태가 아니네"), 할인 알림 단추를 누르고 싶게, 정렬 이름 "할인 중 먼저" 를 "할인순" 으로,
 // 고른 정렬은 다음 접속에도 남는다(lib/prefs). 정렬 단추는 둘 다 주소에 값을 명시한다 — 빈 주소는 기억한 정렬로 연다.
 // 2026-10-29: 인디 게임 찜도 아래 칸에 선다(components/wishlist/indie-wishes). 정렬은 가격이 있는 게임 칸에만 건다.
-// 2026-12-17: 제목 밑에 "찜한 게임 | 최근 본" 탭(시안 5번 C안). 최근 본 탭은 이 브라우저에 적은 목록이라(components/recent-viewed)
-// 서버에 묻지 않는다 — 그 탭에서는 찜, 알림 질의를 건너뛴다.
+// 2026-12-17: 제목 밑에 "찜한 게임 | 최근 본 게임" 탭(시안 5번 C안). 최근 본 게임은 계정에 쌓인 목록(server/services/recent-views)이고,
+// 그 탭에서는 찜, 알림 질의를 건너뛴다.
 import { cheapestOf, formatPrice } from "@/lib/currency";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -36,6 +36,7 @@ import { cookies } from "next/headers";
 import { cn } from "@/lib/cn";
 import { WISHLIST_MESSAGES } from "@/lib/wishlist/messages";
 import { RecentViewedList } from "@/components/recent-viewed/list";
+import { listRecentViews } from "@/server/services/recent-views";
 import { RECENT_VIEWED_MESSAGES as RM } from "@/lib/recent-viewed";
 
 export const metadata: Metadata = { title: WISHLIST_MESSAGES.title };
@@ -87,6 +88,7 @@ function maxDiscount(item: WishlistItem): number {
 export default async function WishlistPage({ searchParams }: Props) {
   const sp = await searchParams;
   if ((Array.isArray(sp.tab) ? sp.tab[0] : sp.tab) === RECENT_TAB) {
+    const recent = await listRecentViews();
     return (
       <Page gap={26}>
         <NavPendingScope>
@@ -95,7 +97,7 @@ export default async function WishlistPage({ searchParams }: Props) {
             <Tabs recent />
           </header>
           <PendingRegion skeleton="card">
-            <RecentViewedList />
+            <RecentViewedList items={recent} />
           </PendingRegion>
         </NavPendingScope>
       </Page>

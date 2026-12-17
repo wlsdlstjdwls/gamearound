@@ -1,9 +1,10 @@
 // 최근 본 게임(2026-12-17 시안 5번 C안, 사용자 "게임이랑 인디게임이랑"). 찜 목록 화면의 "최근 본" 탭이 보여 준다.
-// 이 파일은 목록을 다루는 순수 함수와 상수만 둔다. 저장(localStorage)과 구독은 components/recent-viewed 가 맡는다.
+// 이 파일은 목록을 다루는 순수 함수와 상수만 둔다. 브라우저 저장과 구독은 components/recent-viewed, 회원 저장은 server/services/recent-views 가 맡는다.
 //
-// 서버에 두지 않는 이유: 최근 검색어(lib/search/recent)와 같다 — 기기마다 보는 것이 다르고, 브라우저를 지우면 같이 지워지는 것이 맞다.
-// 서버의 조회 기록(server/game-views)은 누가 봤는지 남기지 않기로 한 값이라 여기에 쓸 수 없다.
-// 볼 때 제목과 표지를 같이 적어 둔다 — 탭을 열 때 서버에 다시 묻지 않는다. 값(가격)은 적지 않는다: 적어 둔 값은 금방 낡는다.
+// 손님은 이 브라우저에만 쌓는다(최근 검색어와 같은 저장소, components/local-list). 볼 때 제목과 표지를 같이 적어 둔다.
+// 회원은 계정에 쌓는다(2026-12-17 사용자 "로그인한 회원은 기기 아니고 계정에 속하게") — 다른 기기에서도 같은 목록이다.
+// 손님일 때 쌓인 목록은 회원이 그 탭을 열 때 계정으로 옮긴다.
+// 서버의 조회 수(server/game-views)는 누가 봤는지 남기지 않기로 한 값이라 여기에 쓰지 않는다. 값(가격)은 적지 않는다: 적어 둔 값은 금방 낡는다.
 
 /** 기억하는 개수. 탭 한 장(카드 4열 기준 다섯 줄)에 다 들어오는 만큼 */
 export const RECENT_VIEWED_MAX = 20;
@@ -29,9 +30,8 @@ export const RECENT_VIEWED_MESSAGES = {
   clear: "전체 지우기",
   remove: (title: string) => `${title} 지우기`,
   emptyTitle: "아직 본 게임이 없어요",
-  emptyBody: "게임이나 인디 게임 상세를 열면 이 자리에 쌓여요. 이 기기에서 본 것만 보여요.",
+  emptyBody: "게임이나 인디 게임 상세를 열면 이 자리에 쌓여요.",
   emptyAction: "게임 둘러보기",
-  note: "이 기기에서 본 게임만 보여요.",
 } as const;
 
 const same = (a: Pick<RecentViewed, "kind" | "slug">, b: Pick<RecentViewed, "kind" | "slug">) => a.kind === b.kind && a.slug === b.slug;

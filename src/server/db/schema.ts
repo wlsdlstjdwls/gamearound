@@ -61,6 +61,8 @@ export * from "./schema-game-events";
 export * from "./schema-consents";
 // 회사 페이지 관리 신청(schema-company-claims.ts, 2026-11-03). 사람이 쓰는 세계라 갈라 뒀다.
 export * from "./schema-company-claims";
+// 회원의 최근 본 게임(schema-recent-views.ts, 2026-12-17). 게임, 인디 글을 한 줄로 섞는 목록이라 따로 뒀다.
+export * from "./schema-recent-views";
 
 
 /** 화면과 수집의 기준 지역. 이 값이 아닌 행은 "참고 가격" 으로만 보여 준다 */
