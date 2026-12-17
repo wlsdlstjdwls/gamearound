@@ -25,8 +25,8 @@ const ROW_COVER = "relative aspect-[460/215] w-[88px] shrink-0 overflow-hidden r
  * 줄은 그림 | 제목과 장르 | 출시 알림 한 줄이다. 좁은 화면에서 날짜 칸과 줄 아래 단추 한 줄을 걷으니 한 화면에 줄이 두 배 가까이 선다.
  * 그림을 좁은 화면에서 72 로 줄인 이유: 390 에서 88 이면 작은 출시 알림 단추를 옆에 세웠을 때 제목 칸이 120px 대로 줄어 이름이 세 줄로 접혔다
  */
-const COMPACT_SHELL = "group relative flex items-center gap-3 rounded-[var(--radius-md)] bg-surface p-3 shadow-hair transition-shadow hover:shadow-2 sm:gap-4 sm:p-3.5";
-const COMPACT_COVER = "relative aspect-[460/215] w-[72px] shrink-0 overflow-hidden rounded-[var(--radius-inset)] bg-surface-3 shadow-hair sm:w-[132px]";
+export const UPCOMING_ROW_COMPACT_SHELL = "group relative flex items-center gap-3 rounded-[var(--radius-md)] bg-surface p-3 shadow-hair transition-shadow hover:shadow-2 sm:gap-4 sm:p-3.5";
+export const UPCOMING_ROW_COMPACT_COVER = "relative aspect-[460/215] w-[72px] shrink-0 overflow-hidden rounded-[var(--radius-inset)] bg-surface-3 shadow-hair sm:w-[132px]";
 
 /** 줄 하나. 날짜가 null 이면 출시일 미정 상자의 줄이다(날짜 칸에 "미정") */
 type RowEntry = { game: GameSummary; releaseDate: string | null };
@@ -57,14 +57,14 @@ function RowText({ entry, title, subtitle, compact = false }: { entry: RowEntry;
 
 /**
  * subtitle: 본편 이름처럼 장르보다 먼저 읽혀야 하는 한 마디(출시 예정의 추가 콘텐츠 상자). 장르 줄 앞에 붙는다.
- * showDate: false 면 날짜 묶음 안의 줄이다(위 COMPACT_SHELL 주석). 출시일 미정 상자, 추가 콘텐츠 상자, 인기순 정렬은 날짜 칸을 그대로 둔다
+ * showDate: false 면 날짜 묶음 안의 줄이다(위 UPCOMING_ROW_COMPACT_SHELL 주석). 출시일 미정 상자, 추가 콘텐츠 상자, 인기순 정렬은 날짜 칸을 그대로 둔다
  */
 export function UpcomingRow({ entry, subtitle, showDate = true }: { entry: RowEntry; subtitle?: string; showDate?: boolean }) {
   const title = entry.game.titleKo ?? entry.game.titleEn;
   if (!showDate) {
     return (
-      <div className={COMPACT_SHELL}>
-        <span className={COMPACT_COVER}>
+      <div className={UPCOMING_ROW_COMPACT_SHELL}>
+        <span className={UPCOMING_ROW_COMPACT_COVER}>
           <CoverImage src={entry.game.coverUrl} alt="" sizes="132px" />
         </span>
         <RowText entry={entry} title={title} subtitle={subtitle} compact />

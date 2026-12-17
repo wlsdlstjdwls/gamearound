@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { NEWS_BOX, NewsHead } from "@/components/community/news-blocks";
 import { Button, buttonClass } from "@/components/ui/button";
+import { Bone, repeat } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { BADGE_MESSAGES as B, type BadgeKind, type BadgeState } from "@/lib/indie/badge";
 import { INDIE_FROM, INDIE_FROM_PARAM } from "@/lib/indie/query";
@@ -89,5 +90,31 @@ export function MyBadges({ slug, title, badges, visits }: { slug: string; title:
         </div>
       </div>
     </section>
+  );
+}
+
+// 스켈레톤의 배지 칸 수 — 실물의 배지 셋(인디, 슈퍼루키, 명예의 전당)
+const SKELETON_BADGES = 3;
+
+/** MyBadges 의 스켈레톤 — 머리(제목, 안내)와 같은 판 안 배지 세 칸(그림, 이름, 획득 여부) */
+export function MyBadgesSkeleton() {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-baseline gap-x-2.5">
+        <Bone className="h-[18px] w-16" />
+        <Bone className="h-[13px] w-36" />
+      </div>
+      <div className={cn(NEWS_BOX, "flex flex-col gap-4 p-4 sm:p-5")}>
+        <div className="grid grid-cols-3 gap-2">
+          {repeat(SKELETON_BADGES, (i) => (
+            <div key={i} className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] bg-surface-2/40 px-2 pb-2.5 pt-2">
+              <Bone className="h-[80px] w-[72px] rounded-[var(--radius-md)]" />
+              <Bone className="my-[3px] h-[13px] w-12" />
+              <Bone className="my-[2px] h-3 w-9" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

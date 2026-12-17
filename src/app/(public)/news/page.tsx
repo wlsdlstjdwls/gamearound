@@ -8,7 +8,7 @@ import { DbUnavailable } from "@/components/db-unavailable";
 import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import type { Metadata } from "next";
 import { withListRobots } from "@/lib/seo/constants";
-import { NewsList } from "@/components/news-list";
+import { NewsList, NewsListSkeleton } from "@/components/news-list";
 import { Pagination } from "@/components/pagination";
 import { Page, PageHead } from "@/components/ui/page";
 import { NEWS_MESSAGES as M, newsCountText } from "@/lib/news/messages";
@@ -59,7 +59,7 @@ export default async function NewsPage({ searchParams }: Props) {
         <EmptyState title={M.empty} />
       ) : (
         <>
-          <PendingRegion>
+          <PendingRegion skeleton={<NewsListSkeleton />}>
             <NewsList items={items} showGame />
           </PendingRegion>
           <Pagination page={page} totalPages={totalPages} hrefFor={(p) => (p === 1 ? ROUTES.news : `${ROUTES.news}?page=${p}`)} />

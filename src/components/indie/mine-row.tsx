@@ -14,6 +14,7 @@ import { buttonClass } from "@/components/ui/button";
 import { FadeImage } from "@/components/ui/fade-image";
 import { EyeIcon, GamepadIcon, HeartIcon, TrophyIcon } from "@/components/ui/icons";
 import { Clamp } from "@/components/ui/tooltip";
+import { Bone, repeat } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { formatDotDate } from "@/lib/format";
 import { FAME_MESSAGES } from "@/lib/indie/fame";
@@ -114,5 +115,39 @@ export function MineRow({ post: p, rank, i }: { post: IndieMineRowDto; rank: num
         )}
       </div>
     </li>
+  );
+}
+
+// 스켈레톤 진행 단계 수 — ReviewSteps 의 세 단계(신청, 검토, 등록)
+const SKELETON_STEPS = 3;
+
+/**
+ * MineRow 의 스켈레톤 — 같은 판과 세 기둥: 그림(16:9) | 이름, 한 줄 소개, 신청일 | 오른쪽 기둥의 진행 단계, 단추.
+ * 다시 조회 중 내 게임 관리 자리(ui/nav-pending 의 PendingRegion)에 선다
+ */
+export function MineRowSkeleton() {
+  return (
+    <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-4 gap-y-4 rounded-[var(--radius-panel)] bg-surface p-4 shadow-hair sm:grid-cols-[176px_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-3">
+      <Bone className="aspect-[16/9] self-start rounded-[var(--radius-cover)]" />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <Bone className="my-[3px] h-[17px] w-[58%]" />
+        <Bone className="my-[3px] h-[14px] w-[82%]" />
+        <Bone className="my-[2px] h-3 w-[38%]" />
+      </div>
+      <div className="col-span-2 flex flex-col gap-3 border-t border-line-soft pt-4 sm:col-span-1 sm:w-[260px] sm:gap-2.5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+        <div className="grid grid-cols-[auto_minmax(16px,1fr)_auto_minmax(16px,1fr)_auto] items-start gap-x-1.5">
+          {repeat(SKELETON_STEPS, (i) => [
+            i > 0 && <Bone key={`l${i}`} className="mt-[11px] h-0.5" />,
+            <span key={`s${i}`} className="flex flex-col items-center gap-1.5">
+              <Bone className="size-6 rounded-full" />
+              <Bone className="h-3 w-9" />
+            </span>,
+          ])}
+        </div>
+        <div className="flex items-center gap-2">
+          <Bone className="h-8 w-[84px] rounded-[var(--radius-sm)]" />
+        </div>
+      </div>
+    </div>
   );
 }

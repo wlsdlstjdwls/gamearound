@@ -8,6 +8,7 @@
 //   소개글은 등록할 때 반드시 채우는 칸이라 링크로만 가른다. 수정 화면에서는 고른 자리(#이미지, #소개)를 화면 맨 위에 세운다(ui/hash-scroll).
 import Link from "next/link";
 import { NewsHead, NEWS_BOX } from "@/components/community/news-blocks";
+import { Bone, repeat } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
 import { TrendUpIcon } from "@/components/ui/icons";
@@ -69,5 +70,39 @@ export function NextActions({ post, live, rejected = false }: { post: { id: stri
         </div>
       </div>
     </section>
+  );
+}
+
+// 스켈레톤의 할 일 줄 수 — 실물이 세우는 할 일 넷과 같다
+const SKELETON_ROWS = 4;
+
+/**
+ * NextActions 의 스켈레톤 — 머리(제목, 한 줄 안내), 같은 판 안 할 일 줄(제목, 설명 | 오른쪽 꼬리표 알약), 바닥 전체 폭 단추.
+ * 다시 조회 중 내 게임 관리 자리(ui/nav-pending 의 PendingRegion)에 선다
+ */
+export function NextActionsSkeleton() {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-baseline gap-x-2.5">
+        <Bone className="h-[18px] w-24" />
+        <Bone className="h-[13px] w-32" />
+      </div>
+      <div className={cn(NEWS_BOX, "flex flex-col")}>
+        <ul className="divide-y divide-line-soft">
+          {repeat(SKELETON_ROWS, (i) => (
+            <li key={i} className="flex items-start gap-3 px-4 py-3">
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Bone className="h-4 w-[52%]" />
+                <Bone className="h-3 w-[76%]" />
+              </span>
+              <Bone className="h-6 w-14 shrink-0 rounded-full" />
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-line-soft p-3">
+          <Bone className="h-10 w-full rounded-[var(--radius-sm)]" />
+        </div>
+      </div>
+    </div>
   );
 }

@@ -3,6 +3,7 @@
 //   아래: 네 칸 막대(입장, 인디 게임, 슈퍼루키, 명예의 전당). 지나온 칸은 진한 회색, 지금 칸은 먹색, 아직 칸은 옅은 회색
 // 서버 컴포넌트다. 값은 services/indie/hub 의 getMyLadderStatus(고른 게임 slug).
 import { NEWS_BOX } from "@/components/community/news-blocks";
+import { Bone, repeat } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { LADDER, LADDER_STEPS, ladderInfo } from "@/lib/indie/ladder";
 import { MINE_MESSAGES as M } from "@/lib/indie/ladder-messages";
@@ -58,5 +59,25 @@ export function StageCard({ status, review }: { status: MyLadderStatus; review: 
         ))}
       </ol>
     </section>
+  );
+}
+
+/**
+ * StageCard 의 스켈레톤 — 다시 조회 중 내 게임 관리 자리(ui/nav-pending 의 PendingRegion)에 선다.
+ * 같은 판(NEWS_BOX), 같은 배치: 왼쪽 이름표, 단계 이름(크게), 요약 한 줄 | 오른쪽 점수 상자 | 아래 네 칸 막대
+ */
+export function StageCardSkeleton() {
+  return (
+    <div className={cn(NEWS_BOX, "flex flex-col gap-4 p-4 sm:p-5")}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Bone className="my-[2px] h-3 w-14" />
+          <Bone className="my-1 h-[24px] w-28" />
+          <Bone className="my-[3px] h-[13px] w-[min(240px,80%)]" />
+        </div>
+        <Bone className="h-[60px] w-[88px] shrink-0 rounded-[var(--radius-md)]" />
+      </div>
+      <div className="grid grid-cols-4 gap-1">{repeat(LADDER.length, (i) => <Bone key={i} className="h-[35px] rounded-md" />)}</div>
+    </div>
   );
 }

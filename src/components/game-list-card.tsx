@@ -37,9 +37,9 @@ export const LIST_CARD_SHELL = "card-panel !rounded-[var(--radius-card)] grid h-
 /** 정사각 그림 한 변(목업 72px, 좁은 화면 64px). 좁은 화면에서는 오른쪽 칸 줄 셋을 다 차지한다 */
 export const LIST_THUMB_CLASS = "relative size-16 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair max-sm:row-span-3 sm:size-[72px]";
 /** 칸막이 — 이름 묶음, 장르, 값 사이. 좁은 화면에서는 걷는다 */
-const DIVIDER = "sm:border-t sm:border-line";
+export const LIST_CARD_DIVIDER = "sm:border-t sm:border-line";
 /** 좁은 화면에서 오른쪽 칸에 서는 줄 */
-const RIGHT_CELL = "max-sm:col-start-2";
+export const LIST_CARD_RIGHT_CELL = "max-sm:col-start-2";
 
 export function GameListCard({ game, variant = "discount", highlight }: { game: GameSummary; variant?: "discount" | "release"; highlight?: CardHighlight }) {
   const title = game.titleKo ?? game.titleEn;
@@ -61,7 +61,7 @@ export function GameListCard({ game, variant = "discount", highlight }: { game: 
             <CoverImage src={game.coverUrl} alt={`${title} 커버`} sizes="160px" />
           </span>
         </span>
-        <div className={cn(RIGHT_CELL, "flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5 max-sm:pr-8 sm:gap-1")}>
+        <div className={cn(LIST_CARD_RIGHT_CELL, "flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5 max-sm:pr-8 sm:gap-1")}>
           {/* 카드 전체를 덮는 것은 제목 링크의 ::after 다(game-card 와 같은 수법) — 찜 하트만 z-10 으로 그 위에 뜬다 */}
           <Link
             href={`/games/${game.slug}`}
@@ -78,7 +78,7 @@ export function GameListCard({ game, variant = "discount", highlight }: { game: 
 
       {/* 남은 할인 기간은 장르 줄 오른쪽 끝이다 — 값 줄에 두면 할인율, 값, 정가 뒤에 못 붙고 혼자 다음 줄로 떨어져 카드마다 키가 갈렸다 */}
       {hasMiddle && (
-      <div className={cn(DIVIDER, RIGHT_CELL, "flex items-center gap-2 py-1 text-[12.5px] text-mut sm:min-h-[40px] sm:py-2.5")}>
+      <div className={cn(LIST_CARD_DIVIDER, LIST_CARD_RIGHT_CELL, "flex items-center gap-2 py-1 text-[12.5px] text-mut sm:min-h-[40px] sm:py-2.5")}>
         {/* 판매 형태 꼬리표(무료 플레이, 앞서 해보기)는 장르 글자 앞에 선다(game-card 와 같다) */}
         {tags.map((t) => (
           <Tag key={t} small tone="info">
@@ -102,7 +102,7 @@ export function GameListCard({ game, variant = "discount", highlight }: { game: 
       )}
 
       {/* 값 줄은 카드 바닥에 붙는다 — 같은 줄 카드끼리 값이 한 높이에 서서 가로로 견줄 수 있다. 값을 모르면 세우지 않는다(game-card 주석) */}
-      <div className={cn(DIVIDER, RIGHT_CELL, "mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:pt-3")}>
+      <div className={cn(LIST_CARD_DIVIDER, LIST_CARD_RIGHT_CELL, "mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:pt-3")}>
         {/* 출시 당일 표지는 값을 몰라도 선다(game-card 와 같다, ui/release-today-mark) */}
         <ReleaseTodayMark releaseDate={best?.releaseDate} />
         {best && best.currentPrice !== null && (

@@ -13,6 +13,7 @@ import { DiscountStamp } from "@/components/game-card";
 import { EmptyState } from "@/components/empty-state";
 import { WishlistRemoveButton } from "@/components/wishlist-button";
 import { WishlistCard } from "@/components/wishlist/item";
+import { WISH_BODY, WISH_CARD_SHELL, WISH_COVER, WISH_GRID, WishlistGridSkeleton } from "@/components/wishlist/item-skeleton";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ImageFallback } from "@/components/ui/image-fallback";
 import { Page, PageHead, SectionHead } from "@/components/ui/page";
@@ -27,7 +28,7 @@ import { listAlerts } from "@/server/services/alerts";
 import { listMyIndieWishes } from "@/server/services/indie";
 import { IndieWishes } from "@/components/wishlist/indie-wishes";
 import { StoreMore, type StoreMoreRow } from "@/components/wishlist/store-more";
-import { NavChip, NavPendingScope, NavSegment, PendingRegion } from "@/components/ui/nav-pending";
+import { NavChip, NavPendingScope, NavPickSkeleton, NavSegment, PendingRegion } from "@/components/ui/nav-pending";
 import { SEGMENT_ROW } from "@/components/ui/segment";
 import { BellIcon, HeartIcon } from "@/components/ui/icons";
 import { RememberPref } from "@/components/remember-pref";
@@ -35,7 +36,7 @@ import { PREF_COOKIES, readPref } from "@/lib/prefs";
 import { cookies } from "next/headers";
 import { cn } from "@/lib/cn";
 import { WISHLIST_MESSAGES } from "@/lib/wishlist/messages";
-import { RecentViewedList } from "@/components/recent-viewed/list";
+import { RecentViewedList, RecentViewedListSkeleton } from "@/components/recent-viewed/list";
 import { listRecentViews } from "@/server/services/recent-views";
 import { RECENT_VIEWED_MESSAGES as RM } from "@/lib/recent-viewed";
 
@@ -96,7 +97,7 @@ export default async function WishlistPage({ searchParams }: Props) {
             <PageHead menuScreen title={WISHLIST_MESSAGES.title} />
             <Tabs recent />
           </header>
-          <PendingRegion>
+          <PendingRegion skeleton={<NavPickSkeleton group="tab" picks={[{ href: ROUTES.wishlist, skeleton: <WishlistGridSkeleton /> }]}><RecentViewedListSkeleton /></NavPickSkeleton>}>
             <RecentViewedList items={recent} />
           </PendingRegion>
         </NavPendingScope>
@@ -140,7 +141,7 @@ export default async function WishlistPage({ searchParams }: Props) {
         )}
       </header>
 
-      <PendingRegion className="flex flex-col gap-4">
+      <PendingRegion className="flex flex-col gap-4" skeleton={<NavPickSkeleton group="tab" picks={[{ href: `${ROUTES.wishlist}?tab=${RECENT_TAB}`, skeleton: <RecentViewedListSkeleton /> }]}><WishlistGridSkeleton /></NavPickSkeleton>}>
       <SectionHead title={WISHLIST_MESSAGES.gamesSection} note={items.length > 0 ? `${items.length}개` : undefined} size="sub" />
       {items.length === 0 ? (
         <EmptyState
@@ -151,9 +152,8 @@ export default async function WishlistPage({ searchParams }: Props) {
           action={{ href: gamesHref({}, { onSale: true }), label: "할인 목록 보기" }}
         />
       ) : (
-        // min(): 화면이 칸보다 좁아도 칸이 줄어야 한다. 안 씌우면 360px 기기에서 카드가 화면 밖으로 나간다
-        // 좁은 화면은 한 줄 가로 카드(커버 왼쪽)다(2026-10-28 사용자 "불필요한 스크롤"). 세로 카드면 다섯 개에 2,000px 을 내려야 했다
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] sm:gap-5">
+        // 격자 값은 스켈레톤과 같이 쓴다(wishlist/item-skeleton). 좁은 화면은 한 줄 가로 카드(커버 왼쪽)다(2026-10-28 사용자 "불필요한 스크롤"). 세로 카드면 다섯 개에 2,000px 을 내려야 했다
+        <ul className={WISH_GRID}>
           {sorted.map(({ game }, i) => {
             // "최저" 표시는 같은 통화끼리만 뜻이 있다 — 기준을 lib/currency 한 곳에서만 정한다
             const cheapest = cheapestOf(game.platforms);
@@ -169,8 +169,8 @@ export default async function WishlistPage({ searchParams }: Props) {
               // 카드 전체가 게임 상세로 가는 자리다(2026-11-23 사용자 "카드에 마우스를 올려도 단추 색도 커서도 안 바뀐다").
               // 떠오르는 hover(lift)는 그대로 두고, 제목 링크의 덧면(after:inset-0)을 카드 전체로 펼쳐 커서와 누름이 카드 어디서나 같게 했다.
               // 카드에 올리면 알림 단추도 같이 한 단계 진해진다(group-hover). 알림 단추, 지우기, 스토어 더보기는 덧면 위(relative z-10)에 서서 제 일을 한다
-              <WishlistCard key={game.id} className="enter-item lift group relative flex cursor-pointer gap-3 overflow-hidden p-2 sm:flex-col sm:gap-1 sm:p-2.5 rounded-[var(--radius-panel)] bg-surface shadow-[var(--elev-card)] transition-shadow duration-base hover:shadow-[var(--elev-card-hover)]" style={stagger(i)}>
-                <Link href={`/games/${game.slug}`} className="cover-zoom relative block min-h-[96px] w-[108px] shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair sm:w-auto" tabIndex={-1} aria-hidden>
+              <WishlistCard key={game.id} className={cn(WISH_CARD_SHELL, "enter-item lift group cursor-pointer transition-shadow duration-base hover:shadow-[var(--elev-card-hover)]")} style={stagger(i)}>
+                <Link href={`/games/${game.slug}`} className={cn(WISH_COVER, "cover-zoom")} tabIndex={-1} aria-hidden>
                   {game.coverUrl ? (
                     <FadeImage
                       src={game.coverUrl}
@@ -186,7 +186,7 @@ export default async function WishlistPage({ searchParams }: Props) {
                   )}
                 </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-2 py-1 pr-1 sm:gap-2.5 sm:px-1.5 sm:pb-1 sm:pt-2">
+                <div className={WISH_BODY}>
                   <div className="flex items-start justify-between gap-2">
                     <Link href={`/games/${game.slug}`} className="min-w-0 text-[15px] font-extrabold tracking-[-0.025em] text-ink underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">
                       <Clamp>{title}</Clamp>

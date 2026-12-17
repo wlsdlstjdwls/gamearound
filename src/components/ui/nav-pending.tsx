@@ -125,6 +125,17 @@ export function useNavGroupGo(group: string): ((href: string) => void) | undefin
 }
 
 /**
+ * 탭, 보기 전환처럼 결과 모양 자체가 바뀌는 이동에서 스켈레톤을 고른다 — 지금 화면이 아니라 **가는 화면**의 모양이 서야 한다
+ * (2026-12-17 실측: 찜 목록에서 "최근 본 게임" 탭을 누르면 찜 카드 스켈레톤이 섰다). 그 무리에서 방금 누른 주소가 picks 에 있으면 그 스켈레톤,
+ * 아니면 children(지금 화면 모양). 주소로 고르는 이유: 서버 컴포넌트가 함수를 넘길 수 없다
+ */
+export function NavPickSkeleton({ group, picks, children }: { group: string; picks: { href: string; skeleton: React.ReactNode }[]; children: React.ReactNode }) {
+  const picked = useNavPicked(group);
+  const hit = picked === undefined ? undefined : picks.find((p) => p.href === picked);
+  return <>{hit ? hit.skeleton : children}</>;
+}
+
+/**
  * 링크가 아닌 자리(드롭다운, 입력칸)가 같은 틀 안에서 주소로 갈 때. 결과 자리(PendingRegion)가 같이 흐려진다.
  * 틀 밖이면 undefined — 부르는 쪽이 평범한 이동으로 내려간다.
  */
@@ -137,14 +148,15 @@ export function useNavPendingGo(): ((href: string) => void) | undefined {
  * 결과 자리. 누를 수는 있다(가려 막지 않는다) — 기다리는 동안 다른 칩으로 바꿔 누를 수 있어야 한다.
  * 틀 안 칩의 이동뿐 아니라 화면 밖 메뉴(하위 메뉴 띠, 게시판 보조 칩)의 이동에도 흐려진다(ui/route-pending)
  */
-export function PendingRegion({ className, children }: { className?: string; children: React.ReactNode }) {
+/** skeleton: 그 화면 결과 부품과 같은 꼴의 스켈레톤(부품 옆의 *Skeleton). 느릴 때 옛 결과 자리에 선다(ui/pending-swap) */
+export function PendingRegion({ className, skeleton, children }: { className?: string; skeleton: React.ReactNode; children: React.ReactNode }) {
   const scopePending = useContext(ScopeContext)?.pending ?? false;
   const routePending = useRoutePending();
   const pending = scopePending || routePending;
   // 머리띠 아래 파란 진행 띠(PendingBar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 대신 결과 자리에 뼈대가 선다(같은 날 사용자가 스켈레톤을 골랐다).
-  // 뼈대는 옛 결과를 본떠 세운다(ui/pending-swap) — 화면마다 모양을 따로 그리지 않는다
+  // 스켈레톤은 화면마다 그 결과 부품에 맞춰 따로 그린 것을 받는다(2026-12-17 사용자 "각 화면별로 그 해당 컴포넌트에 맞게")
   return (
-    <PendingSwap pending={pending} className={className}>
+    <PendingSwap pending={pending} skeleton={skeleton} className={className}>
       {children}
     </PendingSwap>
   );

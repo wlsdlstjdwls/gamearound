@@ -19,9 +19,15 @@ import { stagger } from "@/lib/motion";
 import { PAID_PRODUCTS_ON } from "@/lib/payments/flags";
 import { MAKER_BADGE_MESSAGES } from "@/lib/indie/stats-messages";
 import type { PostRowDto } from "@/server/services/community";
+import { Bone, repeat } from "@/components/ui/skeleton";
 
 /** 추천이 이만큼이면 숫자를 진하게 — 인기 글이 값 칸에서 저절로 튄다(라운지 급상승 글이 대개 두 자릿수 추천이다) */
 const HOT_LIKES = 10;
+
+/** 판(bare 가 아닐 때), 줄 묶음, 줄 상자 — 실물과 스켈레톤이 같은 틀을 쓴다 */
+const LIST_PANEL = "overflow-hidden rounded-[var(--radius-md)] bg-surface shadow-hair";
+const LIST_ROWS = "divide-y divide-line-soft";
+const ROW_BOX = "flex min-h-[60px] flex-col gap-1 px-4 py-3 sm:py-2.5";
 
 /** 칸 폭. 순위, 말머리 칸은 켜질 때만 붙는다. 글쓴이 132px 는 한글 닉네임 8자, 날짜 56px 는 "10.26" 과 "3분 전" 이 든다 */
 function gridCols(rank: boolean, category: boolean) {
@@ -65,6 +71,22 @@ function Author({ p }: { p: PostRowDto }) {
   );
 }
 
+/** 칸 이름 머리 줄 — 넓은 화면에서만. 낭독기는 줄마다 숨은 칸 이름을 읽으므로 머리 줄을 건너뛴다. 스켈레톤도 같은 머리 줄을 세운다 */
+function ListHead({ rank, showCategory }: { rank: boolean; showCategory: boolean }) {
+  const H = M.listHead;
+  return (
+    <div aria-hidden className={cn(gridCols(rank, showCategory), "hidden h-10 border-b border-line px-4 text-center text-[12px] font-medium text-dim sm:grid")}>
+      {rank && <span>{H.rank}</span>}
+      {showCategory && <span>{H.category}</span>}
+      <span>{H.title}</span>
+      <span>{H.author}</span>
+      <span>{H.date}</span>
+      <span>{H.views}</span>
+      <span>{H.likes}</span>
+    </div>
+  );
+}
+
 /**
  * rankFrom: 순위 번호의 시작값. 쪽을 넘겨도 순위가 1부터 다시 세지 않게 목록이 앞 쪽의 글 수를 넘긴다.
  * bare: 이미 흰 판 안에 서는 목록(게시판 목록, 내 활동) — 판을 한 겹 더 두르지 않는다.
@@ -76,24 +98,15 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
   const cols = gridCols(rank, showCategory);
   const H = M.listHead;
   return (
-    <div className={cn(!bare && "overflow-hidden rounded-[var(--radius-md)] bg-surface shadow-hair")}>
-      {/* 머리 줄은 넓은 화면에서만. 낭독기는 줄마다 숨은 칸 이름을 읽으므로 머리 줄을 건너뛴다 */}
-      <div aria-hidden className={cn(cols, "hidden h-10 border-b border-line px-4 text-center text-[12px] font-medium text-dim sm:grid")}>
-        {rank && <span>{H.rank}</span>}
-        {showCategory && <span>{H.category}</span>}
-        <span>{H.title}</span>
-        <span>{H.author}</span>
-        <span>{H.date}</span>
-        <span>{H.views}</span>
-        <span>{H.likes}</span>
-      </div>
-      <ul className="divide-y divide-line-soft">
+    <div className={cn(!bare && LIST_PANEL)}>
+      <ListHead rank={rank} showCategory={showCategory} />
+      <ul className={LIST_ROWS}>
         {posts.map((p, i) => {
           const g = p.game ?? p.indie;
           const sub = showCategory && <SubLabel p={p} />;
           return (
             <li key={p.id} className="enter-item" style={stagger(i)}>
-              <Link href={p.href} className={cn(cols, "group flex min-h-[60px] flex-col gap-1 px-4 py-3 text-left transition-colors duration-fast hover:bg-surface-4 sm:py-2.5 sm:text-center")}>
+              <Link href={p.href} className={cn(cols, ROW_BOX, "group text-left transition-colors duration-fast hover:bg-surface-4 sm:text-center")}>
                 {rank && <span className="hidden text-[13px] font-bold tabular-nums text-acc sm:block">{rankFrom + i}</span>}
                 {showCategory && (
                   <span className="hidden flex-col items-center gap-0.5 text-[13px] text-mut sm:flex">
@@ -144,6 +157,46 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
             </li>
           );
         })}
+      </ul>
+    </div>
+  );
+}
+
+/** 제목 막대 폭 — 줄마다 달라야 실제 글 목록처럼 읽힌다 */
+const TITLE_W = ["w-[58%]", "w-[44%]", "w-[66%]", "w-[50%]", "w-[62%]", "w-[40%]", "w-[54%]"] as const;
+
+/**
+ * 다시 조회 중 PostList 자리(ui/nav-pending 의 PendingRegion). 실물과 같은 판, 머리 줄, 칸 격자, 줄 상자(min-h 60, 헤어라인)에
+ * 칸마다 막대 하나씩만 세운다: 제목은 실물 글줄(15px x 1.4 + 밑줄 자리 3px) 안 가운데, 글쓴이는 20px 원 + 이름, 값 칸은 숫자 폭 막대.
+ * 좁은 화면은 실물처럼 머리 줄(말머리, 게임) | 제목 | 값 한 줄의 세 단으로 선다
+ */
+export function PostListSkeleton({ rank = false, showCategory = true, bare = false, rows = 10 }: { rank?: boolean; showCategory?: boolean; bare?: boolean; rows?: number }) {
+  const cols = gridCols(rank, showCategory);
+  return (
+    <div className={cn(!bare && LIST_PANEL)}>
+      <ListHead rank={rank} showCategory={showCategory} />
+      <ul className={LIST_ROWS}>
+        {repeat(rows, (i) => (
+          <li key={i}>
+            <div className={cn(cols, ROW_BOX)}>
+              {rank && <Bone className="mx-auto hidden h-[13px] w-4 sm:block" />}
+              {showCategory && <Bone className="mx-auto hidden h-[13px] w-10 sm:block" />}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                {(showCategory || rank) && <Bone className="my-[3px] h-3 w-20 sm:hidden" />}
+                <Bone className={cn("mb-[6px] mt-[3px] h-[15px]", TITLE_W[i % TITLE_W.length])} />
+              </span>
+              <span className="flex min-w-0 items-center gap-x-2 sm:contents">
+                <span className="flex items-center gap-1.5">
+                  <Bone className="size-5 shrink-0 rounded-full" />
+                  <Bone className="h-3 w-14" />
+                </span>
+                <Bone className="h-3 w-10 sm:mx-auto" />
+                <Bone className="h-3 w-8 sm:mx-auto" />
+                <Bone className="h-3 w-6 sm:mx-auto" />
+              </span>
+            </div>
+          </li>
+        ))}
       </ul>
     </div>
   );

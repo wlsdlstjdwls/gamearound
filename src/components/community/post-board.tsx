@@ -10,7 +10,7 @@ import Link from "next/link";
 import { cache, Suspense } from "react";
 import { BoardControls } from "@/components/community/board-controls";
 import { BoardSideLinks } from "@/components/community/board-side-links";
-import { PostList } from "@/components/community/post-list";
+import { PostList, PostListSkeleton } from "@/components/community/post-list";
 import { PromoPins } from "@/components/promo/promo-pins";
 import { WriteLink } from "@/components/community/write-link";
 import { BoardGuide } from "@/components/lounge/board-guide";
@@ -126,7 +126,8 @@ async function Results({ categories, base, query, pinned }: { categories: readon
       : { title: M.emptyTitle, description: M.emptyLead, action: { href: writePath(categories.length === 1 ? categories[0] : undefined), label: M.write } };
   return (
     <>
-      <PendingRegion>
+      {/* 스켈레톤은 글 줄만 본뜬다 — 고정 홍보 카드는 거름 없는 첫 쪽에만 서서, 다시 조회해 가는 화면에는 대개 없다 */}
+      <PendingRegion skeleton={<PostListSkeleton bare rank={query.tab === "popular"} showCategory={categories.length > 1} />}>
         {pins.length > 0 && <PromoPins pins={pins} />}
         {/* 갈래 하나짜리 게시판(개발일지, 질문/피드백)은 말머리를 안 단다 — 메뉴 칸이 이미 그 이름이라 줄마다 같은 딱지가 섰다(2026-11-30 사용자 "태그가 너무 많다") */}
         <PostList bare posts={page.items} rank={query.tab === "popular"} rankFrom={(page.page - 1) * POSTS_PAGE_SIZE + 1} empty={empty} showCategory={categories.length > 1} />

@@ -28,6 +28,7 @@ import { Pagination } from "@/components/pagination";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { UpcomingMonthNav } from "@/components/upcoming-month-nav";
 import { UpcomingRow } from "@/components/upcoming-row";
+import { UpcomingPendingSkeleton } from "@/components/upcoming-skeleton";
 import { UpcomingTba } from "@/components/upcoming-tba";
 import { NavChip } from "@/components/ui/nav-pending";
 import { Page, SectionHead } from "@/components/ui/page";
@@ -270,11 +271,16 @@ export default async function UpcomingPage({ searchParams }: Props) {
         {/* 요즘 많이 찾는 장르 칩은 걷었다(2026-10-27 사용자) — 장르 드롭다운과 같은 일을 두 번 했다. 되살리면 topGenres 에 genres 앞 넷을 넘긴다 */}
         <UpcomingFilterBar filter={filter} place={{ all, month: all ? undefined : requested }} genres={genres} topGenres={[]} />
 
-        <PendingRegion className="flex flex-col gap-5">
+        {/* 달 띠는 결과 자리(PendingRegion) 밖에 둔다(2026-12-17) — 안에 두면 느린 조회에서 띠까지 스켈레톤에 덮여 누른 달 칩이 사라진다(AGENTS 6장 "누른 순간 화면이 먼저 바뀐다").
+            Page 의 틈(20)이 PendingRegion 의 gap-5 와 같아 자리는 그대로다. 숨은 띠(sm:hidden)는 틈을 먹지 않는다.
+            넓은 화면은 달이 둘 이상일 때만 세운다(고를 데가 없는 띠는 제목을 한 번 더 쓰는 일이다). 좁은 화면은 늘 선다 — 맨 앞 "전체" 칩이 보기 전환 자리다 */}
+        {all
+          ? months.length > 0 && <UpcomingMonthNav months={months} activeKey="" filter={filter} all phoneOnly />
+          : active && (months.length > 1 ? <UpcomingMonthNav months={months} activeKey={active.key} filter={filter} /> : <UpcomingMonthNav months={months} activeKey={active.key} filter={filter} phoneOnly />)}
+
+        <PendingRegion className="flex flex-col gap-5" skeleton={<UpcomingPendingSkeleton all={all} filter={filter} />}>
           {all ? (
             <>
-            {/* 좁은 화면은 전체 보기에서도 달 줄이 선다 — 맨 앞 "전체" 칩이 켜진 채로, 보기 전환 칩 대신이다(upcoming-month-nav 의 all). 넓은 화면은 숨는다 */}
-            {months.length > 0 && <UpcomingMonthNav months={months} activeKey="" filter={filter} all phoneOnly />}
             <section aria-label={M.viewAll} className="flex flex-col gap-4">
               <SectionHead title={M.viewAll} note={upcomingCountText(total)} />
               {/* 따로 기다림 경계를 두지 않는다 — 화면 로딩 뒤 동그라미가 한 번 더 돌았다(games/page 의 Results 주석). 조건, 달을 바꿀 때는 PendingRegion 이 흐린다 */}
@@ -283,10 +289,6 @@ export default async function UpcomingPage({ searchParams }: Props) {
             </>
           ) : (
             <>
-              {/* 달 탭 띠(components/upcoming-month-nav). 달이 하나뿐이면 세우지 않는다 — 고를 데가 없는 띠는 제목을 한 번 더 쓰는 일이다 */}
-              {/* 좁은 화면은 달이 하나여도 세운다 — 맨 앞 "전체" 칩이 보기 전환 자리라 고를 데가 있다. 넓은 화면은 달이 둘 이상일 때만 */}
-              {active && (months.length > 1 ? <UpcomingMonthNav months={months} activeKey={active.key} filter={filter} /> : <UpcomingMonthNav months={months} activeKey={active.key} filter={filter} phoneOnly />)}
-
               {!active ? (
                 <p className="rounded-xl bg-surface-2 px-4 py-3.5 text-[13px] text-dim">{hasUpcomingFilter(filter) ? M.emptyFiltered : M.empty}</p>
               ) : (

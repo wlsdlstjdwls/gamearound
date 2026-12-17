@@ -37,7 +37,8 @@ import { hasExplicitListFilter } from "@/lib/onboarding/query";
 import { getMyListPreset } from "@/server/services/profiles";
 import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
-import { FilterBarHold } from "./skeletons";
+import { FilterBarHold, GamesResultsSkeleton } from "./skeletons";
+import { GameGridSkeleton } from "@/components/game-card-skeleton";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -145,7 +146,7 @@ async function Results({ filter }: { filter: GameListFilter }) {
       </div>
       {/* 쪽 번호는 누른 순간 켜지고 목록은 흐려진 채 기다린다(ui/nav-pending). 쪽을 바꾸면 맨 위로 간다(Pagination 의 scroll) */}
       <NavPendingScope>
-        <PendingRegion className="flex flex-col gap-8">
+        <PendingRegion className="flex flex-col gap-8" skeleton={<GameGridSkeleton />}>
           {/* 타일 격자(2026-11-16, 닌텐도 e숍 벤치마킹) — 세로 커버 카드 4열. 홈, 검색과 같은 카드다 */}
           <ul className={HOME_GRID_CLASS}>
             {result.items.map((g, i) => (
@@ -187,7 +188,7 @@ export default async function GamesPage({ searchParams }: Props) {
         </Suspense>
         <ActiveFilters filter={query} variant="strip" shownElsewhere />
 
-        <PendingResults className="flex min-w-0 flex-col gap-6">
+        <PendingResults className="flex min-w-0 flex-col gap-6" skeleton={<GamesResultsSkeleton />}>
           {/* 결과 자리에 따로 기다림 경계(Suspense)를 두지 않는다(2026-12-15 사용자 "로딩이 2번씩 나오는 것도 체크").
               경계가 있으면 화면 로딩(loading.tsx)의 동그라미가 걷힌 뒤 막대 아래에서 동그라미가 한 번 더 돌았다.
               처음 들어올 때는 loading.tsx 한 번으로 기다리고, 조건을 바꿀 때는 옛 목록이 흐려진 채(PendingResults) 새 목록을 기다린다 —

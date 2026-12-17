@@ -10,6 +10,7 @@ import { CARD_SHELL, COVER_CLASS, CoverImage } from "@/components/game-card";
 import { HeartIcon } from "@/components/ui/icons";
 import { Clamp } from "@/components/ui/tooltip";
 import { WishHeart } from "@/components/wish-heart";
+import { Bone } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { formatDotDate } from "@/lib/format";
 import { indieDetailHref, type IndieFrom } from "@/lib/indie/query";
@@ -116,6 +117,35 @@ export function IndieCard({
           </span>
         </div>
         {footer && <div className="mt-1 border-t border-line pt-2">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * IndieCard 의 스켈레톤 — 다시 조회 중 목록 자리(ui/nav-pending 의 PendingRegion)에 선다.
+ * 껍데기, 커버 상자, 가로 줄 값(INDIE_ROW_*)을 실물과 같이 써서 결과가 와도 칸이 밀리지 않는다.
+ * 글 칸은 실물 순서(제목, 장르 알약, 소개, 바닥 줄)대로 조각을 두되 줄마다 긴 막대를 세우지 않는다 — 로딩바처럼 읽혔다(2026-12-17 사용자)
+ */
+export function IndieCardSkeleton({ phoneRow = false }: { phoneRow?: boolean }) {
+  return (
+    <div className={cn(CARD_SHELL, phoneRow && INDIE_ROW_SHELL)}>
+      <Bone className={cn("aspect-[460/215] w-full rounded-[var(--radius-cover)]", phoneRow && INDIE_ROW_COVER)} />
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5 px-1", phoneRow && INDIE_ROW_BODY)}>
+        {/* 제목 한 줄(16px, 줄 높이 1.35) */}
+        <Bone className="my-[2px] h-[17px] w-[68%]" />
+        {/* 장르 알약 둘 */}
+        <div className="flex gap-1">
+          <Bone className="h-[21px] w-11 rounded-[var(--radius-xs)]" />
+          <Bone className="h-[21px] w-9 rounded-[var(--radius-xs)]" />
+        </div>
+        {/* 한 줄 소개 */}
+        <Bone className="my-[3px] h-[13px] w-[84%]" />
+        {/* 바닥 줄: 만든 사람 | 등록일, 오른쪽 찜 수 */}
+        <div className="mt-auto flex items-center gap-2 pt-1">
+          <Bone className="h-3 w-[42%]" />
+          <Bone className="ml-auto h-3 w-8" />
+        </div>
       </div>
     </div>
   );

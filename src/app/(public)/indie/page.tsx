@@ -15,7 +15,8 @@ import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { IndieCard } from "@/components/indie/indie-card";
+import { IndieCard, IndieCardSkeleton } from "@/components/indie/indie-card";
+import { repeat } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/pagination";
 import { SearchIcon, TrophyIcon, ChevronLeftIcon, GamepadIcon, SproutIcon } from "@/components/ui/icons";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
@@ -158,7 +159,7 @@ export default async function IndiePage({ searchParams }: Props) {
           </p>
         )}
 
-        <PendingRegion>
+        <PendingRegion skeleton={<IndieListSkeleton />}>
           {result.items.length === 0 ? (
             q ? (
               <EmptyState icon={<SearchIcon size={22} />} title={M.emptySearch} description={M.emptySearchLead} />
@@ -188,5 +189,21 @@ export default async function IndiePage({ searchParams }: Props) {
         primary={{ href: ROUTES.indieNew, label: IV.indie.action }}
       />
     </Page>
+  );
+}
+
+// 다시 조회 중 스켈레톤의 카드 수 — 넓은 화면 4열 두 줄. 좁은 화면(가로 줄 카드)에서도 첫 화면을 채우고 남는다
+const SKELETON_CARDS = 8;
+
+/** 목록 자리(PendingRegion)의 스켈레톤 — 실물과 같은 격자(HOME_GRID_CLASS), 같은 가로 줄 카드(phoneRow) */
+function IndieListSkeleton() {
+  return (
+    <ul className={HOME_GRID_CLASS}>
+      {repeat(SKELETON_CARDS, (i) => (
+        <li key={i}>
+          <IndieCardSkeleton phoneRow />
+        </li>
+      ))}
+    </ul>
   );
 }

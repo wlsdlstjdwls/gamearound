@@ -38,6 +38,7 @@ import { getMonthRanking, listHallHistory, listIndieImageUrls, type RankedIndie 
 import { FAME_INTRO_IMAGE_MAX, type FameIntroSettings } from "@/lib/indie/fame-intro";
 import { getFameIntroSettings } from "@/server/services/settings";
 import { InvitePanel } from "@/components/ui/invite-panel";
+import { HallPendingSkeleton } from "@/app/(public)/hall-of-fame/ranking-skeleton";
 import { INVITE_MESSAGES as IV } from "@/lib/indie/messages";
 
 export const revalidate = 300;
@@ -257,7 +258,8 @@ export default async function HallOfFamePage({ searchParams }: Props) {
             />
           )}
         </div>
-        <PendingRegion>
+        {/* 스켈레톤은 지금 보이는 갈래의 꼴로 — 같은 갈래 안에서 달, 쪽을 넘기는 일이 대부분이다 */}
+        <PendingRegion skeleton={<HallPendingSkeleton pickedYm={Boolean(pickedYm)} tab={tab} />}>
           {!data ? (
             <DbUnavailable retryHref={ROUTES.hallOfFame} />
           ) : data.kind === "month" ? (

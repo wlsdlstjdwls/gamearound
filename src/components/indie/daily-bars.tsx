@@ -6,6 +6,7 @@
 // 말풍선을 ui/tooltip 으로 띄우지 않는 이유: 그쪽은 잘린 글자용이라 열림 지연, 길게 누름이 붙는다 — 그래프는 스치는 대로 바로 따라가야 읽힌다.
 // 막대 칸 전체(위 빈 곳 포함)가 가리키는 자리라 낮은 막대도 잡힌다. 표 보기는 화면 읽기 프로그램용으로 같은 값을 숨은 표로 둔다.
 import { useState } from "react";
+import { Bone } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 
 /** 막대 판 높이(px). 30칸이 좁은 화면에서도 모양을 알아볼 만한 높이 */
@@ -74,6 +75,32 @@ function BarTip({ day, value, index, count, heightPct }: { day: string; value: s
     >
       <p className="text-[11.5px] tabular-nums text-mut">{day}</p>
       <p className="text-[14px] font-bold tabular-nums text-ink">{value}</p>
+    </div>
+  );
+}
+
+// 스켈레톤 막대 높이(판 높이에 대한 비율) — 내 게임 관리의 이번 주 일곱 날. 고르게 두면 막대가 아니라 띠로 읽혀 높낮이를 섞는다
+const SKELETON_BARS = ["h-[38%]", "h-[60%]", "h-[32%]", "h-[74%]", "h-[52%]", "h-[88%]", "h-[46%]"] as const;
+
+/** DailyBars 의 스켈레톤 — 머리 줄(제목 | 기간 합), 같은 높이 판 위 막대, 아래 첫날, 끝날 */
+export function DailyBarsSkeleton() {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <Bone className="h-4 w-24" />
+        <Bone className="h-[13px] w-16" />
+      </div>
+      <div className="flex items-end gap-[2px] border-b border-line" style={{ height: CHART_HEIGHT }}>
+        {SKELETON_BARS.map((h) => (
+          <div key={h} className="flex h-full flex-1 items-end">
+            <Bone className={cn("w-full rounded-b-none rounded-t-[4px]", h)} />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-between">
+        <Bone className="h-3 w-10" />
+        <Bone className="h-3 w-10" />
+      </div>
     </div>
   );
 }

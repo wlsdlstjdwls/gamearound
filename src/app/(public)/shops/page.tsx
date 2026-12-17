@@ -15,12 +15,14 @@ import { CtaTile } from "@/components/ui/cta-tile";
 import { Page, PageHead } from "@/components/ui/page";
 import { Clamp } from "@/components/ui/tooltip";
 import { buttonClass } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { stagger } from "@/lib/motion";
 import { ROUTES, shopPath } from "@/lib/routes";
 import { firstParam } from "@/lib/games-query";
 import { SHOP_DIRECTORY_MESSAGES as M } from "@/lib/shops/messages";
 import { listActiveShops, type ShopPublic } from "@/server/services/shops";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
+import { Bone, repeat } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: M.title, description: M.lead };
 
@@ -89,14 +91,14 @@ export default async function ShopsPage({ searchParams }: Props) {
 
       {/* 검색어로 거른 화면이 비면 그 사실을 말한다. 거르지 않은 화면은 비어도 입점 칸이 격자에 선다 —
           "아직 없어요" 판 하나보다 첫 매장이 설 자리를 보여 주는 편이 매장주에게 다음 행동을 준다 */}
-      <PendingRegion>
+      <PendingRegion skeleton={<ShopListSkeleton />}>
       {q && result.items.length === 0 ? (
         <EmptyState icon={<StoreIcon size={22} />} title={M.empty} action={{ href: ROUTES.business, label: M.emptyAction }} />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={SHOP_GRID}>
           {result.items.map((shop, i) => (
             <li key={shop.slug} className="enter-item" style={stagger(i)}>
-              <Link href={shopPath(shop.slug)} className="card-panel press flex h-full flex-col gap-1.5 px-5 py-4">
+              <Link href={shopPath(shop.slug)} className={cn(SHOP_CARD, "press")}>
                 <Clamp lines={1} className="text-[15px] font-bold tracking-[-0.02em] text-ink">
                   {shop.name}
                 </Clamp>
@@ -126,5 +128,26 @@ export default async function ShopsPage({ searchParams }: Props) {
       )}
       </NavPendingScope>
     </Page>
+  );
+}
+
+// 매장 격자와 카드 판 — 실물과 스켈레톤이 같은 값을 써야 결과가 와도 칸이 밀리지 않는다
+const SHOP_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const SHOP_CARD = "card-panel flex h-full flex-col gap-1.5 px-5 py-4";
+
+// 다시 조회 중 스켈레톤의 카드 수 — 넓은 화면 3열 세 줄. 한 화면을 채울 만큼만 둔다(ui/skeleton 의 repeat 주석)
+const SKELETON_CARDS = 9;
+
+/** 매장 목록 자리(PendingRegion)의 스켈레톤 — 같은 격자, 같은 판. 판 안은 매장 이름, 주소 | 전화 줄 */
+function ShopListSkeleton() {
+  return (
+    <ul className={SHOP_GRID}>
+      {repeat(SKELETON_CARDS, (i) => (
+        <li key={i} className={SHOP_CARD}>
+          <Bone className="my-[3px] h-4 w-[55%]" />
+          <Bone className="my-[3.5px] h-[13px] w-[78%]" />
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -22,6 +22,7 @@ import { getCompanyProfile } from "@/server/services/company-profile";
 import { CompanyProfilePanel } from "@/components/company-profile";
 import { decodeSlugParam } from "@/lib/slug";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
+import { GameGridSkeleton } from "@/components/game-card-skeleton";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -157,7 +158,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           }
         />
 
-        <PendingRegion>
+        <PendingRegion skeleton={<GameGridSkeleton />}>
         {result.items.length === 0 ? (
           <EmptyState
             icon={<GamepadIcon size={22} />}

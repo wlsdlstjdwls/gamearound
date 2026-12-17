@@ -677,30 +677,23 @@
   18% { opacity: 0.4; }
   100% { opacity: 0; transform: scale(1.5); }
 }
-/* 다시 조회 중 옛 결과(ui/pending-swap) — 곧바로 흐려지고, --skeleton-delay 를 넘겨 느리면 글자와 그림만 걷혀
-   그 자리를 본뜬 막대(.skeleton)에 자리를 준다. 카드 판, 구분선, 테두리는 남겨 뼈대의 틀이 된다.
-   흐림(0.5)을 먼저 두는 이유: 빠른 이동에서도 누른 것이 먹었다는 표시가 한 번은 보여야 한다.
-   애니메이션 값은 일반 선언을 이긴다 — 칸마다 붙은 글자 색 클래스까지 한 번에 투명해진다 */
+/* 다시 조회 중 옛 결과(ui/pending-swap) — 곧바로 흐려지고, --skeleton-delay 를 넘겨 느리면 걷혀 같은 칸의 화면별 스켈레톤(.skeleton-delay)에 자리를 준다.
+   흐림(0.5)을 먼저 두는 이유: 빠른 이동에서도 누른 것이 먹었다는 표시가 한 번은 보여야 한다 */
 .pending-out {
-  opacity: 0.5;
   pointer-events: none;
   animation: pending-out var(--duration-base) var(--ease-standard) var(--skeleton-delay) both;
 }
-.pending-out * {
-  animation: pending-mask 1ms linear var(--skeleton-delay) both;
-}
-.pending-out :is(img, svg, video, picture, canvas) {
-  animation: pending-mask-media 1ms linear var(--skeleton-delay) both;
-}
 @keyframes pending-out {
   from { opacity: 0.5; }
+  to { opacity: 0; visibility: hidden; }
+}
+/* 새 결과가 오면 0.4 에서 페이드로 나타난다(2026-12-17 사용자 "페이드 효과로 부드럽게"). 두 이름은 같은 움직임이다 —
+   회차마다 번갈아 걸어야 브라우저가 다시 돌린다(ui/pending-swap) */
+.pending-settle-0 { animation: settle var(--duration-base) var(--ease-standard); }
+.pending-settle-1 { animation: settle-again var(--duration-base) var(--ease-standard); }
+@keyframes settle-again {
+  from { opacity: 0.4; }
   to { opacity: 1; }
-}
-@keyframes pending-mask {
-  from, to { color: transparent; -webkit-text-fill-color: transparent; text-decoration-color: transparent; }
-}
-@keyframes pending-mask-media {
-  from, to { opacity: 0; }
 }
 /* 머리띠 아래 "다시 조회 중" 파란 띠(.pending-bar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 다시 만들지 않는다 —
    기다림은 흐려진 결과 자리(ui/nav-pending 의 PendingRegion)와 먼저 켜진 칩이 말한다 */
