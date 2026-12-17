@@ -22,7 +22,8 @@ import { byYear } from "@/lib/games/upcoming";
 import { UPCOMING_MESSAGES as M, upcomingCountText } from "@/lib/games/messages";
 
 /** 이 스테퍼의 이동 무리. 고른 주소가 이 무리로 잡혀야 가운데 이름이 먼저 바뀐다 */
-const GROUP = "upcoming-month";
+export const UPCOMING_MONTH_GROUP = "upcoming-month";
+const GROUP = UPCOMING_MONTH_GROUP;
 
 type Month = { key: string; total: number };
 

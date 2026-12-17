@@ -21,7 +21,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { byYear, upcomingAllHref, upcomingHref, upcomingMonthHref, type UpcomingFilter } from "@/lib/games/upcoming";
-import { UpcomingMonthStepper } from "@/components/upcoming-month-stepper";
+import { UPCOMING_MONTH_GROUP, UpcomingMonthStepper } from "@/components/upcoming-month-stepper";
+import { useNavGroupGo } from "@/components/ui/nav-pending";
+import { isPlainClick } from "@/components/ui/chip-nav";
 
 /** 고른 칩 열쇠 중 "전체 보기" 자리. 달 열쇠(YYYY-MM)와 겹치지 않는다 */
 const ALL_KEY = "all";
@@ -36,6 +38,9 @@ export function UpcomingMonthNav({ months, activeKey, filter, all = false, phone
   const [picked, setPicked] = useState(current);
   const [prevActive, setPrevActive] = useState(current);
   const navRef = useRef<HTMLDivElement>(null);
+  // 넓은 화면 달 칩도 스테퍼와 같은 무리로 간다 — 맨 링크로 가면 틀(NavPendingScope)이 몰라 결과 자리가 흐려지지도, 스켈레톤이 서지도 않았다
+  // (2026-12-17 사용자 "출시예정화면은 여전히 로딩바가 나오네": 달 칩을 누르면 옛 달 목록이 그대로 멈춰 있었다)
+  const navGo = useNavGroupGo(UPCOMING_MONTH_GROUP);
   const firstKey = months[0]?.key;
   const years = byYear(months);
 
@@ -92,7 +97,12 @@ export function UpcomingMonthNav({ months, activeKey, filter, all = false, phone
                 href={monthHref(m.key)}
                 aria-current={on ? "page" : undefined}
                 aria-label={`${g.year}년 ${m.month} ${m.total.toLocaleString("ko-KR")}개`}
-                onClick={() => setPicked(m.key)}
+                onClick={(e) => {
+                  setPicked(m.key);
+                  if (!navGo || !isPlainClick(e)) return;
+                  e.preventDefault();
+                  navGo(monthHref(m.key));
+                }}
                 className={cn(
                   "press tap-inset flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 leading-none transition-colors duration-base",
                   on ? "bg-acc-soft text-acc" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
