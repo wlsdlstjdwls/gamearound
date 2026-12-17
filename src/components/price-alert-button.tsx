@@ -18,6 +18,7 @@ import { useSession } from "@/components/auth/session-provider";
 import { Button, buttonClass, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertPushLine } from "@/components/alerts/push-line";
+import { usePlatformPick } from "@/components/game-detail/platform-pick";
 import { BellIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -26,6 +27,7 @@ import { PRICE_ALERT_MESSAGES as M } from "@/lib/alerts/messages";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/currency";
 import { PLATFORM_LABEL } from "@/lib/format";
+import { brandKeyOf, familyOf, PC_PICK_KEY } from "@/lib/platform";
 import { ROUTES } from "@/lib/routes";
 import type { Currency, Platform } from "@/server/db/schema";
 
@@ -100,12 +102,14 @@ export function PriceAlertButton({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stateful, user, gameId]);
 
-  // 새 알림이면 아무것도 고르지 않은 채로 연다(목업 M-02). 전에는 전부 고른 채로 열었는데, 그러면 저장만 눌러도
-  // 사람이 고르지 않은 플랫폼까지 알림이 걸린다. 이미 걸린 알림이 있으면 그 값으로 채운다
+  // 새 알림이면 상세의 "플랫폼별 가격 비교" 에서 지금 고른 카드의 플랫폼만 고른 채로 연다(2026-12-17 사용자).
+  // 보던 플랫폼이 곧 알림 받고 싶은 플랫폼이다. 전부 고른 채로 열면 저장만 눌러도 안 고른 플랫폼까지 걸려서(목업 M-02) 하나만 고른다.
+  // 고른 카드가 없거나(전체) 상세 밖이면 비운 채로 연다. 이미 걸린 알림이 있으면 그 값으로 채운다
+  const viewing = usePlatformPick()?.brand ?? null;
   const openPopup = async () => {
     touched.current = false;
     setError(null);
-    setPicked([]);
+    setPicked(viewing === null ? [] : options.filter((o) => brandKeyOf(o.platform) === viewing || (viewing === PC_PICK_KEY && familyOf(o.platform) === "pc")).map((o) => o.platform));
     setChannel("web");
     setExistingIds([]);
     setOpen(true);
