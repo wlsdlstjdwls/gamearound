@@ -19,6 +19,8 @@ import { MultiplayerBadges } from "@/components/multiplayer-badges";
 import { PcSupportBadges } from "@/components/pc-support-badges";
 import { PriceAlertButton, type AlertPlatformOption } from "@/components/price-alert-button";
 import { WishlistButton } from "@/components/wishlist-button";
+import { ShareButton } from "@/components/game-detail/share-button";
+import { gamePath } from "@/lib/routes";
 import { CriticScores, PlaytimeTiles } from "@/components/game-detail/scores";
 import { Flag } from "@/components/ui/flag";
 import { Tag } from "@/components/ui/tag";
@@ -164,7 +166,8 @@ export function DetailHero({
         {/* 찜과 가격 알림(기획서 v2.0 S-05). 둘 다 비로그인이면 로그인 팝업 뒤 이어서 실행된다(auth/login-gate).
             무료 게임에는 알림을 세우지 않는다 — 0원에는 내려갈 자리가 없다(2026-09-21) */}
         {/* 두 단추는 같은 폭, 같은 크기(button 의 pair)다(2026-11-20 사용자 "두 개의 버튼 크기도 좀 다른 것 같음"). 전에는 160:196 으로 찜하기가 넓었다 */}
-        <div className={showAlert ? "grid grid-cols-2 gap-2.5" : "flex"}>
+        {/* 공유(시안 4번)는 글자가 짧아 제 폭만 차지한다 — 앞 두 단추의 같은 폭은 그대로다 */}
+        <div className={showAlert ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2.5" : "flex gap-2.5"}>
           {showAlert && (
             <PriceAlertButton
               gameId={game.id}
@@ -186,6 +189,7 @@ export function DetailHero({
             />
           )}
           <WishlistButton gameId={game.id} className="w-full" />
+          <ShareButton path={gamePath(game.slug)} title={title} />
         </div>
         {/* "이 게임 리뷰와 공략 보기" 단추는 걷었다(2026-11-16 사용자, 게임 게시판 메뉴를 걷은 것과 같은 날). 부품(posts-link)은 남겨 둔다 */}
         {/* 늘리지 않는다 — 옆 기둥 높이까지 늘였더니 숫자 셋 위아래가 텅 빈 판이 됐다(2026-11-16 사용자 "플레이타임 높이가 너무 높다") */}

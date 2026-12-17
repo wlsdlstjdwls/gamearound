@@ -152,6 +152,17 @@ export function HeartIcon(p: IconProps) {
   );
 }
 
+/** 공유 — 게임 상세의 공유 단추(game-detail/share-button). 상자 위로 나가는 화살 모양이라 "내보내기" 로 읽힌다 */
+export function ShareIcon(p: IconProps) {
+  return (
+    <svg {...base(p)}>
+      <path d="M12 15V4" />
+      <path d="m8 8 4-4 4 4" />
+      <path d="M5 13v6h14v-6" />
+    </svg>
+  );
+}
+
 /** 가격 알림 — 헤더 메뉴. 종을 고른 이유: 이 화면에서 알림은 "값이 내려가면 알려 준다" 는 약속이라
     느낌표(AlertCircle)의 경고와 뜻이 다르다 */
 export function BellIcon(p: IconProps) {
