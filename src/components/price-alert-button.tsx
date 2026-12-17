@@ -17,6 +17,7 @@ import { useLoginGate, useResume } from "@/components/auth/login-gate";
 import { useSession } from "@/components/auth/session-provider";
 import { Button, buttonClass, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AlertPushLine } from "@/components/alerts/push-line";
 import { BellIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -197,6 +198,15 @@ export function PriceAlertButton({
               ))}
             </div>
             {channel === "email" && <p className="text-[12.5px] leading-[1.6] text-dim">{M.emailNote}</p>}
+            {/* 푸시로 받을 때만 이 기기가 받을 수 있는지 말한다(시안 3번). 팝업이 열린 동안만 서서 기기 상태를 묻는다 */}
+            {open && channel === "web" && (
+              <AlertPushLine
+                onUseEmail={() => {
+                  touched.current = true;
+                  setChannel("email");
+                }}
+              />
+            )}
           </fieldset>
           {error && <p className="text-[13px] text-danger" role="alert">{error}</p>}
           <div className="flex flex-col gap-2">

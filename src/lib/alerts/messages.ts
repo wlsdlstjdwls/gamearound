@@ -106,6 +106,16 @@ export const PRICE_ALERT_MESSAGES = {
   removeFailed: "알림을 지우지 못했어요. 잠시 뒤 다시 해 주세요",
   failed: "저장하지 못했어요. 잠시 뒤 다시 해 주세요",
   advanced: "목표가, 할인율로 자세히 정하기",
+  /** 받는 방법이 푸시일 때 그 밑 한 줄(components/alerts/push-line). 이 기기가 푸시를 받을 수 있는지 말한다 */
+  push: {
+    off: "이 기기에서 푸시를 안 켜 두셨어요. 알림이 조건에 맞아도 받을 수 없어요.",
+    turnOn: "푸시 켜기",
+    on: "이 기기에서 푸시를 받아요.",
+    denied: "브라우저 설정에서 알림이 막혀 있어요. 주소창 왼쪽의 자물쇠를 눌러 알림을 허용해 주세요.",
+    unsupported: "이 기기는 푸시를 받을 수 없어요.",
+    ios: "아이폰은 공유 메뉴의 \"홈 화면에 추가\"로 설치한 앱에서만 푸시를 받아요.",
+    useEmail: "이메일로 받기",
+  },
 } as const;
 
 /** 찜 할인 알림 스위치(2026-10-30). 설정과 가격 알림 화면이 같은 손잡이를 세운다(components/alerts/wish-sale-toggle) */
