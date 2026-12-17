@@ -13,7 +13,6 @@
 import { createContext, useContext, useOptimistic, useTransition, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { isPlainClick } from "@/components/ui/chip-nav";
-import { PendingBar } from "@/components/ui/nav-pending";
 import { queryFromHref } from "@/lib/games/read-query";
 import type { GamesQuery } from "@/lib/games-query";
 import { cn } from "@/lib/cn";
@@ -70,15 +69,15 @@ export function useFilterNavigate(): FilterState["navigate"] | undefined {
   return useContext(FilterContext)?.navigate;
 }
 
-/** 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 둔다. 누를 수는 있다(가려 막지 않는다) */
+/**
+ * 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 둔다. 누를 수는 있다(가려 막지 않는다).
+ * 머리띠 아래 파란 진행 띠는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 기다림은 흐려진 목록과 먼저 켜진 칩이 말한다
+ */
 export function PendingResults({ className, children }: { className?: string; children: React.ReactNode }) {
   const pending = useContext(FilterContext)?.pending ?? false;
   return (
-    <>
-      <PendingBar on={pending} />
-      <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
-        {children}
-      </div>
-    </>
+    <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
+      {children}
+    </div>
   );
 }

@@ -134,15 +134,6 @@ export function useNavPendingGo(): ((href: string) => void) | undefined {
 }
 
 /**
- * 다시 조회 중 띠 — 머리띠 바로 아래 고정(globals.css 의 .pending-bar). 장식이라 낭독기에서 숨긴다 —
- * 기다린다는 사실은 결과 자리의 aria-busy 가 말한다.
- * 결과 자리(흐려지는 div) 밖에 둔다: 안에 두면 띠까지 반투명이 된다.
- */
-export function PendingBar({ on }: { on: boolean }) {
-  return on ? <span aria-hidden className="pending-bar" /> : null;
-}
-
-/**
  * 결과 자리. 누를 수는 있다(가려 막지 않는다) — 기다리는 동안 다른 칩으로 바꿔 누를 수 있어야 한다.
  * 틀 안 칩의 이동뿐 아니라 화면 밖 메뉴(하위 메뉴 띠, 게시판 보조 칩)의 이동에도 흐려진다(ui/route-pending)
  */
@@ -150,12 +141,11 @@ export function PendingRegion({ className, children }: { className?: string; chi
   const scopePending = useContext(ScopeContext)?.pending ?? false;
   const routePending = useRoutePending();
   const pending = scopePending || routePending;
+  // 머리띠 아래 파란 진행 띠(PendingBar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자") — 흐려진 결과와 먼저 켜진 칩으로 충분하다.
+  // 기다린다는 사실은 aria-busy 가 낭독기에 말한다
   return (
-    <>
-      <PendingBar on={pending} />
-      <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
-        {children}
-      </div>
-    </>
+    <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
+      {children}
+    </div>
   );
 }
