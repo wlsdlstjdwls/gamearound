@@ -15,6 +15,7 @@ import { initialPickBrand, isUpcomingRow, pcMergeable } from "@/components/platf
 import { brandKeyOf, familyOf, PC_PICK_KEY } from "@/lib/platform";
 import { GameHeadbar } from "@/components/game-headbar";
 import { GameViewBeacon } from "@/components/game-view-beacon";
+import { RecordRecentView } from "@/components/recent-viewed/store";
 import { IndieGameSection, IndieSuggestSection } from "@/components/indie/game-section";
 import { NewsList } from "@/components/news-list";
 import { PlatformPrices, type PlatformPriceItem } from "@/components/platform-prices";
@@ -149,6 +150,8 @@ export default async function GameDetailPage({ params }: Props) {
       <BackToList>게임 목록으로</BackToList>
       {/* 조회 기록 — 수집이 사람들이 보는 게임을 먼저 갱신하게 한다(server/game-views). 화면에는 아무것도 안 그린다 */}
       <GameViewBeacon slug={game.slug} />
+      {/* 이 브라우저의 "최근 본" 목록(찜 목록 화면의 탭)에 적는다. 서버 조회 기록과 달리 이 기기에만 남는다 */}
+      <RecordRecentView kind="game" slug={game.slug} title={title} coverUrl={game.coverUrl ?? game.portraitUrl ?? null} />
 
       {/* 히어로의 플랫폼 이름, 가격 비교, 그래프, 할인 예측이 "지금 고른 플랫폼" 하나를 나눠 쓴다(game-detail/platform-pick) */}
       <PlatformPickProvider initial={initialBrand}>

@@ -4,6 +4,8 @@
 // 2026-10-27(사용자): 줄에서 카드로("게임 목록이 카드 형태가 아니네"), 할인 알림 단추를 누르고 싶게, 정렬 이름 "할인 중 먼저" 를 "할인순" 으로,
 // 고른 정렬은 다음 접속에도 남는다(lib/prefs). 정렬 단추는 둘 다 주소에 값을 명시한다 — 빈 주소는 기억한 정렬로 연다.
 // 2026-10-29: 인디 게임 찜도 아래 칸에 선다(components/wishlist/indie-wishes). 정렬은 가격이 있는 게임 칸에만 건다.
+// 2026-12-17: 제목 밑에 "찜한 게임 | 최근 본" 탭(시안 5번 C안). 최근 본 탭은 이 브라우저에 적은 목록이라(components/recent-viewed)
+// 서버에 묻지 않는다 — 그 탭에서는 찜, 알림 질의를 건너뛴다.
 import { cheapestOf, formatPrice } from "@/lib/currency";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -32,6 +34,8 @@ import { PREF_COOKIES, readPref } from "@/lib/prefs";
 import { cookies } from "next/headers";
 import { cn } from "@/lib/cn";
 import { WISHLIST_MESSAGES } from "@/lib/wishlist/messages";
+import { RecentViewedList } from "@/components/recent-viewed/list";
+import { RECENT_VIEWED_MESSAGES as RM } from "@/lib/recent-viewed";
 
 export const metadata: Metadata = { title: WISHLIST_MESSAGES.title };
 
@@ -51,7 +55,24 @@ const ALERT_STATE = {
 type AlertState = keyof typeof ALERT_STATE;
 const SORT_KEYS: readonly SortKey[] = SORTS.map((s) => s.key);
 
-type Props = { searchParams: Promise<{ sort?: string | string[] }> };
+type Props = { searchParams: Promise<{ sort?: string | string[]; tab?: string | string[] }> };
+
+/** 탭 주소 값. 찜한 게임은 값 없이 연다 — 정렬처럼 기억하지 않는다(찜 목록에 들어온 사람의 첫 용건은 찜이다) */
+const RECENT_TAB = "recent";
+
+/** 찜한 게임 | 최근 본. 하나만 고르는 탭이라 NavChip(같은 group 끼리 하나만 켜짐)이다 — 누른 순간 켜진다(규약 §6) */
+function Tabs({ recent }: { recent: boolean }) {
+  return (
+    <nav aria-label={RM.tabsLabel} className="flex gap-1.5">
+      <NavChip group="tab" ink href={ROUTES.wishlist} active={!recent}>
+        {RM.wishTab}
+      </NavChip>
+      <NavChip group="tab" ink href={`${ROUTES.wishlist}?tab=${RECENT_TAB}`} active={recent}>
+        {RM.tab}
+      </NavChip>
+    </nav>
+  );
+}
 
 /** 주소에 명시된 정렬. 없거나 모르는 값이면 undefined — 그때는 기억한 정렬을 쓴다 */
 function readSortParam(v: string | string[] | undefined): SortKey | undefined {
@@ -63,7 +84,23 @@ function maxDiscount(item: WishlistItem): number {
 }
 
 export default async function WishlistPage({ searchParams }: Props) {
-  const explicit = readSortParam((await searchParams).sort);
+  const sp = await searchParams;
+  if ((Array.isArray(sp.tab) ? sp.tab[0] : sp.tab) === RECENT_TAB) {
+    return (
+      <Page gap={26}>
+        <NavPendingScope>
+          <header className="flex flex-col gap-4">
+            <PageHead menuScreen title={WISHLIST_MESSAGES.title} />
+            <Tabs recent />
+          </header>
+          <PendingRegion>
+            <RecentViewedList />
+          </PendingRegion>
+        </NavPendingScope>
+      </Page>
+    );
+  }
+  const explicit = readSortParam(sp.sort);
   const sort: SortKey = explicit ?? readPref((await cookies()).get(PREF_COOKIES.wishlistSort)?.value, SORT_KEYS) ?? "sale";
   // 세 질의는 서로 기다릴 일이 없어 나란히 묻는다(Neon 왕복은 줄 세운 수가 속도를 정한다)
   // 사용자는 레이아웃이 이미 읽었다(요청 안에서 한 번만 묻는다) — 줄에 끼워도 왕복이 늘지 않는다
@@ -83,8 +120,9 @@ export default async function WishlistPage({ searchParams }: Props) {
       <RememberPref name={PREF_COOKIES.wishlistSort} value={explicit} />
       <NavPendingScope>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
+        <div className="flex flex-col gap-4">
           <PageHead menuScreen title={WISHLIST_MESSAGES.title} />
+          <Tabs recent={false} />
           {/* "7개 중 3개가 지금 할인 중이에요. 할인이 붙으면 알려 드려요." 줄은 걷었다(2026-11-23 사용자 "문구 제거") — 카드의 빨간 할인율과 알림 단추가 같은 말을 한다 */}
         </div>
         {/* 정렬은 게임 줄에만 먹는다 — 게임 찜이 비었으면 고를 것이 없다 */}

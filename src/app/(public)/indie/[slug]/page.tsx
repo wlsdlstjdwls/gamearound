@@ -11,6 +11,7 @@
 // 홍보 기본기(2026-10-27, docs/기획_인디홍보_상위노출멤버십_2026-10-27.md 3장): 머리 판의 플레이하기 큰 단추, 바깥 링크 클릭 집계,
 // 오른쪽 카드의 개발자 소식 받기, 맨 아래 댓글. 공개 글의 바깥 링크는 모두 경유 주소(app/api/indie/out)로 나가 클릭이 세진다 —
 // 승인 전 글은 경유 주소가 404 라(열린 리다이렉트 막기) 글쓴이 미리 보기에서는 원래 주소를 그대로 단다.
+import { RecordRecentView } from "@/components/recent-viewed/store";
 import { DbUnavailablePage } from "@/components/db-unavailable";
 import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import type { Metadata } from "next";
@@ -126,6 +127,8 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
 
   return (
     <Page pad="detail" gap={24}>
+      {/* 공개된 글만 이 브라우저의 "최근 본" 목록(찜 목록 화면의 탭)에 적는다 — 글쓴이가 고치는 중인 글은 남의 목록에 쌓일 것이 아니다 */}
+      {live && <RecordRecentView kind="indie" slug={post.slug} title={post.title} coverUrl={cover?.url ?? null} />}
       {canEdit && post.status !== "published" && (
         <div role="status" className="rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">
           {M.hiddenNotice}
