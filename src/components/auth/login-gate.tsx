@@ -39,19 +39,37 @@ function GateDialog({ open, action, onOpenChange }: { open: boolean; action: str
 }
 
 export function LoginGateProvider({ children }: { children: ReactNode }) {
-  const { user } = useSession();
+  const { user, status } = useSession();
   const [open, setOpen] = useState(false);
   // 팝업 제목이 누른 단추를 말한다(찜이면 찜, 댓글이면 댓글) — 어떤 단추가 열었는지 들고 있는다
   const [action, setAction] = useState<string | null>(null);
+  // 세션을 아직 묻는 중(loading)에 누른 동작. 세션은 화면이 뜬 뒤 /api/auth/me 로 묻는데(session-provider), 그 답이 오기 전에
+  // 누르면 user 가 아직 null 이라 로그인한 사람에게도 로그인 팝업이 떴다(2026-12-17 사용자 "로그인돼 있는데 로그인하라고 뜬다").
+  // 답이 올 때까지 쥐고 있다가 그때 판정한다
+  const waiting = useRef<{ action: string; run: () => void } | null>(null);
+  const ask = useCallback((action: string) => {
+    rememberAction(action);
+    setAction(action);
+    setOpen(true);
+  }, []);
   const gate = useCallback<Gate>(
     (action, run) => {
       if (user) return run();
-      rememberAction(action);
-      setAction(action);
-      setOpen(true);
+      if (status === "loading") {
+        waiting.current = { action, run };
+        return;
+      }
+      ask(action);
     },
-    [user],
+    [user, status, ask],
   );
+  useEffect(() => {
+    const w = waiting.current;
+    if (!w || status !== "ready") return;
+    waiting.current = null;
+    if (user) w.run();
+    else ask(w.action);
+  }, [status, user, ask]);
   return (
     <GateContext.Provider value={{ gate }}>
       {children}
