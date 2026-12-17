@@ -18,6 +18,7 @@ import { chipClass, type ChipSize } from "@/components/ui/chip";
 import { isPlainClick } from "@/components/ui/chip-nav";
 import { useRoutePending } from "@/components/ui/route-pending";
 import { cn } from "@/lib/cn";
+import { segmentClass } from "@/components/ui/segment";
 
 type Picked = { group: string; href: string } | null;
 
@@ -72,6 +73,32 @@ export function NavChip({ href, group, active = false, size, className, compact,
         scope.go(group, href, scroll);
       }}
       className={chipClass({ active: on, size, className, compact, outline, ink, square })}
+      {...rest}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * 반씩 나눈 각진 탭(ui/segment)의 NavChip — 같은 무리에서 하나만 켜지고, 누른 순간 켜짐이 옮겨 간다(규약 6).
+ * 찜 목록의 "찜한 게임 | 최근 본 게임" 탭이 쓴다(2026-12-17 사용자 "각지게 구분되게"). 감싸는 줄은 SEGMENT_ROW
+ */
+export function NavSegment({ href, group, active = false, children, ...rest }: Omit<ComponentProps<typeof Link>, "className" | "href" | "onClick"> & { href: string; group: string; active?: boolean }) {
+  const scope = useContext(ScopeContext);
+  const mine = scope?.picked?.group === group;
+  const on = mine ? scope?.picked?.href === href : active;
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={on ? "page" : undefined}
+      onClick={(e) => {
+        if (!scope || !isPlainClick(e)) return;
+        e.preventDefault();
+        scope.go(group, href, false);
+      }}
+      className={segmentClass(on)}
       {...rest}
     >
       {children}

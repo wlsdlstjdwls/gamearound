@@ -21,7 +21,7 @@ export type RecentViewed = {
 };
 
 export const RECENT_VIEWED_MESSAGES = {
-  tab: "최근 본",
+  tab: "최근 본 게임",
   wishTab: "찜한 게임",
   tabsLabel: "찜 목록 보기 방식",
   section: "최근 본 게임",

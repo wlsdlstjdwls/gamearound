@@ -27,7 +27,8 @@ import { listAlerts } from "@/server/services/alerts";
 import { listMyIndieWishes } from "@/server/services/indie";
 import { IndieWishes } from "@/components/wishlist/indie-wishes";
 import { StoreMore, type StoreMoreRow } from "@/components/wishlist/store-more";
-import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
+import { NavChip, NavPendingScope, NavSegment, PendingRegion } from "@/components/ui/nav-pending";
+import { SEGMENT_ROW } from "@/components/ui/segment";
 import { BellIcon, HeartIcon } from "@/components/ui/icons";
 import { RememberPref } from "@/components/remember-pref";
 import { PREF_COOKIES, readPref } from "@/lib/prefs";
@@ -60,16 +61,16 @@ type Props = { searchParams: Promise<{ sort?: string | string[]; tab?: string | 
 /** 탭 주소 값. 찜한 게임은 값 없이 연다 — 정렬처럼 기억하지 않는다(찜 목록에 들어온 사람의 첫 용건은 찜이다) */
 const RECENT_TAB = "recent";
 
-/** 찜한 게임 | 최근 본. 하나만 고르는 탭이라 NavChip(같은 group 끼리 하나만 켜짐)이다 — 누른 순간 켜진다(규약 §6) */
+/** 찜한 게임 | 최근 본 게임. 반씩 나눈 각진 탭(NavSegment)이다 — 누른 순간 켜지고, 정렬 칩(알약)과 모양으로 갈린다(2026-12-17 사용자 "각지게 구분되게") */
 function Tabs({ recent }: { recent: boolean }) {
   return (
-    <nav aria-label={RM.tabsLabel} className="flex gap-1.5">
-      <NavChip group="tab" ink href={ROUTES.wishlist} active={!recent}>
+    <nav aria-label={RM.tabsLabel} className={`${SEGMENT_ROW} w-full sm:w-[360px]`}>
+      <NavSegment group="tab" href={ROUTES.wishlist} active={!recent}>
         {RM.wishTab}
-      </NavChip>
-      <NavChip group="tab" ink href={`${ROUTES.wishlist}?tab=${RECENT_TAB}`} active={recent}>
+      </NavSegment>
+      <NavSegment group="tab" href={`${ROUTES.wishlist}?tab=${RECENT_TAB}`} active={recent}>
         {RM.tab}
-      </NavChip>
+      </NavSegment>
     </nav>
   );
 }
@@ -120,7 +121,7 @@ export default async function WishlistPage({ searchParams }: Props) {
       <RememberPref name={PREF_COOKIES.wishlistSort} value={explicit} />
       <NavPendingScope>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 sm:w-auto">
           <PageHead menuScreen title={WISHLIST_MESSAGES.title} />
           <Tabs recent={false} />
           {/* "7개 중 3개가 지금 할인 중이에요. 할인이 붙으면 알려 드려요." 줄은 걷었다(2026-11-23 사용자 "문구 제거") — 카드의 빨간 할인율과 알림 단추가 같은 말을 한다 */}

@@ -16,7 +16,7 @@
 //    줄바꿈을 block span 으로 바꾸면 이름 계산에 낱말 경계가 생긴다.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import { SEGMENT_ROW, segmentClass } from "@/components/ui/segment";
 import { stagger } from "@/lib/motion";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
@@ -71,14 +71,8 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        // 두 칸을 반씩 나눠 세우고, 고른 탭을 검정으로 꽉 채운다(2026-12-17 사용자 "탭 구분이 어렵고 각지지도 않았다").
-        // 흰 알약 하나가 회색 판 위에 떠 있던 때는 고르지 않은 탭이 탭인지도 안 보였다. 모서리는 단추와 같은 4px,
-        // 고른 칸의 꽉 찬 검정은 가격 알림 팝업의 "받는 방법" 과 같은 말이다.
-        // 높이 44px 는 규약 §6 의 터치 타깃이다 — 두 탭이 붙어 있어 오탭이 곧 "폼을 다시 채우기" 로 이어지는 자리다
-        "press inline-flex h-11 items-center justify-center rounded-[4px] text-[14px] transition-colors duration-base",
-        active ? "bg-ink font-bold text-on-ink" : "bg-surface font-medium text-ink-2 shadow-hair hover:text-ink",
-      )}
+      // 모양은 공용 나눔 탭(ui/segment) — 찜 목록 탭과 같은 모양이다
+      className={segmentClass(active)}
     >
       {children}
     </Link>
@@ -131,7 +125,7 @@ export function AuthCard({
 
         {/* 격자에서 오른쪽 칸 전체를 세로로 관통한다 — 왼쪽이 카피 + 목록 두 줄로 갈려도 판은 한 덩어리다 */}
         <Panel className="reveal row-start-1 flex flex-col gap-3 p-5 sm:p-6 lg:p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2" style={stagger(1)}>
-          <div className="grid grid-cols-2 gap-2">
+          <div className={SEGMENT_ROW}>
             <Tab href={withNext(ROUTES.signIn)} active={mode === "signIn"}>
               {M.signInCta}
             </Tab>
