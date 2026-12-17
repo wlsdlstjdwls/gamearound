@@ -21,8 +21,9 @@ import { cn } from "@/lib/cn";
 type FilterState = {
   query: GamesQuery;
   pending: boolean;
-  /** 주소로 간다. over 는 주소만으로는 모르는 결과(취향을 켜면 서버가 취향 조건을 얹는다)를 먼저 그릴 때 */
-  navigate: (href: string, over?: GamesQuery) => void;
+  /** 주소로 간다. over 는 주소만으로는 모르는 결과(취향을 켜면 서버가 취향 조건을 얹는다)를 먼저 그릴 때.
+   *  replace 는 기록을 쌓지 않고 지금 칸을 덮는다 — 검색어 입력처럼 멈출 때마다 가는 이동(bar 의 submit) */
+  navigate: (href: string, over?: GamesQuery, opts?: { replace?: boolean }) => void;
 };
 
 const FilterContext = createContext<FilterState | null>(null);
@@ -32,10 +33,11 @@ export function FilterStateProvider({ filter, children }: { filter: GamesQuery; 
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useOptimistic(filter);
 
-  const navigate = (href: string, over?: GamesQuery) => {
+  const navigate = (href: string, over?: GamesQuery, opts?: { replace?: boolean }) => {
     startTransition(() => {
       setQuery(over ?? queryFromHref(href));
-      router.push(href, { scroll: false });
+      if (opts?.replace) router.replace(href, { scroll: false });
+      else router.push(href, { scroll: false });
     });
   };
 
@@ -64,7 +66,7 @@ export function useFilterClick(): (href: string, over?: GamesQuery) => ((e: Mous
 }
 
 /** 드롭다운처럼 링크가 아닌 자리 — 제공자가 있으면 먼저 그리고, 없으면 그냥 간다 */
-export function useFilterNavigate(): ((href: string) => void) | undefined {
+export function useFilterNavigate(): FilterState["navigate"] | undefined {
   return useContext(FilterContext)?.navigate;
 }
 

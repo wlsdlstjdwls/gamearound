@@ -60,7 +60,9 @@ export function GameFilterBar({
   const go = useFilterNavigate();
   const href = (patch: Partial<GamesQuery>) => gamesHref(filter, { ...patch, page: 1 });
   const nav = (h: string) => ({ ...KEEP_SCROLL, href: h, onClick: click(h) });
-  const navigate = (h: string) => (go ? go(h) : window.location.assign(h));
+  // 검색어는 멈출 때마다 주소를 바꾼다 — 그때마다 기록을 쌓으면 "엘", "엘든", "엘든 링" 이 한 칸씩 남아
+  // 뒤로 가기를 여러 번 눌러야 상세로 돌아갔다(2026-12-17 시안 2번). 검색어만 지금 칸을 덮는다. 칩, 정렬, 쪽은 그대로 쌓인다
+  const replaceTo = (h: string) => (go ? go(h, undefined, { replace: true }) : window.location.replace(h));
 
   // 목록 안 검색 — 입력칸은 제 상태를 갖고, 멈추면 주소로 보낸다. 주소가 바뀌면(뒤로 가기, 초기화) 칸도 따라간다
   const [text, setText] = useState(filter.q ?? "");
@@ -75,7 +77,7 @@ export function GameFilterBar({
     if (timer.current) clearTimeout(timer.current);
     const q = v.trim() || undefined;
     if (q === (filter.q ?? undefined)) return;
-    navigate(href({ q }));
+    replaceTo(href({ q }));
   };
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
