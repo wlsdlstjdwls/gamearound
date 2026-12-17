@@ -239,7 +239,7 @@ export function SignUpForm({ next }: { next: string }) {
 
       <p className="reveal text-center text-sm text-mut max-lg:order-2 max-lg:pt-1" style={stagger(7)}>
         {M.hasAccount}{" "}
-        <Link href={next === ROUTES.home ? ROUTES.signIn : `${ROUTES.signIn}?next=${encodeURIComponent(next)}`} className="font-semibold text-acc-hover underline-offset-4 hover:underline">
+        <Link href={next === ROUTES.home ? ROUTES.signIn : `${ROUTES.signIn}?next=${encodeURIComponent(next)}`} className="font-bold text-ink underline underline-offset-4">
           {M.signInCta}
         </Link>
       </p>
