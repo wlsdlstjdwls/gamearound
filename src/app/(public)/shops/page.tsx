@@ -89,7 +89,7 @@ export default async function ShopsPage({ searchParams }: Props) {
 
       {/* 검색어로 거른 화면이 비면 그 사실을 말한다. 거르지 않은 화면은 비어도 입점 칸이 격자에 선다 —
           "아직 없어요" 판 하나보다 첫 매장이 설 자리를 보여 주는 편이 매장주에게 다음 행동을 준다 */}
-      <PendingRegion>
+      <PendingRegion skeleton="card">
       {q && result.items.length === 0 ? (
         <EmptyState icon={<StoreIcon size={22} />} title={M.empty} action={{ href: ROUTES.business, label: M.emptyAction }} />
       ) : (

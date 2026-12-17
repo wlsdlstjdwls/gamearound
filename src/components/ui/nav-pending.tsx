@@ -9,7 +9,7 @@
 // 같은 전환 안에서 router.push 한다. 전환이 끝나면 낙관 값은 저절로 사라지고 서버 값(active)이 다시 말한다.
 //   - NavPendingScope: 화면 하나를 감싸는 틀. 없으면 NavChip 은 평범한 링크 칩처럼 동작한다(깨지지 않는다)
 //   - NavChip: ChipLink 대신 쓰는 칩. group 이 같은 칩끼리 하나만 켜진다
-//   - PendingRegion: 결과 자리. 기다리는 동안 흐리게 — 옛 목록이 새 조건의 결과처럼 보이면 안 된다
+//   - PendingRegion: 결과 자리. 기다리는 동안 흐리게, 느리면 뼈대로(ui/pending-swap) — 옛 목록이 새 조건의 결과처럼 보이면 안 된다
 // 무리 이름(group)이 필요한 이유: 한 화면에 고르는 줄이 둘(예: 탭과 쪽 번호)이면 한쪽을 누를 때 다른 줄까지 꺼지면 안 된다.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,8 +17,9 @@ import { createContext, useContext, useOptimistic, useTransition, type Component
 import { chipClass, type ChipSize } from "@/components/ui/chip";
 import { isPlainClick } from "@/components/ui/chip-nav";
 import { useRoutePending } from "@/components/ui/route-pending";
-import { cn } from "@/lib/cn";
 import { segmentClass } from "@/components/ui/segment";
+import { PendingSwap } from "@/components/ui/pending-swap";
+import type { SkeletonKind } from "@/components/ui/skeleton";
 
 type Picked = { group: string; href: string } | null;
 
@@ -137,15 +138,15 @@ export function useNavPendingGo(): ((href: string) => void) | undefined {
  * 결과 자리. 누를 수는 있다(가려 막지 않는다) — 기다리는 동안 다른 칩으로 바꿔 누를 수 있어야 한다.
  * 틀 안 칩의 이동뿐 아니라 화면 밖 메뉴(하위 메뉴 띠, 게시판 보조 칩)의 이동에도 흐려진다(ui/route-pending)
  */
-export function PendingRegion({ className, children }: { className?: string; children: React.ReactNode }) {
+export function PendingRegion({ className, skeleton = "list", grid, children }: { className?: string; skeleton?: SkeletonKind; grid?: string; children: React.ReactNode }) {
   const scopePending = useContext(ScopeContext)?.pending ?? false;
   const routePending = useRoutePending();
   const pending = scopePending || routePending;
-  // 머리띠 아래 파란 진행 띠(PendingBar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자") — 흐려진 결과와 먼저 켜진 칩으로 충분하다.
-  // 기다린다는 사실은 aria-busy 가 낭독기에 말한다
+  // 머리띠 아래 파란 진행 띠(PendingBar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 대신 결과 자리에 뼈대가 선다(같은 날 사용자가 스켈레톤을 골랐다).
+  // skeleton 은 결과 모양(게임 카드 격자, 다른 카드 격자, 줄 목록) — ui/skeleton
   return (
-    <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
+    <PendingSwap pending={pending} skeleton={skeleton} grid={grid} className={className}>
       {children}
-    </div>
+    </PendingSwap>
   );
 }

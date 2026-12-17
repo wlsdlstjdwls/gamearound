@@ -145,7 +145,7 @@ async function Results({ filter }: { filter: GameListFilter }) {
       </div>
       {/* 쪽 번호는 누른 순간 켜지고 목록은 흐려진 채 기다린다(ui/nav-pending). 쪽을 바꾸면 맨 위로 간다(Pagination 의 scroll) */}
       <NavPendingScope>
-        <PendingRegion className="flex flex-col gap-8">
+        <PendingRegion skeleton="game" className="flex flex-col gap-8">
           {/* 타일 격자(2026-11-16, 닌텐도 e숍 벤치마킹) — 세로 커버 카드 4열. 홈, 검색과 같은 카드다 */}
           <ul className={HOME_GRID_CLASS}>
             {result.items.map((g, i) => (

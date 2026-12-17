@@ -10,12 +10,12 @@
 //
 // 링크는 그대로 링크다(새 탭 열기, 미리 받기, 낭독기의 "링크"). 평범한 왼쪽 클릭만 가로챈다(chip-nav 의 isPlainClick).
 // 목록은 기다리는 동안 흐리게 둔다(PendingResults) — 옛 목록이 새 조건의 결과처럼 보이면 안 된다.
+import { PendingSwap } from "@/components/ui/pending-swap";
 import { createContext, useContext, useOptimistic, useTransition, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { isPlainClick } from "@/components/ui/chip-nav";
 import { queryFromHref } from "@/lib/games/read-query";
 import type { GamesQuery } from "@/lib/games-query";
-import { cn } from "@/lib/cn";
 
 type FilterState = {
   query: GamesQuery;
@@ -70,14 +70,14 @@ export function useFilterNavigate(): FilterState["navigate"] | undefined {
 }
 
 /**
- * 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 둔다. 누를 수는 있다(가려 막지 않는다).
- * 머리띠 아래 파란 진행 띠는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 기다림은 흐려진 목록과 먼저 켜진 칩이 말한다
+ * 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 두고, 느리면 게임 카드 뼈대로 바꾼다(ui/pending-swap).
+ * 머리띠 아래 파란 진행 띠는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"), 같은 날 다시 조회 중 표시로 스켈레톤을 골랐다
  */
 export function PendingResults({ className, children }: { className?: string; children: React.ReactNode }) {
   const pending = useContext(FilterContext)?.pending ?? false;
   return (
-    <div aria-busy={pending || undefined} className={cn("transition-opacity duration-base", pending && "opacity-50", className)}>
+    <PendingSwap pending={pending} skeleton="game" className={className}>
       {children}
-    </div>
+    </PendingSwap>
   );
 }

@@ -158,7 +158,7 @@ export default async function IndiePage({ searchParams }: Props) {
           </p>
         )}
 
-        <PendingRegion>
+        <PendingRegion skeleton="game">
           {result.items.length === 0 ? (
             q ? (
               <EmptyState icon={<SearchIcon size={22} />} title={M.emptySearch} description={M.emptySearchLead} />
