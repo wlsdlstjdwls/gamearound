@@ -270,7 +270,7 @@ export default async function UpcomingPage({ searchParams }: Props) {
         {/* 요즘 많이 찾는 장르 칩은 걷었다(2026-10-27 사용자) — 장르 드롭다운과 같은 일을 두 번 했다. 되살리면 topGenres 에 genres 앞 넷을 넘긴다 */}
         <UpcomingFilterBar filter={filter} place={{ all, month: all ? undefined : requested }} genres={genres} topGenres={[]} />
 
-        <PendingRegion skeleton="game" className="flex flex-col gap-5">
+        <PendingRegion className="flex flex-col gap-5">
           {all ? (
             <>
             {/* 좁은 화면은 전체 보기에서도 달 줄이 선다 — 맨 앞 "전체" 칩이 켜진 채로, 보기 전환 칩 대신이다(upcoming-month-nav 의 all). 넓은 화면은 숨는다 */}

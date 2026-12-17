@@ -96,7 +96,7 @@ export default async function WishlistPage({ searchParams }: Props) {
             <PageHead menuScreen title={WISHLIST_MESSAGES.title} />
             <Tabs recent />
           </header>
-          <PendingRegion skeleton="card">
+          <PendingRegion>
             <RecentViewedList items={recent} />
           </PendingRegion>
         </NavPendingScope>
@@ -140,7 +140,7 @@ export default async function WishlistPage({ searchParams }: Props) {
         )}
       </header>
 
-      <PendingRegion skeleton="card" className="flex flex-col gap-4">
+      <PendingRegion className="flex flex-col gap-4">
       <SectionHead title={WISHLIST_MESSAGES.gamesSection} note={items.length > 0 ? `${items.length}개` : undefined} size="sub" />
       {items.length === 0 ? (
         <EmptyState

@@ -157,7 +157,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           }
         />
 
-        <PendingRegion skeleton="game">
+        <PendingRegion>
         {result.items.length === 0 ? (
           <EmptyState
             icon={<GamepadIcon size={22} />}

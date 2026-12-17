@@ -70,13 +70,13 @@ export function useFilterNavigate(): FilterState["navigate"] | undefined {
 }
 
 /**
- * 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 두고, 느리면 게임 카드 뼈대로 바꾼다(ui/pending-swap).
+ * 목록 자리 — 새 조건의 결과가 오기 전까지 옛 목록을 흐리게 두고, 느리면 옛 목록을 본뜬 뼈대로 바꾼다(ui/pending-swap).
  * 머리띠 아래 파란 진행 띠는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"), 같은 날 다시 조회 중 표시로 스켈레톤을 골랐다
  */
 export function PendingResults({ className, children }: { className?: string; children: React.ReactNode }) {
   const pending = useContext(FilterContext)?.pending ?? false;
   return (
-    <PendingSwap pending={pending} skeleton="game" className={className}>
+    <PendingSwap pending={pending} className={className}>
       {children}
     </PendingSwap>
   );

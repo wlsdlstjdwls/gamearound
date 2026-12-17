@@ -19,7 +19,6 @@ import { isPlainClick } from "@/components/ui/chip-nav";
 import { useRoutePending } from "@/components/ui/route-pending";
 import { segmentClass } from "@/components/ui/segment";
 import { PendingSwap } from "@/components/ui/pending-swap";
-import type { SkeletonKind } from "@/components/ui/skeleton";
 
 type Picked = { group: string; href: string } | null;
 
@@ -138,14 +137,14 @@ export function useNavPendingGo(): ((href: string) => void) | undefined {
  * 결과 자리. 누를 수는 있다(가려 막지 않는다) — 기다리는 동안 다른 칩으로 바꿔 누를 수 있어야 한다.
  * 틀 안 칩의 이동뿐 아니라 화면 밖 메뉴(하위 메뉴 띠, 게시판 보조 칩)의 이동에도 흐려진다(ui/route-pending)
  */
-export function PendingRegion({ className, skeleton = "list", grid, children }: { className?: string; skeleton?: SkeletonKind; grid?: string; children: React.ReactNode }) {
+export function PendingRegion({ className, children }: { className?: string; children: React.ReactNode }) {
   const scopePending = useContext(ScopeContext)?.pending ?? false;
   const routePending = useRoutePending();
   const pending = scopePending || routePending;
   // 머리띠 아래 파란 진행 띠(PendingBar)는 걷었다(2026-12-17 사용자 "별로야, 쓰지 말자"). 대신 결과 자리에 뼈대가 선다(같은 날 사용자가 스켈레톤을 골랐다).
-  // skeleton 은 결과 모양(게임 카드 격자, 다른 카드 격자, 줄 목록) — ui/skeleton
+  // 뼈대는 옛 결과를 본떠 세운다(ui/pending-swap) — 화면마다 모양을 따로 그리지 않는다
   return (
-    <PendingSwap pending={pending} skeleton={skeleton} grid={grid} className={className}>
+    <PendingSwap pending={pending} className={className}>
       {children}
     </PendingSwap>
   );
