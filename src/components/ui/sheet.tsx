@@ -60,6 +60,7 @@ export function Sheet({
   size = "auto",
   fit = false,
   stage = false,
+  flatHeader = false,
   open: openProp,
   onOpenChange,
 }: {
@@ -109,6 +110,11 @@ export function Sheet({
    * 본문 여백도 빼서 무대가 판 끝까지 깔린다
    */
   stage?: boolean;
+  /**
+   * 머리 밑 구분선을 없애고 제목 덩어리(titleSlot)를 위에 맞춰 세운다(2026-12-17, 로그인 팝업 시안 1).
+   * 구분선이 있으면 제목 밑 줄에 첫 입력 칸 이름표가 바로 붙어 답답했다. 제목 밑에 설명 한 줄을 두는 팝업이 쓴다
+   */
+  flatHeader?: boolean;
   /**
    * 바깥이 여닫는 모드. 주면 이 시트는 **버튼을 그리지 않고** 이 값만 따른다.
    *
@@ -413,7 +419,10 @@ export function Sheet({
           </div>
 
           <div
-            className="sheet__header flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 pb-3 sm:py-3"
+            className={cn(
+              "sheet__header flex shrink-0 justify-between gap-3 px-4",
+              flatHeader ? "items-start pb-3 sm:pt-4" : "items-center border-b border-line pb-3 sm:py-3",
+            )}
             onPointerDown={beginDrag}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
@@ -435,7 +444,7 @@ export function Sheet({
             </button>
           </div>
 
-          <div className={stage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1"}>{children}</div>
+          <div className={stage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : cn("flex-1 overflow-y-auto overscroll-contain px-4 pb-5", flatHeader ? "pt-3" : "pt-1")}>{children}</div>
         </div>
       </dialog>
     </>

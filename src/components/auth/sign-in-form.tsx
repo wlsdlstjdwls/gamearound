@@ -38,14 +38,6 @@ export function SignInForm({ next, admin = false }: { next: string; admin?: bool
       {admin && navigating && <GreetIntro />}
       <input type="hidden" name="next" value={next} />
 
-      {formError && (
-        <div className="reveal" style={stagger(0)}>
-          <FormMessage tone="error" replayKey={errorSerial}>
-            {formError}
-          </FormMessage>
-        </div>
-      )}
-
       <div className="reveal" style={stagger(1)}>
         <TextField
           label="이메일"
@@ -66,12 +58,21 @@ export function SignInForm({ next, admin = false }: { next: string; admin?: bool
         {/* 칸 바로 밑, 오른쪽 — 비밀번호를 못 떠올린 사람의 눈이 머무는 자리다. 줄 높이를 44px 로 맞춰 터치 타깃을 지킨다 */}
         {!admin && (
           <div className="flex justify-end">
-            <Link href={ROUTES.forgotPassword} className="inline-flex h-11 items-center text-[13px] text-mut underline-offset-4 hover:text-ink hover:underline">
+            <Link href={ROUTES.forgotPassword} className="inline-flex h-11 items-center text-[13px] text-mut underline underline-offset-4 hover:text-ink">
               {M.forgotLink}
             </Link>
           </div>
         )}
       </div>
+
+      {/* 오류는 로그인 단추 바로 위 — 다시 누를 자리에서 읽힌다(2026-12-17 로그인 팝업 시안 1). 맨 위에 두면 칸 이름표와 섞였다 */}
+      {formError && (
+        <div className="reveal" style={stagger(0)}>
+          <FormMessage tone="error" replayKey={errorSerial}>
+            {formError}
+          </FormMessage>
+        </div>
+      )}
 
       <div className="reveal pt-1" style={stagger(3)}>
         <Button type="submit" size="lg" fullWidth loading={busy} loadingLabel={M.pending}>
@@ -82,7 +83,7 @@ export function SignInForm({ next, admin = false }: { next: string; admin?: bool
       {!admin && (
         <p className="reveal text-center text-sm text-mut" style={stagger(4)}>
           {M.noAccount}{" "}
-          <Link href={next === ROUTES.home ? ROUTES.signUp : `${ROUTES.signUp}?next=${encodeURIComponent(next)}`} className="font-semibold text-acc-hover underline-offset-4 hover:underline">
+          <Link href={next === ROUTES.home ? ROUTES.signUp : `${ROUTES.signUp}?next=${encodeURIComponent(next)}`} className="font-bold text-ink underline underline-offset-4">
             {M.signUpCta}
           </Link>
         </p>

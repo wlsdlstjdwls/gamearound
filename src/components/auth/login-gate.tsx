@@ -28,7 +28,18 @@ function useHere(): string {
 function GateDialog({ open, action, onOpenChange }: { open: boolean; action: string | null; onOpenChange: (o: boolean) => void }) {
   const here = useHere();
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={M.titleFor[gateReasonOf(action)]}>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={M.heading}
+      flatHeader
+      titleSlot={
+        <span className="flex flex-col gap-1.5">
+          <span className="text-[20px] font-bold">{M.heading}</span>
+          <span className="text-[13.5px] font-normal leading-[1.6] tracking-normal text-mut">{M.titleFor[gateReasonOf(action)]}</span>
+        </span>
+      }
+    >
       <div className="flex flex-col gap-5 pb-2 sm:w-[380px]">
         {/* 열 때만 그린다 — 닫혀 있는 동안 폼이 DOM 에 있으면 autoFocus 가 화면 뒤 칸으로 포커스를 끌어간다 */}
         {/* 회원가입 링크는 폼이 이미 갖고 있다(아직 계정이 없나요?) — 여기서 한 줄 더 세우면 같은 말이 두 번 선다 */}

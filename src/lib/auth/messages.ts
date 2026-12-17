@@ -101,6 +101,8 @@ export type AuthMessageKey = keyof typeof AUTH_MESSAGES;
 
 /** 로그인 팝업(components/auth/login-gate, 기획서 v2.0 M-01) */
 export const LOGIN_GATE_MESSAGES = {
+  /** 팝업 머리의 큰 제목. 왜 로그인하는지는 그 밑 회색 한 줄(titleFor)이 말한다(2026-12-17 시안 1 — 긴 문장이 제목이면 휴대폰에서 두 줄로 깨졌다) */
+  heading: "로그인",
   /**
    * 팝업 제목이 곧 가입할 이유다(2026-10-30 사용자 승인). "로그인이 필요해요" 는 벽만 말하고 얻는 것을 말하지 않았다.
    * 본문 줄을 더 세우지 않고 제목에 담는다 — 안내 한 줄(lead)은 같은 날 걷었다(줄이 늘면 폼이 밀린다)
