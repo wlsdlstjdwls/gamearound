@@ -8,7 +8,7 @@ import { VerdictNote } from "@/components/devices/verdict-note";
 import { PriceChart } from "@/components/price-chart";
 import { SellersSection } from "@/components/shops/sellers-section";
 import { SectionHead, sectionCardClass } from "@/components/ui/page";
-import { Spinner } from "@/components/ui/loader";
+import { Bone } from "@/components/ui/skeleton";
 import { DETAIL_MESSAGES as D } from "@/lib/games/detail-messages";
 import { formatDate } from "@/lib/format";
 import { gamePricesPath } from "@/lib/routes";
@@ -131,10 +131,9 @@ export async function PriceChartSlot({ slug }: { slug: string }) {
 export function PriceChartFallback() {
   return (
     <div className={sectionCardClass("flex min-w-0 flex-col gap-3")}>
-      {/* 높이는 그래프 판 그대로 잡고(제목 24 + 간격 12 + 그래프 240/288) 가운데 동그라미만 둔다 — 좁은 자리라 문구는 없다(components/ui/loader) */}
-      <div aria-busy="true" className="flex h-[276px] items-center justify-center sm:h-[324px]">
-        <Spinner />
-      </div>
+      {/* 그래프 판과 같은 높이의 뼈대(제목 24 + 간격 12 + 그래프 240/288) */}
+      <Bone className="h-6 w-40" />
+      <Bone className="h-60 w-full sm:h-72" />
     </div>
   );
 }

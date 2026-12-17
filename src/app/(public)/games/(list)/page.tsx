@@ -37,7 +37,7 @@ import { hasExplicitListFilter } from "@/lib/onboarding/query";
 import { getMyListPreset } from "@/server/services/profiles";
 import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
-import { FilterBarHold, GamesResultsSkeleton } from "./skeletons";
+import { FilterBarHold, GamesResultsSkeleton } from "@/app/(public)/games/skeletons";
 import { GameGridSkeleton } from "@/components/game-card-skeleton";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지

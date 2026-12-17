@@ -164,11 +164,13 @@ export function PostList({ posts, rank = false, rankFrom = 1, showCategory = tru
 
 /** 제목 막대 폭 — 줄마다 달라야 실제 글 목록처럼 읽힌다 */
 const TITLE_W = ["w-[58%]", "w-[44%]", "w-[66%]", "w-[50%]", "w-[62%]", "w-[40%]", "w-[54%]"] as const;
+/** 게임 이름 줄 막대 폭 — 제목보다 짧게, 줄마다 다르게 */
+const GAME_W = ["w-28", "w-36", "w-24", "w-32"] as const;
 
 /**
  * 다시 조회 중 PostList 자리(ui/nav-pending 의 PendingRegion). 실물과 같은 판, 머리 줄, 칸 격자, 줄 상자(min-h 60, 헤어라인)에
  * 칸마다 막대 하나씩만 세운다: 제목은 실물 글줄(15px x 1.4 + 밑줄 자리 3px) 안 가운데, 글쓴이는 20px 원 + 이름, 값 칸은 숫자 폭 막대.
- * 좁은 화면은 실물처럼 머리 줄(말머리, 게임) | 제목 | 값 한 줄의 세 단으로 선다
+ * 좁은 화면은 실물처럼 머리 줄(말머리, 게임) | 제목 | 값 한 줄의 세 단으로 선다. 넓은 화면도 제목 위 게임 이름 줄을 세운다(실측 줄 71)
  */
 export function PostListSkeleton({ rank = false, showCategory = true, bare = false, rows = 10 }: { rank?: boolean; showCategory?: boolean; bare?: boolean; rows?: number }) {
   const cols = gridCols(rank, showCategory);
@@ -182,7 +184,8 @@ export function PostListSkeleton({ rank = false, showCategory = true, bare = fal
               {rank && <Bone className="mx-auto hidden h-[13px] w-4 sm:block" />}
               {showCategory && <Bone className="mx-auto hidden h-[13px] w-10 sm:block" />}
               <span className="flex min-w-0 flex-col gap-0.5">
-                {(showCategory || rank) && <Bone className="my-[3px] h-3 w-20 sm:hidden" />}
+                {/* 게임 이름 줄(12px) — 게임에 묶인 글이 대부분이라 넓은 화면에도 세운다(좁은 화면은 말머리, 순위도 이 줄에 든다) */}
+                <Bone className={cn("my-[3px] h-3", GAME_W[i % GAME_W.length])} />
                 <Bone className={cn("mb-[6px] mt-[3px] h-[15px]", TITLE_W[i % TITLE_W.length])} />
               </span>
               <span className="flex min-w-0 items-center gap-x-2 sm:contents">

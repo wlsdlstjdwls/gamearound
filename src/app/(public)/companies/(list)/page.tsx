@@ -9,10 +9,10 @@ import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { UserIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/pagination";
-import { Page, PageHead, ROW, ROWS } from "@/components/ui/page";
+import { Page, PageHead, ROW } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
 import { Clamp } from "@/components/ui/tooltip";
-import { Bone, repeat } from "@/components/ui/skeleton";
+import { COMPANY_LIST as LIST, COMPANY_ROW_BOX as ROW_BOX, CompanyListSkeleton } from "@/app/(public)/companies/skeletons";
 import { stagger } from "@/lib/motion";
 import { ROUTES, companyPath } from "@/lib/routes";
 import { firstParam } from "@/lib/games-query";
@@ -28,33 +28,6 @@ type Props = { searchParams: Promise<Search> };
 // 나라, 쪽이 붙은 주소는 색인하지 않는다(lib/seo/constants 의 ROBOTS_DISALLOW)
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   return withListRobots({ title: "게임 회사" }, await searchParams);
-}
-
-/** 회사 줄 묶음과 줄 상자 — 실물과 스켈레톤이 같은 틀을 쓴다 */
-const LIST = cn(ROWS, "sm:grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3");
-const ROW_BOX = "flex justify-between gap-3 py-[13px]";
-
-/** 스켈레톤 칸 수 — 넓은 화면 셋씩 여섯 줄, 좁은 화면은 한 화면 남짓 */
-const SKELETON_ROWS = 18;
-
-/** 회사 이름 막대 폭 — 줄마다 달라야 실제 목록처럼 읽힌다 */
-const NAME_W = ["w-[46%]", "w-[34%]", "w-[52%]", "w-[40%]", "w-[28%]"] as const;
-
-/**
- * 다시 조회 중 회사 목록 자리. 같은 헤어라인 격자(1, 2, 3칸)와 줄 상자에 이름 막대(14.5px x 1.5 줄 안 가운데)와 오른쪽 짧은 "나라 | N개" 막대.
- * 실물은 글자 기준선으로 맞추지만 막대는 글자가 없어 가운데로 맞춘다
- */
-function CompanyListSkeleton() {
-  return (
-    <ul className={LIST}>
-      {repeat(SKELETON_ROWS, (i) => (
-        <li key={i} className={cn(ROW, ROW_BOX, "items-center")}>
-          <Bone className={cn("my-[3.5px] h-[15px]", NAME_W[i % NAME_W.length])} />
-          <Bone className="h-3 w-16 shrink-0" />
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /** 현재 필터에서 일부만 바꾼 /companies URL. 기본값은 빼서 같은 화면이 같은 주소가 되게 한다 */

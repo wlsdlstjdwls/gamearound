@@ -10,8 +10,8 @@ import { Pagination } from "@/components/pagination";
 import { BellIcon, ChatIcon, CheckCircleIcon, FileTextIcon, GamepadIcon, TagIcon, TicketIcon, TrophyIcon } from "@/components/ui/icons";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
-import { Bone, repeat } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
+import { ICON_DOT, LIST, NotificationListSkeleton, ROW_BOX } from "@/app/(user)/notifications/skeleton";
 import { formatPostDate } from "@/lib/format";
 import { stagger } from "@/lib/motion";
 import { NOTIFICATION_MESSAGES as M } from "@/lib/notifications/messages";
@@ -35,37 +35,6 @@ const KIND_ICON: Record<NotificationKind, React.ReactNode> = {
   news: <FileTextIcon size={17} />,
   ranking: <TrophyIcon size={17} />,
 };
-
-/** 알림 판, 줄 상자, 갈래 그림 원 — 실물과 스켈레톤이 같은 틀을 쓴다 */
-const LIST = "flex flex-col divide-y divide-line-soft overflow-hidden rounded-[var(--radius-panel)] bg-surface shadow-hair";
-const ROW_BOX = "flex items-center gap-3.5 px-4 py-3.5 sm:px-5";
-const ICON_DOT = "grid size-9 shrink-0 place-items-center rounded-full";
-
-/** 스켈레톤 줄 수 — 한 화면을 채울 만큼(줄 하나 약 72px) */
-const SKELETON_ROWS = 8;
-
-/** 알림 글 막대 폭 — 줄마다 달라야 실제 목록처럼 읽힌다 */
-const BODY_W = ["w-[62%]", "w-[48%]", "w-[70%]", "w-[54%]", "w-[40%]", "w-[66%]"] as const;
-
-/**
- * 다시 조회 중 알림 목록 자리. 같은 판, 같은 줄 상자에 36px 원 하나, 알림 글 막대(14px x 1.5 줄 안 가운데) 하나, 짧은 시각 막대 하나.
- * 글 막대는 실물처럼 줄마다 폭이 다르고 판 끝까지 가지 않는다 — 긴 막대가 로딩바처럼 보였다(2026-12-17 사용자)
- */
-function NotificationListSkeleton() {
-  return (
-    <ul className={LIST}>
-      {repeat(SKELETON_ROWS, (i) => (
-        <li key={i} className={ROW_BOX}>
-          <Bone className={ICON_DOT} />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <Bone className={cn("my-[3px] h-[15px]", BODY_W[i % BODY_W.length])} />
-            <Bone className="my-[3px] h-3 w-14" />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   const page = readPageParam((await searchParams).page);

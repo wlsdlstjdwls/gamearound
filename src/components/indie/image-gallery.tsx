@@ -17,7 +17,6 @@ import { ImageIcon, PlusIcon, SpinnerIcon, XIcon } from "@/components/ui/icons";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { dropZoneClass, useFileDrop } from "@/components/ui/file-drop";
 import { cn } from "@/lib/cn";
-import { Spinner } from "@/components/ui/loader";
 import { stagger } from "@/lib/motion";
 import { INDIE_IMAGE_MAX } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M } from "@/lib/indie/messages";
@@ -45,12 +44,8 @@ function Tile({ item, index, locked, onRemove, onCover, onView }: { item: Galler
   return (
     <li className="group relative animate-scale-in [animation-delay:var(--stagger)]" style={stagger(item.order)}>
       <div className={cn("relative w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-3 shadow-hair", COVER_RATIO)} aria-busy={!loaded || item.busy}>
-        {/* 사진 자리라 문구 없이 동그라미만(components/ui/loader) */}
-        {!loaded && (
-          <span className="absolute inset-0 grid place-items-center">
-            <Spinner />
-          </span>
-        )}
+        {/* 사진이 오기 전 자리는 뼈대(2026-12-17 사용자 "모든 화면이 스켈레톤이 기본") */}
+        {!loaded && <span className="skeleton absolute inset-0" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- 고른 파일(blob:)과 올린 주소를 한 칸에 그린다. blob: 은 next/image 최적화가 닿지 않는다 */}
         <img
           src={item.src}

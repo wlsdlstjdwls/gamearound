@@ -8,9 +8,13 @@
 // 간격, 줄 상자 높이는 실물(SectionHead, 날짜 머리, 줄 껍데기)과 같은 값이다.
 import { Bone, repeat } from "@/components/ui/skeleton";
 import { BoneLine, GameGridSkeleton } from "@/components/game-card-skeleton";
+import { TextBone } from "@/components/skeleton-parts";
 import { UPCOMING_ROW_COMPACT_COVER, UPCOMING_ROW_COMPACT_SHELL } from "@/components/upcoming-row";
 import { NavPickSkeleton } from "@/components/ui/nav-pending";
 import { upcomingAllHref, upcomingHref, type UpcomingFilter } from "@/lib/games/upcoming";
+
+/** 줄 제목 글자 — upcoming-row 의 compact 제목과 같은 크기, 같은 줄 간격 */
+const ROW_TITLE_TEXT = "text-[14.5px] font-semibold leading-snug sm:text-[16px]";
 
 /** 날짜 묶음 하나에 세울 줄 수 — 첫 화면에 닿는 만큼 */
 const ROWS_COUNT = 6;
@@ -37,10 +41,13 @@ function RowSkeleton() {
         <Bone className="absolute inset-0 rounded-none" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {/* 제목: 14.5px(넓은 화면 16px) x 1.375 */}
-        <BoneLine box="h-5 sm:h-[22px]" bone="h-[14px] w-3/5 sm:h-4" />
-        {/* 장르 | 기기: 12.5px x 1.5 */}
-        <BoneLine box="h-[19px]" bone="h-3 w-2/5" />
+        {/* 제목: 실물과 같은 글자(14.5px, 넓은 화면 16px, leading-snug)로 줄 상자를 세운다. 좁은 화면은 글자 칸이 좁아 실물 제목이 대개 두 줄로 꺾인다(2026-12-17 390 실측) */}
+        <span className="flex flex-col">
+          <TextBone text={ROW_TITLE_TEXT} bone="h-[14px] w-4/5 sm:h-4 sm:w-3/5" />
+          <TextBone text={ROW_TITLE_TEXT} bone="h-[14px] w-1/2" className="sm:hidden" />
+        </span>
+        {/* 장르 | 기기: 12.5px */}
+        <TextBone text="text-[12.5px]" bone="h-3 w-2/5" />
       </div>
       {/* 출시 알림 단추(wish-heart 의 release, sm: h-8 알약) */}
       <Bone className="h-8 w-[84px] shrink-0 rounded-full" />

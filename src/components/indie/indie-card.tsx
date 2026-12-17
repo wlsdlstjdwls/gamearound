@@ -127,7 +127,8 @@ export function IndieCard({
  * 껍데기, 커버 상자, 가로 줄 값(INDIE_ROW_*)을 실물과 같이 써서 결과가 와도 칸이 밀리지 않는다.
  * 글 칸은 실물 순서(제목, 장르 알약, 소개, 바닥 줄)대로 조각을 두되 줄마다 긴 막대를 세우지 않는다 — 로딩바처럼 읽혔다(2026-12-17 사용자)
  */
-export function IndieCardSkeleton({ phoneRow = false }: { phoneRow?: boolean }) {
+/** footer: 카드 바닥 칸막이 아래 한 묶음 자리(IndieCard 의 footer) — 부르는 쪽이 그 모양의 뼈대를 넘긴다(플레이테스트의 모집 이름, 막대, 마감 줄) */
+export function IndieCardSkeleton({ phoneRow = false, footer }: { phoneRow?: boolean; footer?: React.ReactNode } = {}) {
   return (
     <div className={cn(CARD_SHELL, phoneRow && INDIE_ROW_SHELL)}>
       <Bone className={cn("aspect-[460/215] w-full rounded-[var(--radius-cover)]", phoneRow && INDIE_ROW_COVER)} />
@@ -139,13 +140,21 @@ export function IndieCardSkeleton({ phoneRow = false }: { phoneRow?: boolean }) 
           <Bone className="h-[21px] w-11 rounded-[var(--radius-xs)]" />
           <Bone className="h-[21px] w-9 rounded-[var(--radius-xs)]" />
         </div>
-        {/* 한 줄 소개 */}
-        <Bone className="my-[3px] h-[13px] w-[84%]" />
+        {/* 한 줄 소개(13px, 줄 19.5) — 실물은 두 줄까지 펴고 대부분 두 줄이다. 가로 줄 카드(phoneRow)의 좁은 화면만 한 줄 */}
+        <span className="flex flex-col">
+          <span className="flex h-[19.5px] items-center">
+            <Bone className="h-[13px] w-[84%]" />
+          </span>
+          <span className={cn("flex h-[19.5px] items-center", phoneRow && "max-sm:hidden")}>
+            <Bone className="h-[13px] w-1/2" />
+          </span>
+        </span>
         {/* 바닥 줄: 만든 사람 | 등록일, 오른쪽 찜 수 */}
         <div className="mt-auto flex items-center gap-2 pt-1">
-          <Bone className="h-3 w-[42%]" />
-          <Bone className="ml-auto h-3 w-8" />
+          <Bone className="my-[3px] h-3 w-[42%]" />
+          <Bone className="my-[3px] ml-auto h-3 w-8" />
         </div>
+        {footer && <div className="mt-1 border-t border-line pt-2">{footer}</div>}
       </div>
     </div>
   );

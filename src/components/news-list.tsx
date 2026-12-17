@@ -26,6 +26,7 @@ import { ROW, ROWS } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
 import { NEWS_MESSAGES } from "@/lib/news/messages";
 import { Bone, repeat } from "@/components/ui/skeleton";
+import { TextBone } from "@/components/skeleton-parts";
 
 /**
  * @param fallbackImage 기사 썸네일을 못 쓸 때 대신 그릴 이미지. 게임 상세는 그 게임의 대표 이미지를 넘긴다 —
@@ -118,27 +119,31 @@ export function NewsList({ items, showGame = false, fallbackImage = null }: { it
   );
 }
 
+/** 기사 제목 글자 — 위 NewsList 의 제목 링크와 같은 크기, 같은 줄 간격 */
+const NEWS_TITLE_TEXT = "text-[13px] font-semibold leading-[1.5]";
 /** 제목 막대 폭 — 줄마다 조금씩 달라야 실제 목록처럼 읽힌다(모두 같으면 판박이 줄무늬가 된다) */
 const NEWS_TITLE_W = ["w-[64%]", "w-[52%]", "w-[70%]", "w-[58%]", "w-[46%]", "w-[66%]"] as const;
 /** 요약 줄 막대 폭 — 제목보다 짧게 */
 const NEWS_SUMMARY_W = ["w-[40%]", "w-[48%]", "w-[34%]", "w-[44%]", "w-[38%]", "w-[50%]"] as const;
 
 /**
- * 다시 조회 중 NewsList 자리(ui/nav-pending 의 PendingRegion). 실물과 같은 줄 틀(ROWS, ROW, py-[13px], 72x48 썸네일 7px 모서리)에
+ * 다시 조회 중 NewsList 자리(ui/nav-pending 의 PendingRegion)와 뉴스 화면 첫 진입(news/loading). 실물과 같은 줄 틀(ROWS, ROW, py-[13px], 72x48 썸네일 7px 모서리)에
  * 제목 막대, 그보다 짧은 요약 막대, 짧은 출처 막대를 세운다 — 글자 줄마다 긴 막대를 깔면 로딩바처럼 보였다(2026-12-17 사용자).
- * 막대는 실물 글줄 높이(제목 13px x 1.5, 출처 12px x 1.5) 안에 세로 가운데로 앉혀 줄 높이가 실물과 같게 한다
+ * 줄 상자는 실물과 같은 글자 클래스로 세운다(skeleton-parts 의 TextBone) — 막대 높이를 픽셀로 적었더니 1280 에서 줄마다 13px 짧았다(rem 이 폭마다 다르다).
+ * 좁은 화면은 글자 칸이 좁아 실물 제목이 대개 두 줄로 꺾인다(2026-12-17 390 실측) — 제목 둘째 줄을 그 폭에만 세운다
  */
 export function NewsListSkeleton({ rows = 10 }: { rows?: number }) {
   return (
-    <ul className={ROWS}>
+    <ul aria-hidden className={ROWS}>
       {repeat(rows, (i) => (
         <li key={i} className={cn(ROW, "relative flex gap-3 py-[13px]")}>
           <Bone className="h-12 w-[72px] shrink-0 rounded-[7px]" />
           <div className="min-w-0 flex-1">
-            <Bone className={cn("my-[3px] h-[13.5px]", NEWS_TITLE_W[i % NEWS_TITLE_W.length])} />
+            <TextBone text={NEWS_TITLE_TEXT} bone={cn("h-3", NEWS_TITLE_W[i % NEWS_TITLE_W.length])} />
+            <TextBone text={NEWS_TITLE_TEXT} bone="h-3 w-2/5" className="sm:hidden" />
             {/* 요약(또는 원문 제목) 한 줄 — 실물에 늘 서는 줄이라 빼면 줄 높이가 달라진다. 제목보다 짧게 두어 긴 막대로 읽히지 않게 */}
-            <Bone className={cn("mt-[2px] my-[3.5px] h-3", NEWS_SUMMARY_W[i % NEWS_SUMMARY_W.length])} />
-            <Bone className="mt-[7px] h-3 w-28" />
+            <TextBone text="mt-0.5 text-[12.5px] leading-[1.5]" bone={cn("h-2.5", NEWS_SUMMARY_W[i % NEWS_SUMMARY_W.length])} />
+            <TextBone text="mt-1 text-[12px]" bone="h-2.5 w-28" />
           </div>
         </li>
       ))}

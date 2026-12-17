@@ -1,3 +1,7 @@
-// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
-// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
-export { PageLoader as default } from "@/components/ui/loader";
+// 리뷰 게시판 목록 뼈대 — 게시판 목록 공통 틀(post-board): 머리와 글쓰기 단추, 왼쪽 보조 메뉴, 오른쪽 흰 판(판 이름, 검색, 탭, 글 표).
+// 이 경계는 그 아래 화면도 감싸서 바깥에서 바로 들어오면 먼저 선다 — 경로를 보고 모양을 고른다(components/community/board-route-skeleton).
+import { BoardRouteSkeleton } from "@/components/community/board-route-skeleton";
+
+export default function Loading() {
+  return <BoardRouteSkeleton />;
+}

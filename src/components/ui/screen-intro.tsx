@@ -18,3 +18,28 @@ export function ScreenIntro({ eyebrow, headline, lead, action, className }: { ey
     </div>
   );
 }
+
+/**
+ * 화면 머리 문장의 뼈대 — 실물과 같은 세 층(이름표 12.5, 제목 21/26, 설명 14px 줄 22.4)과 오른쪽 단추(36).
+ * 이 꼴을 쓰는 화면의 loading 이 같이 쓴다(뼈대는 실물과 같게).
+ * narrowLeadLines: 좁은 화면(640 미만)에서 설명이 꺾이는 줄 수. 인디, 명예의 전당, 슈퍼루키 설명은 390px 에서 두 줄이다(2026-12-17 실측).
+ *   넓은 화면은 한 줄이다(max-w 720 안에 들어간다)
+ */
+export function ScreenIntroSkeleton({ action = true, narrowLeadLines = 2 }: { action?: boolean; narrowLeadLines?: number }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="skeleton block h-[18px] w-20 rounded" />
+        <span className="skeleton block h-[26px] w-[min(420px,85%)] rounded sm:h-[33px]" />
+        <span className="flex flex-col">
+          {Array.from({ length: narrowLeadLines }, (_, i) => (
+            <span key={i} className={cn("flex h-[22.4px] items-center", i > 0 && "sm:hidden")}>
+              <span className={cn("skeleton block h-3.5 rounded", i === 0 ? "w-full sm:w-[min(560px,95%)]" : "w-1/2")} />
+            </span>
+          ))}
+        </span>
+      </div>
+      {action && <span className="skeleton block h-9 w-[108px] shrink-0 rounded-[var(--radius-sm)]" />}
+    </div>
+  );
+}

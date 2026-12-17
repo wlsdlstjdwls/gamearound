@@ -13,13 +13,13 @@ import { NEWS_BOX } from "@/components/community/news-blocks";
 import { WriteLink } from "@/components/community/write-link";
 import { EmptyState } from "@/components/empty-state";
 import { GamepadIcon } from "@/components/ui/icons";
-import { DailyBars, DailyBarsSkeleton } from "@/components/indie/daily-bars";
-import { MyBadges, MyBadgesSkeleton } from "@/components/indie/ladder/my-badges";
-import { NextActions, NextActionsSkeleton } from "@/components/indie/ladder/next-actions";
-import { StageCard, StageCardSkeleton } from "@/components/indie/ladder/stage-card";
-import { MineRow, MineRowSkeleton } from "@/components/indie/mine-row";
+import { DailyBars } from "@/components/indie/daily-bars";
+import { MyBadges } from "@/components/indie/ladder/my-badges";
+import { NextActions } from "@/components/indie/ladder/next-actions";
+import { StageCard } from "@/components/indie/ladder/stage-card";
+import { MineRow } from "@/components/indie/mine-row";
+import { MINE_GRID, MineSkeleton } from "@/app/(user)/indie/mine/skeleton";
 import { buttonClass } from "@/components/ui/button";
-import { Bone } from "@/components/ui/skeleton";
 import { FormMessage } from "@/components/ui/form-message";
 import { NavChip, NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
@@ -136,33 +136,5 @@ export default async function IndieMinePage({ searchParams }: Props) {
         </NavPendingScope>
       )}
     </Page>
-  );
-}
-
-// 왼쪽 판 기둥 + 오른쪽 360px 기둥. 실물과 스켈레톤이 같은 값을 써야 결과가 와도 기둥 폭이 바뀌지 않는다
-const MINE_GRID = "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]";
-
-/**
- * 다시 조회 중(다른 게임 탭을 누른 뒤) 아래 자리의 스켈레톤. 판마다 제 부품 옆의 *Skeleton 을 실물과 같은 자리에 세운다:
- * 왼쪽 현재 단계 판, 이번 주 조회 막대, 통계 단추 | 오른쪽 다음에 할 일, 내 배지 | 아래 고른 게임 한 줄
- */
-function MineSkeleton() {
-  return (
-    <div className="flex flex-col gap-5">
-      <div className={MINE_GRID}>
-        <div className="flex min-w-0 flex-col gap-5">
-          <StageCardSkeleton />
-          <div className={cn(NEWS_BOX, "flex flex-col gap-2 p-4 sm:p-5")}>
-            <DailyBarsSkeleton />
-          </div>
-          <Bone className="h-10 w-32 self-start rounded-[var(--radius-sm)]" />
-        </div>
-        <div className="flex flex-col gap-5">
-          <NextActionsSkeleton />
-          <MyBadgesSkeleton />
-        </div>
-      </div>
-      <MineRowSkeleton />
-    </div>
   );
 }

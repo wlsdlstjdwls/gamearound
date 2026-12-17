@@ -12,7 +12,7 @@ export function SearchResultsSkeleton() {
       {repeat(GAME_GRID_SKELETON_COUNT, (i) => (
         <div key={i}>
           <div className={SEARCH_CARD_PHONE}>
-            <GameListCardSkeleton />
+            <GameListCardSkeleton release />
           </div>
           <div className={SEARCH_CARD_WIDE}>
             <GameCardSkeleton />

@@ -1,3 +1,11 @@
-// 이 화면을 기다리는 동안의 표시 — 화면마다 같은 "돌아가는 동그라미"다(components/ui/loader, 2026-12-14 사용자 확정).
-// 화면 모양을 흉내 내던 뼈대(스켈레톤)는 2026-12-15 걷었다(사용자 "멈춘 것처럼 보여").
-export { PageLoader as default } from "@/components/ui/loader";
+"use client";
+// 매장 찾기 뼈대 — 이 경계는 매장 페이지(/shops/[slug])도 감싼다. 바깥에서 매장 페이지로 바로 들어오면 이 경계가 먼저 서므로
+// 경로를 보고 매장 페이지 모양을 고른다(라운지, 인디 loading 과 같은 까닭). 모양은 shops/skeletons 에 있다.
+import { usePathname } from "next/navigation";
+import { ShopSkeleton, ShopsSkeleton } from "@/app/(public)/shops/skeletons";
+import { ROUTES } from "@/lib/routes";
+
+export default function ShopsLoading() {
+  const pathname = usePathname();
+  return pathname === ROUTES.shops ? <ShopsSkeleton /> : <ShopSkeleton />;
+}

@@ -6,7 +6,8 @@ import { BoneLine } from "@/components/game-card-skeleton";
 import { LIST_CARD_DIVIDER, LIST_CARD_RIGHT_CELL, LIST_CARD_SHELL, LIST_THUMB_CLASS } from "@/components/game-list-card";
 import { cn } from "@/lib/cn";
 
-export function GameListCardSkeleton() {
+/** release: 출시일순 카드(실물 variant="release") — 값 줄 오른쪽 끝에 "날짜 출시" 글자가 선다 */
+export function GameListCardSkeleton({ release = false }: { release?: boolean } = {}) {
   return (
     <div className={cn(LIST_CARD_SHELL, "relative")}>
       <div className="flex min-w-0 gap-3 max-sm:contents sm:pb-3 sm:pr-9">
@@ -23,12 +24,14 @@ export function GameListCardSkeleton() {
 
       {/* 장르 줄: 12.5px x 1.5 */}
       <div className={cn(LIST_CARD_DIVIDER, LIST_CARD_RIGHT_CELL, "flex items-center py-1 sm:min-h-[40px] sm:py-2.5")}>
-        <BoneLine box="h-[19px]" bone="h-3 w-2/5" />
+        {/* w-full: 감싼 칸이 가로 flex 라 줄 상자가 글자만큼 줄면 2/5 폭 막대가 0 이 된다(2026-12-17 390 에서 장르 줄이 안 보였다) */}
+        <BoneLine box="h-[19px]" bone="h-3 w-2/5" className="w-full" />
       </div>
 
       {/* 값 줄: 19px 굵은 숫자 하나, 카드 바닥에 붙는다 */}
       <div className={cn(LIST_CARD_DIVIDER, LIST_CARD_RIGHT_CELL, "mt-auto flex items-center sm:pt-3")}>
         <BoneLine box="h-7" bone="h-[18px] w-20" />
+        {release && <Bone className="ml-auto h-3 w-28 shrink-0" />}
       </div>
     </div>
   );
