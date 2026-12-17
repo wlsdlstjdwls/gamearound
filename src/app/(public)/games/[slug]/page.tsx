@@ -27,7 +27,7 @@ import { NewsMore } from "@/components/game-detail/news-more";
 import { PRICES_SECTION_ID } from "@/components/game-detail/constants";
 import { PriceChartFallback, PriceChartSlot, SellersSlot } from "@/components/game-detail/slots";
 import { DetailUpdates } from "@/components/game-detail/updates";
-import { BackLink } from "@/components/ui/back-link";
+import { BackToList } from "@/components/game-detail/back-to-list";
 import { Page, SectionHead, sectionCardClass } from "@/components/ui/page";
 import { DB_DOWN, orDbDown } from "@/lib/db-errors";
 import { DISPLAY_CURRENCY, formatPrice } from "@/lib/currency";
@@ -41,7 +41,7 @@ import { SITE } from "@/lib/site";
 import { buildGameJsonLd, serializeJsonLd } from "@/lib/seo/game-json-ld";
 import { siteOrigin } from "@/lib/seo/constants";
 import { decodeSlugParam } from "@/lib/slug";
-import { GAME_NEWS_SECTION_ID, gamePath, ROUTES } from "@/lib/routes";
+import { GAME_NEWS_SECTION_ID, gamePath } from "@/lib/routes";
 import { cheapestPlatform, displayTitle, getGameBySlugCached, getGamePatchesCached } from "@/server/services/games";
 import { getDiscountHistory } from "@/server/services/prices";
 import { getFirstDiscountPeers } from "@/server/services/settings";
@@ -146,7 +146,7 @@ export default async function GameDetailPage({ params }: Props) {
   return (
     <Page pad="detail" gap={28}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <BackLink href={ROUTES.game}>게임 목록으로</BackLink>
+      <BackToList>게임 목록으로</BackToList>
       {/* 조회 기록 — 수집이 사람들이 보는 게임을 먼저 갱신하게 한다(server/game-views). 화면에는 아무것도 안 그린다 */}
       <GameViewBeacon slug={game.slug} />
 

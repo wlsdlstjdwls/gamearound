@@ -22,11 +22,23 @@ import Link from "next/link";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-export function BackLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+export function BackLink({
+  href,
+  children,
+  className,
+  onClick,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+  /** 주소 대신 기록 되돌리기로 가야 할 때(game-detail/back-to-list). 클라이언트 컴포넌트에서만 넘긴다 */
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
   return (
     <nav aria-label="브레드크럼" className={cn("-mb-3 -ml-2 -mt-[14px] flex", className)}>
       <Link
         href={href}
+        onClick={onClick}
         className="press relative inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[12.5px] text-mut transition-colors after:absolute after:inset-x-0 after:bottom-0 after:-top-[22px] after:content-[''] hover:bg-surface-2 hover:text-ink"
       >
         <ChevronLeftIcon size={15} className="shrink-0" />

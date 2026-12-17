@@ -21,6 +21,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { OfflineNotice } from "@/components/offline-notice";
 import { VisitBeacon } from "@/components/visit-beacon";
+import { NavTrail } from "@/components/nav-trail";
 import { CodeBookProvider } from "@/components/code-book";
 import { getCodeBook } from "@/server/services/common-codes";
 import { DevApiLog } from "@/components/dev/api-log";
@@ -94,6 +95,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <OfflineNotice />
           {/* 화면 조회 신호(이용현황의 방문, 유입경로). 아무것도 그리지 않는다 */}
           <VisitBeacon />
+          {/* 바로 앞 화면 주소 하나(components/nav-trail). 상세의 "게임 목록으로" 가 걸러 둔 목록으로 돌아가는 데 쓴다 */}
+          <NavTrail />
           </LoginGateProvider>
           </ToastProvider>
           </CodeBookProvider>
