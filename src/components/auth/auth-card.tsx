@@ -109,7 +109,9 @@ export function AuthCard({
     // flex-1 + justify-center: main 이 남긴 높이를 그대로 받아 세로 가운데로 모은다(백분율을 쓰지 않는 이유는 root layout 주석).
     // 좁은 화면에서는 내용이 화면보다 길어 가운데 정렬이 의미를 잃고 그대로 위에서부터 흐른다.
     // 위아래 여백은 auth(20px) — 홈 값(아래 90px)이면 가입 폼이 화면 높이를 넘어 세로 스크롤이 생겼다(2026-10-30 사용자 "세로 스크롤 최대한 생기지 않게")
-    <Page pad="auth" data-auth-screen className="relative isolate flex-1 justify-center">
+    // overflow-clip: 화면이 들어올 때(.page-enter 의 page-in) 바탕 빛 번짐(AuthGlow, inset-0)이 8px 아래에서 떠오르며 판 바닥을 넘었다.
+    // 판이 화면 바닥까지 차 있어 그 8px 이 탭을 누를 때마다 세로 스크롤을 잠깐 세웠다(2026-12-17 사용자). clip 은 스크롤 상자를 만들지 않아 sticky 머리띠에 영향이 없다
+    <Page pad="auth" data-auth-screen className="relative isolate flex-1 justify-center overflow-clip">
       <AuthGlow />
       {/* 왼쪽 칸을 1fr 로 두면 넓은 화면에서 남는 폭을 다 가져가 카피와 폼 사이가 수백 px 벌어졌다(2026-10-30 사용자: "사이 공백이 넘 많어").
           카피 칸은 글 폭만큼(auto)만 잡고 두 칸 묶음을 가운데로 모은다. 두 칸 사이는 gap-x 하나가 정한다 */}
