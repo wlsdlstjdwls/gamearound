@@ -178,10 +178,19 @@ export function PriceAlertButton({
                 checked={picked.includes(o.platform)}
                 onChange={() => toggle(o.platform)}
                 center
-                className={cn("min-h-[var(--touch-target)] rounded-xl px-3.5 shadow-hair transition-colors [&>span:last-child]:flex [&>span:last-child]:flex-1 [&>span:last-child]:items-center", picked.includes(o.platform) ? "bg-acc-soft" : "bg-surface-2")}
+                // 고른 칸은 검정 테두리와 검정 체크로 가른다(2026-12-17 시안 "알림 1"). 옅은 파랑 면은 고른 티가 안 났고,
+                // 파랑은 저장 단추 하나에만 남긴다("파란색 남발")
+                className={cn(
+                  "min-h-12 rounded-[4px] bg-surface px-3.5 transition-shadow [&>span:last-child]:flex [&>span:last-child]:flex-1 [&>span:last-child]:items-center",
+                  picked.includes(o.platform) ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "shadow-[inset_0_0_0_1px_var(--line)]",
+                )}
               >
-                <span className="flex-1 text-[14px] font-semibold text-ink">{PLATFORM_LABEL[o.platform] ?? o.platform}</span>
-                {kind === "price" && <span className="text-[13.5px] tabular-nums text-mut">{o.currentPrice === null ? M.noPrice : formatPrice(o.currentPrice, o.currency)}</span>}
+                <span className={cn("flex-1 text-[14px] text-ink", picked.includes(o.platform) ? "font-bold" : "font-medium")}>{PLATFORM_LABEL[o.platform] ?? o.platform}</span>
+                {kind === "price" && (
+                  <span className={cn("text-[13px] tabular-nums", o.currentPrice === null ? "text-dim" : "font-semibold text-ink")}>
+                    {o.currentPrice === null ? M.noPrice : formatPrice(o.currentPrice, o.currency)}
+                  </span>
+                )}
               </Checkbox>
             ))}
           </fieldset>
@@ -189,7 +198,7 @@ export function PriceAlertButton({
             <legend className="mb-2 text-[13px] font-semibold text-ink">{M.channelLegend}</legend>
             <div className="grid grid-cols-2 gap-2">
               {(["web", "email"] as const).map((c) => (
-                <label key={c} className={cn("flex min-h-[var(--touch-target)] cursor-pointer items-center justify-center rounded-xl text-[14px] font-semibold shadow-hair transition-colors", channel === c ? "bg-acc-soft text-acc" : "bg-surface-2 text-ink-2")}>
+                <label key={c} className={cn("flex min-h-[var(--touch-target)] cursor-pointer items-center justify-center rounded-[4px] text-[14px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2", channel === c ? "bg-ink font-bold text-on-ink" : "bg-surface-2 font-medium text-ink-2")}>
                   <input type="radio" name="alert-channel" value={c} checked={channel === c} onChange={() => {
                       touched.current = true;
                       setChannel(c);
@@ -198,16 +207,19 @@ export function PriceAlertButton({
                 </label>
               ))}
             </div>
-            {channel === "email" && <p className="text-[12.5px] leading-[1.6] text-dim">{M.emailNote}</p>}
-            {/* 푸시로 받을 때만 이 기기가 받을 수 있는지 말한다(시안 3번). 팝업이 열린 동안만 서서 기기 상태를 묻는다 */}
-            {open && channel === "web" && (
-              <AlertPushLine
-                onUseEmail={() => {
-                  touched.current = true;
-                  setChannel("email");
-                }}
-              />
-            )}
+            {/* 안내 자리는 늘 두 줄 높이를 잡아 둔다 — 받는 방법을 바꿀 때마다 안내가 생겼다 사라져 팝업 높이가 흔들렸다(2026-12-17 사용자) */}
+            <div className="flex min-h-10 flex-col justify-center">
+              {channel === "email" && <p className="text-[12.5px] leading-[1.6] text-mut">{M.emailNote}</p>}
+              {/* 푸시로 받을 때만 이 기기가 받을 수 있는지 말한다(시안 3번). 팝업이 열린 동안만 서서 기기 상태를 묻는다 */}
+              {open && channel === "web" && (
+                <AlertPushLine
+                  onUseEmail={() => {
+                    touched.current = true;
+                    setChannel("email");
+                  }}
+                />
+              )}
+            </div>
           </fieldset>
           {error && <p className="text-[13px] text-danger" role="alert">{error}</p>}
           <div className="flex flex-col gap-2">
@@ -224,7 +236,7 @@ export function PriceAlertButton({
                 {M.save}
               </Button>
             </div>
-            <Link href={`${ROUTES.alerts}?game=${encodeURIComponent(gameSlug)}`} className="py-2 text-center text-[13px] text-mut hover:text-ink">
+            <Link href={`${ROUTES.alerts}?game=${encodeURIComponent(gameSlug)}`} className="py-2 text-center text-[13px] text-mut underline underline-offset-4 hover:text-ink">
               {M.advanced}
             </Link>
           </div>
