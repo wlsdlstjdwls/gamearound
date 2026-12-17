@@ -21,7 +21,8 @@ import { MAX_PARAM_LEN } from "@/lib/games-query";
 import { ROUTES } from "@/lib/routes";
 import { INDIE_MESSAGES } from "@/lib/indie/messages";
 import { resolveNav } from "@/lib/nav";
-import { SuggestPanel, useSuggest, type SuggestOption } from "@/components/search-suggest";
+import { recentOptions, SuggestPanel, useSuggest, type SuggestOption } from "@/components/search-suggest";
+import { useRecentSearches } from "@/components/search-recent";
 
 // "전체에서" 를 앞에 둔다 — 게임 목록에는 그 목록 안만 거르는 검색칸("이 목록에서 게임 이름 검색")이 따로 있어
 // 두 칸이 같은 일로 읽혔다(2026-12-15 사용자, 둘 다 두고 이름표로 역할을 가름)
@@ -142,10 +143,14 @@ export function SearchBox() {
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const listId = useId();
-  // 목록은 칸에 포커스가 있고 사람이 막 친 글자가 있을 때만 편다. 고르거나 Esc, 바깥을 누르면 닫는다
+  // 목록은 칸에 포커스가 있을 때 편다(두 글자 전에는 최근 검색어, 그 뒤는 자동완성). 고르거나 Esc, 바깥을 누르면 닫는다
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const { options, empty, loading } = useSuggest(indie ? "" : value);
+  const suggest = useSuggest(indie ? "" : value);
+  // 두 글자 전(자동완성이 묻지 않는 동안)에는 최근 검색어를 편다(2026-12-17 시안 9번). 인디 모드는 다른 목록이라 섞지 않는다
+  const recent = useRecentSearches();
+  const options = suggest.options ?? (!indie && recent.terms.length > 0 ? recentOptions(recent.terms, target) : null);
+  const { empty, loading } = suggest;
   const shown = open && options !== null;
 
   // 바깥 누름으로 닫기 — 터치 기기는 mousedown 이 늦게 와서 touchstart 도 함께 듣는다(auth/user-menu 와 같은 규칙)
@@ -166,6 +171,10 @@ export function SearchBox() {
     setOpen(false);
     setActive(-1);
     if (o.group === "all") return submit();
+    if (o.group === "recent") {
+      setValue(o.label);
+      recent.add(o.label);
+    } else if (!indie && trimQuery(value)) recent.add(trimQuery(value));
     startTransition(() => router.push(o.href));
   };
 
@@ -181,6 +190,7 @@ export function SearchBox() {
   /** 지금 칸에 있는 글자로 검색 화면에 간다. 빈 칸이면 질의 없는 검색 화면으로 — 결과를 지우는 일도 하나의 요청이다 */
   const submit = () => {
     const next = trimQuery(value);
+    if (next && !indie) recent.add(next);
     const href = next ? `${target}?q=${encodeURIComponent(next)}` : target;
     if (onSearchPage && href === `${target}${urlQuery ? `?q=${encodeURIComponent(urlQuery)}` : ""}`) return;
     startTransition(() => router.push(href));
@@ -270,7 +280,20 @@ export function SearchBox() {
         </span>
       </div>
       {shown && options && (
-        <SuggestPanel id={listId} options={options} empty={empty} loading={loading} active={active} onPick={pick} onHover={setActive} />
+        <SuggestPanel
+          id={listId}
+          options={options}
+          empty={empty}
+          loading={loading}
+          active={active}
+          onPick={pick}
+          onHover={setActive}
+          onRemove={(o) => {
+            setActive(-1);
+            recent.remove(o.label);
+          }}
+          onClear={recent.clear}
+        />
       )}
     </form>
   );

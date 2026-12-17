@@ -11,12 +11,19 @@ import { cn } from "@/lib/cn";
 import { gamePath, ROUTES } from "@/lib/routes";
 import { Spinner } from "@/components/ui/loader";
 import { companyHref, genreHref, SUGGEST_DEBOUNCE_MS, SUGGEST_MESSAGES as M, SUGGEST_MIN_CHARS } from "@/lib/search/suggest";
+import { RECENT_SEARCH_MESSAGES as R } from "@/lib/search/recent";
+import { ClockIcon, XIcon } from "@/components/ui/icons";
 import { normalizeForSearch } from "@/lib/slug";
 import type { SuggestResult } from "@/server/services/games/suggest";
 
 export type SuggestOption = { id: string; href: string; label: string; sub?: string; coverUrl?: string | null; group: keyof typeof GROUP_LABEL | "all" };
 
-const GROUP_LABEL = { games: M.games, genres: M.genres, companies: M.companies } as const;
+const GROUP_LABEL = { games: M.games, genres: M.genres, companies: M.companies, recent: R.title } as const;
+
+/** 최근 검색어를 같은 목록 꼴로 편다(2026-12-17 시안 9번) — 키보드 훑기, 고르기를 자동완성과 한 벌로 쓴다 */
+export function recentOptions(terms: readonly string[], target: string): SuggestOption[] {
+  return terms.map((t) => ({ id: `r-${t}`, href: `${target}?q=${encodeURIComponent(t)}`, label: t, group: "recent" as const }));
+}
 
 /** 첫 답을 기다리는 동안 펼 빈 답 — "전체 결과 보기" 줄만 남는다 */
 const NO_RESULT: SuggestResult = { games: [], genres: [], companies: [] };
@@ -92,6 +99,8 @@ export function SuggestPanel({
   active,
   onPick,
   onHover,
+  onRemove,
+  onClear,
 }: {
   id: string;
   options: SuggestOption[];
@@ -101,6 +110,9 @@ export function SuggestPanel({
   active: number;
   onPick: (o: SuggestOption) => void;
   onHover: (i: number) => void;
+  /** 최근 검색어 줄의 ✕ 와 "전체 지우기". 최근 검색어를 펼칠 때만 넘긴다 */
+  onRemove?: (o: SuggestOption) => void;
+  onClear?: () => void;
 }) {
   return (
     // 640 아래에서는 머리띠 폭을 다 쓴다(좌우 12px) — 검색칸이 static 이라 기준이 머리띠다(search-box 의 FORM_CLASS 주석)
@@ -116,7 +128,17 @@ export function SuggestPanel({
           const head = i === 0 || options[i - 1].group !== o.group;
           return (
             <li key={o.id} role="presentation">
-              {head && o.group !== "all" && <p className="px-4 pb-1 pt-2 text-[11.5px] font-semibold text-dim">{GROUP_LABEL[o.group]}</p>}
+              {head && o.group !== "all" && (
+                <p className="flex items-center justify-between px-4 pb-1 pt-2 text-[11.5px] font-semibold text-dim">
+                  {GROUP_LABEL[o.group]}
+                  {o.group === "recent" && onClear && (
+                    // 글자형 단추는 평소에도 밑줄(전역 지시). mousedown 에서 막아 입력칸 포커스를 지킨다 — 잃으면 목록이 닫힌다
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={onClear} className="relative text-[12px] font-semibold text-mut underline underline-offset-[3px] after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:text-ink">
+                      {R.clear}
+                    </button>
+                  )}
+                </p>
+              )}
               <div
                 id={`${id}-${i}`}
                 role="option"
@@ -133,6 +155,7 @@ export function SuggestPanel({
                   i === active ? "bg-surface-2 text-ink" : o.group === "all" ? "" : "text-ink-2",
                 )}
               >
+                {o.group === "recent" && <ClockIcon size={15} className="shrink-0 text-dim" />}
                 {o.group === "games" && (
                   <span className="relative h-8 w-[60px] shrink-0 overflow-hidden rounded-[var(--radius-inset)] bg-surface-3">
                     {o.coverUrl && <FadeImage src={o.coverUrl} alt="" fill sizes="60px" unoptimized={!isOptimizableImage(o.coverUrl)} className="object-cover" />}
@@ -143,6 +166,21 @@ export function SuggestPanel({
                   <Clamp lines={2} className="break-words">{o.label}</Clamp>
                   {o.sub && <span className="truncate text-[12px] text-dim">{o.sub}</span>}
                 </span>
+                {o.group === "recent" && onRemove && (
+                  // 줄 고르기(onMouseDown)로 번지지 않게 막는다. 그림은 24px, 닿는 범위는 덧면으로 44px
+                  <button
+                    type="button"
+                    aria-label={R.remove(o.label)}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onRemove(o);
+                    }}
+                    className="relative flex size-6 shrink-0 items-center justify-center rounded-md text-dim after:absolute after:-inset-2.5 after:content-[''] hover:bg-surface-3 hover:text-ink"
+                  >
+                    <XIcon size={13} />
+                  </button>
+                )}
               </div>
             </li>
           );
