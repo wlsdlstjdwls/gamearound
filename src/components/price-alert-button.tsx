@@ -177,7 +177,8 @@ export function PriceAlertButton({
                 key={o.platform}
                 checked={picked.includes(o.platform)}
                 onChange={() => toggle(o.platform)}
-                className={cn("min-h-[var(--touch-target)] items-center rounded-xl px-3.5 shadow-hair transition-colors [&>span:last-child]:flex [&>span:last-child]:flex-1 [&>span:last-child]:items-center", picked.includes(o.platform) ? "bg-acc-soft" : "bg-surface-2")}
+                center
+                className={cn("min-h-[var(--touch-target)] rounded-xl px-3.5 shadow-hair transition-colors [&>span:last-child]:flex [&>span:last-child]:flex-1 [&>span:last-child]:items-center", picked.includes(o.platform) ? "bg-acc-soft" : "bg-surface-2")}
               >
                 <span className="flex-1 text-[14px] font-semibold text-ink">{PLATFORM_LABEL[o.platform] ?? o.platform}</span>
                 {kind === "price" && <span className="text-[13.5px] tabular-nums text-mut">{o.currentPrice === null ? M.noPrice : formatPrice(o.currentPrice, o.currency)}</span>}

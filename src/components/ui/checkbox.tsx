@@ -9,20 +9,27 @@ type Props = Omit<ComponentProps<"input">, "type" | "children"> & {
   error?: string | null;
   /** 위아래 여백을 줄인 줄(가입 동의 묶음). 눌리는 넓이는 tap 이 44px 로 지킨다 */
   dense?: boolean;
+  /**
+   * 한 줄짜리 칸(알림 팝업의 플랫폼 칸)에서 상자와 글자를 세로 가운데에 세운다. 기본은 위 맞춤이라(여러 줄 동의 문구용)
+   * 높이가 큰 칸에서는 상자와 글자가 위로 쏠렸다(2026-12-17 사용자 "살짝 위로 쏠려 있다"). className 의 items-center 는
+   * 기본 items-start 와 겹쳐 CSS 순서에 따라 지는 일이 있어 값으로 고른다
+   */
+  center?: boolean;
 };
 
-export function Checkbox({ children, error, className, dense = false, id: idProp, checked, ...input }: Props) {
+export function Checkbox({ children, error, className, dense = false, center = false, id: idProp, checked, ...input }: Props) {
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
   return (
     <div>
-      <label htmlFor={id} className={cn("group/cb tap flex cursor-pointer items-start gap-2.5 text-sm text-mut", dense ? "py-0.5 lg:text-[13px]" : "py-1", className)}>
+      <label htmlFor={id} className={cn("group/cb tap flex cursor-pointer gap-2.5 text-sm text-mut", center ? "items-center" : "items-start", dense ? "py-0.5 lg:text-[13px]" : "py-1", className)}>
         <input id={id} type="checkbox" className="peer sr-only" checked={checked} aria-invalid={Boolean(error) || undefined} aria-describedby={error ? errorId : undefined} {...input} />
         <span
           aria-hidden
           className={cn(
-            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,border-color,box-shadow] duration-base ease-standard",
+            !center && "mt-0.5",
+            "flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,border-color,box-shadow] duration-base ease-standard",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg",
             "peer-checked:animate-pop peer-checked:border-ink peer-checked:bg-ink peer-checked:[&>svg]:opacity-100 peer-checked:[&>svg]:scale-100",
             error ? "border-danger" : "border-line-strong group-hover/cb:border-ink",
