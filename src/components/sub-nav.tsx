@@ -23,7 +23,7 @@ import { useLayoutEffect, useOptimistic, useRef, useTransition } from "react";
 import { isPlainClick } from "@/components/ui/chip-nav";
 import { useReportRoutePending } from "@/components/ui/route-pending";
 import { cn } from "@/lib/cn";
-import { isSubScreen, resolveNav } from "@/lib/nav";
+import { isInPlaceNav, isSubScreen, resolveNav } from "@/lib/nav";
 
 export function SubNav() {
   const pathname = usePathname();
@@ -101,7 +101,8 @@ export function SubNav() {
                 href={s.href}
                 aria-current={current ? "page" : undefined}
                 onClick={(e) => {
-                  if (!isPlainClick(e)) return;
+                  // 경로가 갈리는 이동은 링크 그대로 둔다 — 가는 화면의 loading.tsx(그 화면 모양 스켈레톤)가 서고, 띠는 새 경로로 바로 켜진다(lib/nav 의 isInPlaceNav)
+                  if (!isPlainClick(e) || !isInPlaceNav(pathname, s.href)) return;
                   e.preventDefault();
                   startTransition(() => {
                     setPicked(s.href);

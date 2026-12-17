@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSubScreen, NAV_SECTIONS, resolveNav, trailKind } from "@/lib/nav";
+import { isInPlaceNav, isSubScreen, NAV_SECTIONS, resolveNav, trailKind } from "@/lib/nav";
 
 const q = (s = "") => new URLSearchParams(s);
 
@@ -109,5 +109,19 @@ describe("isSubScreen", () => {
     expect(band("/games/007-first-light")).toBe(false);
     expect(band("/indie/some-game")).toBe(false);
     expect(band("/")).toBe(false);
+  });
+});
+
+describe("isInPlaceNav", () => {
+  it("같은 경로의 주소 조건만 바뀌면 제자리 이동이다", () => {
+    expect(isInPlaceNav("/games", "/games?sale=1&sort=discount")).toBe(true);
+  });
+  it("경로가 갈리면 가는 화면의 loading 을 띄워야 한다", () => {
+    expect(isInPlaceNav("/games", "/upcoming")).toBe(false);
+    expect(isInPlaceNav("/me", "/wishlist")).toBe(false);
+  });
+  it("라운지처럼 맨 앞 마디가 같으면 한 묶음이다", () => {
+    expect(isInPlaceNav("/lounge", "/lounge/devlogs")).toBe(true);
+    expect(isInPlaceNav("/lounge/qna", "/lounge/devlogs")).toBe(true);
   });
 });

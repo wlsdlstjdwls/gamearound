@@ -188,6 +188,19 @@ function pathOf(href: string): string {
 }
 
 /**
+ * 하위 메뉴 칸 이동이 지금 화면 안에서 결과만 바꾸는 이동인가(같은 경로, 또는 라운지처럼 맨 앞 마디가 같은 묶음).
+ * 그런 이동만 전환(startTransition)으로 감싸 앞 화면을 붙들고 결과 자리를 흐린다(components/sub-nav).
+ * 경로가 갈리는 이동(전체 게임 → 출시 예정)은 감싸면 안 된다 — 가는 화면의 loading.tsx 가 안 뜨고 앞 화면의 결과 자리가
+ * 제 스켈레톤을 세운다. 2026-12-17 사용자 "출시예정은 스켈레톤도 처음에 이상하게 나오네": 게임 목록 카드 스켈레톤이 먼저 섰다
+ */
+export function isInPlaceNav(fromPath: string, toHref: string): boolean {
+  const to = pathOf(toHref);
+  if (to === fromPath) return true;
+  const head = (p: string) => p.split("/")[1] ?? "";
+  return head(to) !== "" && head(to) === head(fromPath);
+}
+
+/**
  * 지금 화면이 하위 메뉴 칸 그 자체인가(주소 경로가 칸 경로와 같다). resolveNav 는 아래 화면(/indie/게임)도 그 칸으로 묶어 상단 메뉴를 켜지만,
  * 하위 메뉴 띠는 칸 화면에서만 선다(2026-11-11 사용자: "서브 메뉴에 속한 화면이 아니면 서브 메뉴는 미노출", components/sub-nav)
  */
