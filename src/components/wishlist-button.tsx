@@ -4,11 +4,11 @@
 //
 // 찜 여부는 마운트 뒤 묻는다(isWishedAction). 상세 화면은 게임 단위로 캐시돼 사람마다 다른 값을 서버가 그려 줄 수 없다.
 // 누른 순간 바뀐다(AGENTS §6). 실패하면 전환이 끝나며 저절로 되돌아가고 토스트가 이유를 말한다.
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useLoginGate, useResume } from "@/components/auth/login-gate";
 import { useSession } from "@/components/auth/session-provider";
 import { buttonClass } from "@/components/ui/button";
-import { askConfirm } from "@/components/ui/confirm-dialog";
 import { HeartIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
@@ -70,37 +70,57 @@ export function WishlistButton({ gameId, className, size = "pair" }: { gameId: s
 }
 
 /**
- * /wishlist 목록 카드의 삭제 버튼 — 카드 우상단 ✕. 누르면 askConfirm 으로 한 번 묻는다(2026-10-30 사용자).
- * 확인을 누른 순간 카드가 빠진다(components/wishlist/item). 실패하면 카드가 돌아오고 토스트가 이유를 말한다 —
- * 카드 안에 오류 글을 두면 숨은 카드와 함께 안 보인다.
+ * /wishlist 목록 카드의 삭제 버튼 — 카드 우상단 ✕. 누른 순간 카드가 빠지고 토스트에 "되돌리기" 가 붙는다(2026-12-17 시안 7번).
+ * 전에는 askConfirm 으로 한 번 물었다(2026-10-30) — 여러 개를 정리하면 매번 두 번씩 눌러야 했고, "빼기" 뒤에는 되돌릴 길이 없었다.
+ * 실수는 확인 창 대신 되돌리기가 받는다.
+ *
+ * 되돌리기는 빼기가 끝나기를 기다린 뒤 다시 담는다 — 둘이 엇갈리면 담은 뒤에 빠질 수 있다.
+ * 카드가 아직 서 있으면(서버가 목록을 새로 그리기 전) 그 자리에 바로 되살리고, 이미 빠졌으면 목록을 새로 받아 돌아온다.
+ * 실패하면 카드가 돌아오고 토스트가 이유를 말한다 — 카드 안에 오류 글을 두면 숨은 카드와 함께 안 보인다.
+ *
+ * 그림은 24px 그대로 두고 손가락이 닿는 범위만 덧면으로 44px 까지 넓힌다(2026-12-17 시안 6번, 카드 하트 wish-heart 와 같은 수법).
+ * 빗맞으면 카드 전체가 상세 링크라 상세로 넘어갔다.
  */
-export function WishlistRemoveButton({ gameId, title }: { gameId: string; title: string }) {
+export function WishlistRemoveButton({ gameId }: { gameId: string }) {
   const [, start] = useTransition();
   const item = useWishlistItem();
   const toast = useToast();
+  const router = useRouter();
+  const removing = useRef<Promise<unknown> | null>(null);
+
+  const undo = () => {
+    item.restore();
+    toast(M.undone);
+    start(async () => {
+      await removing.current;
+      const r = await toggleWishlistAction(gameId);
+      if (!r.ok || !r.wished) {
+        item.hide();
+        toast(r.ok ? M.undoFailed : r.error);
+        return;
+      }
+      router.refresh();
+    });
+  };
+
   return (
     <span className="inline-flex items-center gap-1.5">
       <button
         type="button"
         aria-label={M.removeLabel}
-        onClick={async () => {
-          const ok = await askConfirm(M.removeConfirm(title), {
-            title: M.removeConfirmTitle,
-            confirmLabel: M.removeConfirmLabel,
-            tone: "danger",
-          });
-          if (!ok) return;
+        onClick={() => {
           item.hide();
+          toast(M.removed, { action: { label: M.undo, onClick: undo } });
           start(async () => {
-            const r = await removeFromWishlistAction(gameId);
+            const p = removeFromWishlistAction(gameId);
+            removing.current = p;
+            const r = await p;
             if (!r.ok) {
               item.restore();
               toast(r.error);
             }
           });
         }}
-        // 그림은 24px 그대로, 손가락이 닿는 범위만 덧면으로 44px(2026-12-17 시안 6번, 카드 하트 wish-heart 와 같은 수법).
-        // 빗맞으면 카드 전체가 상세 링크라 상세로 넘어갔다
         className="press relative flex h-6 w-6 items-center justify-center rounded-md text-[12px] text-dim transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:bg-surface-2 hover:text-ink"
       >
         ✕

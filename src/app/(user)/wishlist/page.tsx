@@ -151,7 +151,7 @@ export default async function WishlistPage({ searchParams }: Props) {
                       <Clamp>{title}</Clamp>
                     </Link>
                     <span className="relative z-10">
-                      <WishlistRemoveButton gameId={game.id} title={title} />
+                      <WishlistRemoveButton gameId={game.id} />
                     </span>
                   </div>
 

@@ -13,10 +13,10 @@ export const WISHLIST_MESSAGES = {
   saleAlertsLink: "알림 설정",
   removed: "찜을 풀었어요",
   removeLabel: "찜 목록에서 빼기",
-  /** 카드 ✕ 를 누르면 묻는 말(2026-10-30 사용자 "삭제 누르면 확인"). 실수로 눌러도 바로 지워지지 않게 */
-  removeConfirmTitle: "찜 목록에서 뺄까요?",
-  removeConfirm: (title: string) => `${title} 을(를) 찜 목록에서 빼요.`,
-  removeConfirmLabel: "빼기",
+  /** 카드 ✕ 를 누르면 곧바로 빼고 토스트에 되돌리기를 붙인다(2026-12-17 시안 7번). 전의 확인 창(2026-10-30)을 대신한다 */
+  undo: "되돌리기",
+  undone: "다시 찜했어요",
+  undoFailed: "다시 담지 못했어요. 게임 상세에서 찜해 주세요",
   /** 그 스토어에 이 게임이 없을 때 값 자리. 카드마다 같은 플랫폼 줄을 세워 높이를 맞춘다 */
   platformMissing: "-",
   /** 한 기기에 스토어가 여럿일 때 "+1" 말풍선의 첫 줄(2026-10-30 사용자 "PC 에 Epic 도 있지 않나"). 아래로 스토어별 값이 싼 순서로 선다 */
