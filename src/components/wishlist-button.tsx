@@ -99,7 +99,9 @@ export function WishlistRemoveButton({ gameId, title }: { gameId: string; title:
             }
           });
         }}
-        className="press flex h-6 w-6 items-center justify-center rounded-md text-[12px] text-dim transition-colors hover:bg-surface-2 hover:text-ink"
+        // 그림은 24px 그대로, 손가락이 닿는 범위만 덧면으로 44px(2026-12-17 시안 6번, 카드 하트 wish-heart 와 같은 수법).
+        // 빗맞으면 카드 전체가 상세 링크라 상세로 넘어갔다
+        className="press relative flex h-6 w-6 items-center justify-center rounded-md text-[12px] text-dim transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:bg-surface-2 hover:text-ink"
       >
         ✕
       </button>
