@@ -132,7 +132,9 @@
 //   로컬 반영이라 태그 무효화가 안 나갔다(v46 과 같은 데이터 정리)
 // v48(2026-12-16): 닌텐도 스위치2 줄 224개, 스위치 줄 27개를 로컬 스크립트로 붙였다(scripts/attach-platform-skus).
 //   태그 무효화가 안 나갔다(v47 과 같은 데이터 정리)
-export const DTO_CACHE_VERSION = "v48";
+// v49(2026-12-22): 검색이 줄임말, 통칭을 받고 순서가 급과 인기순으로 바뀌었다(services/games/title-search).
+//   안 올리면 0건으로 굳은 옛 검색 결과("프풋2")가 한 시간을 더 산다(v40 과 같은 까닭)
+export const DTO_CACHE_VERSION = "v49";
 
 /** 목록, 검색, 홈처럼 태그 무효화로 갱신되는 화면의 기본 재검증 주기(초) */
 export const LIST_REVALIDATE_SECONDS = 3600;
