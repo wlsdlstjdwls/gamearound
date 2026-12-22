@@ -2,7 +2,9 @@
 //
 // crawl/** 아래 두는 이유: vercel.json 이 이 경로를 서울 리전(icn1)으로 덮는다. 스팀 뉴스 API 는 이 PC 망에서 막히고
 // (2026-11-18 실측: TLS 연결이 끊긴다) 스팀 가격 크론(/api/cron/crawl/steam/prices)이 같은 서울 함수에서 연다.
-// 시각은 스팀 가격 크론 뒤(UTC 0, 6, 12, 18시 창 안)다 — 가격 회차가 새로 넣은 패치 기록을 같은 창에서 옮기고, DB 를 창 밖에서 깨우지 않는다.
+// 시각은 스팀 가격 크론 뒤(UTC 0, 6, 12, 18시 창 안의 :30)다 — 가격 회차가 새로 넣은 패치 기록을 같은 창에서 옮기고, DB 를 창 밖에서 깨우지 않는다.
+// :45 에서 :30 으로 당겼다(2026-12-22). 2파(:15~:20 시작)는 함수 상한 800초라 늦어도 :33 에 끝나는데, :45 는 그 뒤 DB 가 5분 쉬고 잠든 다음이라
+// 창마다 DB 를 한 번 더 깨웠다(하루 네 번, Neon 무료 compute 한도). 스팀 가격(:15 시작, 어림 597초, 상한으로도 :28)은 :30 전에 끝난다.
 // 손으로 몰아 돌릴 때는 ?limit=N 을 준다. 하루, 달 글자 몫은 그래도 지킨다(sync/constants 의 PATCH_TRANSLATE_*).
 import { NextResponse, type NextRequest } from "next/server";
 import { isCrawlRequest } from "@/lib/secret";
