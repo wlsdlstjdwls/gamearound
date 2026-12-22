@@ -35,7 +35,8 @@ export default function HomeLoading() {
           <TextBone text={HERO_BODY_TEXT} bone="h-3.5 w-[260px] sm:h-4 sm:w-[440px]" className="justify-center" />
           <TextBone text={HERO_BODY_TEXT} bone="h-3.5 w-[150px]" className="justify-center sm:hidden" />
         </div>
-        <div className="mt-5 flex w-full max-w-[560px] items-center gap-2 rounded-2xl bg-bg p-1.5 pl-4 shadow-hair">
+        {/* data-hero-search: 뼈대가 서 있는 동안에도 머리띠 검색칸을 걷는다(globals.css) — 실물 히어로(home/hero)와 같은 표시 */}
+        <div data-hero-search className="mt-5 flex w-full max-w-[560px] items-center gap-2 rounded-2xl bg-bg p-1.5 pl-4 shadow-hair">
           <Bone className="size-[19px] shrink-0 rounded-full" />
           <TextBone text="h-11 flex-1 text-[16px]" bone="h-3.5 w-28" />
           <Bone className="h-11 w-[68px] shrink-0 rounded-xl" />

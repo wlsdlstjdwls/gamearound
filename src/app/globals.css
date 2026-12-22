@@ -872,6 +872,13 @@ body:has([data-auth-screen]) [data-site-footer] {
   display: none;
 }
 
+/* 홈은 히어로가 큰 검색칸을 들고 있어 머리띠 검색칸이 서지 않는다(components/search-box 의 HIDDEN_ON).
+   경로로만 가리면 운영의 ISR 재생성본에 껍데기가 실려 붙기 전까지 보였다 사라졌다(2026-12-22 실측, search-box 의 HEADER_SEARCH_MARK).
+   히어로 검색칸(실물 home/hero, 뼈대 (home)/loading)이 화면에 있으면 첫 그림부터 걷는다 */
+body:has([data-hero-search]) [data-header-search] {
+  display: none;
+}
+
 /* 관리자 로그인(app/(admin-auth)/admin/sign-in)은 머리띠도 걷는다 — 관리자 콘솔 앞문이라 서비스 검색, 찜, 알림이 설 자리가 아니다.
    폭으로 가르지 않는 이유: 콘솔은 좁은 화면에서 머리띠가 메뉴 대신이지만, 이 화면에는 갈 메뉴가 없다 */
 body:has([data-admin-sign-in]) {

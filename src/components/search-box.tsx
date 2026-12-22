@@ -101,6 +101,13 @@ const FORM_CLASS = "relative ml-auto min-w-0 max-w-[480px] flex-1 max-sm:static 
  * 위 머리말의 "검색창은 하나" 원칙과 같은 이유다
  */
 const HIDDEN_ON: readonly string[] = [ROUTES.home];
+/**
+ * 머리띠 검색칸 표시(껍데기와 실물 둘 다 단다). 홈에서는 CSS 가 이 표시를 보고도 걷는다(globals.css 의 data-hero-search 규칙).
+ * 경로 판정(HIDDEN_ON)만으로는 모자랐다 — 운영에서 홈 HTML 이 ISR 로 다시 만들어질 때 껍데기의 usePathname 이 "/" 가 아니라서
+ * 재생성본에는 껍데기가 실렸고, 붙기 전까지 0.1~0.4초 보였다 사라졌다(2026-12-22 실측: 빌드본에는 없고 재생성본에만 있다).
+ * CSS 는 경로를 묻지 않고 "히어로 검색칸이 화면에 있는가" 만 본다
+ */
+const HEADER_SEARCH_MARK = { "data-header-search": "" } as const;
 /** 오른쪽 끝 자리 — 스피너와 지우기 버튼이 번갈아 선다. 폭을 고정해야 글자가 밀리지 않는다 */
 const TRAIL_CLASS = "flex size-7 shrink-0 items-center justify-center";
 
@@ -109,12 +116,13 @@ const TRAIL_CLASS = "flex size-7 shrink-0 items-center justify-center";
  * 그 바깥에는 같은 크기의 무언가가 있어야 헤더가 흔들리지 않는다.
  * 껍데기도 HIDDEN_ON 을 따른다 — 안 따르면 홈 첫 HTML 에 이 껍데기가 실려, 붙기 전까지 검색칸이 보였다 사라졌다(2026-12-15 사용자 제보).
  * usePathname 은 useSearchParams 와 달리 프리렌더를 멈추지 않아 껍데기에서 읽어도 된다.
+ * 다만 ISR 재생성 때는 이 판정이 빗나가서(HEADER_SEARCH_MARK 머리말) 표시를 같이 달아 CSS 로도 걷는다.
  */
 export function SearchBoxFallback() {
   const pathname = usePathname();
   if (HIDDEN_ON.includes(pathname)) return null;
   return (
-    <div className={FORM_CLASS}>
+    <div {...HEADER_SEARCH_MARK} className={FORM_CLASS}>
       <div className={FIELD_CLASS}>
         <SearchIcon size={15} className="shrink-0 text-dim" />
         <input type="search" disabled placeholder={SEARCH_PLACEHOLDER} aria-label="게임 검색" className={INPUT_CLASS} />
@@ -202,6 +210,7 @@ export function SearchBox() {
     <form
       ref={formRef}
       role="search"
+      {...HEADER_SEARCH_MARK}
       className={FORM_CLASS}
       onSubmit={(e) => {
         e.preventDefault(); // 기본 GET 제출은 전체 새로고침이다. 이동은 라우터가 한다
