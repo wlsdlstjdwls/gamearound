@@ -1,11 +1,11 @@
-// 게임 검색 — 정규화 제목 부분일치 + trigram 유사도(오타 허용).
+// 게임 검색 — 제목 일치(부분 일치, 줄임말, 통칭) + trigram 유사도(오타 허용). 조건과 순서는 title-search 한 곳에 있다.
 import { unstable_cache } from "next/cache";
-import { and, sql } from "drizzle-orm";
+import { and } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { games } from "@/server/db/schema";
 import type { GameSummary } from "./dto";
 import { attachBestPrice, type GameRow } from "./mappers";
-import { isMissingTrgm, titleMatch, titleMatches } from "./title-search";
+import { isMissingTrgm, titleMatch, titleMatches, titleOrder } from "./title-search";
 import { mainGamesOnly } from "./filters";
 import { DTO_CACHE_VERSION, LIST_REVALIDATE_SECONDS } from "@/lib/cache";
 
@@ -13,20 +13,20 @@ const SEARCH_DEFAULT_LIMIT = 24;
 
 async function searchGamesRaw(q: string, limit: number): Promise<GameSummary[]> {
   const db = getDb();
-  const { norm, hit, score } = titleMatch(q);
-  if (!norm) return [];
+  const m = titleMatch(q);
+  if (!m.norm) return [];
 
   let rows: GameRow[];
   try {
     rows = await db
       .select()
       .from(games)
-      .where(and(mainGamesOnly(), titleMatches({ hit, score })))
-      .orderBy(sql`${hit} desc`, sql`${score} desc`, games.titleEn)
+      .where(and(mainGamesOnly(), titleMatches(m)))
+      .orderBy(...titleOrder(m))
       .limit(limit);
   } catch (err) {
     if (!isMissingTrgm(err)) throw err;
-    rows = await db.select().from(games).where(and(mainGamesOnly(), hit)).orderBy(games.titleEn).limit(limit);
+    rows = await db.select().from(games).where(and(mainGamesOnly(), m.hit)).orderBy(games.titleEn).limit(limit);
   }
   return attachBestPrice(rows);
 }

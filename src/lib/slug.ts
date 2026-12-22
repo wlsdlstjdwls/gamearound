@@ -227,7 +227,7 @@ export function normalizeForSearch(input: string): string {
  * 그대로 스토어 검색 질의로 나간다(match.ts searchBestCandidate). "V Rising" 을 "5 rising" 으로
  * 물으면 아무것도 안 나온다. 접기는 비교할 때만 필요하다.
  */
-const ROMAN_NUMERALS: Record<string, number> = {
+export const ROMAN_NUMERALS: Record<string, number> = {
   i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10,
   xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15, xvi: 16, xvii: 17, xviii: 18, xix: 19, xx: 20,
 };

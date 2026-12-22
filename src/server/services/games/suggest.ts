@@ -12,7 +12,7 @@ import { DTO_CACHE_VERSION, LIST_REVALIDATE_SECONDS } from "@/lib/cache";
 import { SUGGEST_LIMITS, SUGGEST_MIN_CHARS } from "@/lib/search/suggest";
 import { normalizeForSearch } from "@/lib/slug";
 import { mainGamesOnly } from "./filters";
-import { isMissingTrgm, titleMatch, titleMatches } from "./title-search";
+import { isMissingTrgm, titleMatch, titleMatches, titleOrder } from "./title-search";
 
 export type SuggestGame = { slug: string; title: string; subtitle: string | null; coverUrl: string | null };
 export type SuggestGenre = { name: string; count: number };
@@ -27,19 +27,19 @@ function likePattern(q: string): string {
 
 async function suggestGames(q: string): Promise<SuggestGame[]> {
   const db = getDb();
-  const { hit, score } = titleMatch(q);
+  const m = titleMatch(q);
   const cols = { slug: games.slug, titleKo: games.titleKo, titleEn: games.titleEn, coverUrl: games.coverUrl };
   let rows: Array<{ slug: string; titleKo: string | null; titleEn: string; coverUrl: string | null }>;
   try {
     rows = await db
       .select(cols)
       .from(games)
-      .where(and(mainGamesOnly(), titleMatches({ hit, score })))
-      .orderBy(sql`${hit} desc`, sql`${score} desc`, games.titleEn)
+      .where(and(mainGamesOnly(), titleMatches(m)))
+      .orderBy(...titleOrder(m))
       .limit(SUGGEST_LIMITS.games);
   } catch (err) {
     if (!isMissingTrgm(err)) throw err;
-    rows = await db.select(cols).from(games).where(and(mainGamesOnly(), hit)).orderBy(games.titleEn).limit(SUGGEST_LIMITS.games);
+    rows = await db.select(cols).from(games).where(and(mainGamesOnly(), m.hit)).orderBy(games.titleEn).limit(SUGGEST_LIMITS.games);
   }
   // 한글 제목이 있으면 그것을 크게, 영문을 작게 — 둘이 같으면 아래 줄을 비운다
   return rows.map((r) => ({

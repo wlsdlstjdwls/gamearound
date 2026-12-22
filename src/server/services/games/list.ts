@@ -136,8 +136,7 @@ async function listGamesRaw(filter: GameListFilter): Promise<GameListResult> {
   }
   const term = filter.q ? normalizeForSearch(filter.q) : "";
   if (term) {
-    const { hit, score } = titleMatch(filter.q!);
-    conds.push(titleMatches({ hit, score }));
+    conds.push(titleMatches(titleMatch(filter.q!)));
     /**
      * 검색어가 있는 질의만 한국 행이 없는 게임까지 받는다(2026-09-18 실측 477건, 전부 일본 스위치).
      *

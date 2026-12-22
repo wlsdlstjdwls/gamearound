@@ -8,11 +8,11 @@
 // 캐시를 걸지 않는다. 매장이 방금 만든 게임이 다음 줄에서 후보로 떠야 하는데,
 // 목록 캐시를 타면 그 사이가 한 시간이다(3단계 결정과 같은 이유).
 import "server-only";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { games, hardwareModels } from "@/server/db/schema";
 import { createdBy, type AuditSource } from "@/server/db/audit";
-import { titleMatch, titleMatches, isMissingTrgm } from "@/server/services/games/title-search";
+import { titleMatch, titleMatches, titleOrder, isMissingTrgm } from "@/server/services/games/title-search";
 import { hasHangul, normalizeForSearch, slugify, slugWithSuffix } from "@/lib/slug";
 import { SHOP_GAME_MESSAGES } from "@/lib/shops/game-messages";
 import { SHOP_GAME_SEARCH_LIMIT, type ShopGameCreateInput } from "@/lib/shops/game-schemas";
@@ -27,8 +27,8 @@ import type { ShopGameOptionDto } from "@/lib/shops/game-option";
  */
 export async function searchShopGames(term: string, limit = SHOP_GAME_SEARCH_LIMIT): Promise<ShopGameOptionDto[]> {
   const db = getDb();
-  const { norm, hit, score } = titleMatch(term);
-  if (!norm) return [];
+  const m = titleMatch(term);
+  if (!m.norm) return [];
 
   const columns = {
     id: games.id,
@@ -42,8 +42,8 @@ export async function searchShopGames(term: string, limit = SHOP_GAME_SEARCH_LIM
     return await db
       .select(columns)
       .from(games)
-      .where(and(eq(games.crawlExcluded, false), titleMatches({ hit, score })))
-      .orderBy(sql`${hit} desc`, sql`${score} desc`, games.titleEn)
+      .where(and(eq(games.crawlExcluded, false), titleMatches(m)))
+      .orderBy(...titleOrder(m))
       .limit(limit);
   } catch (err) {
     // trigram 확장이 없는 환경(로컬 복제본)에서도 부분일치만으로는 서야 한다 — 검색 화면과 같은 폴백
@@ -51,7 +51,7 @@ export async function searchShopGames(term: string, limit = SHOP_GAME_SEARCH_LIM
     return db
       .select(columns)
       .from(games)
-      .where(and(eq(games.crawlExcluded, false), hit))
+      .where(and(eq(games.crawlExcluded, false), m.hit))
       .orderBy(games.titleEn)
       .limit(limit);
   }
