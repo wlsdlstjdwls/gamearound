@@ -23,7 +23,6 @@ import { SaleBadge } from "@/components/sale-badge";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ImageFallback } from "@/components/ui/image-fallback";
 import { Clamp } from "@/components/ui/tooltip";
-import { PointerParallax } from "@/components/ui/pointer-parallax";
 import { cn } from "@/lib/cn";
 import { isOptimizableImage } from "@/lib/image-hosts";
 import { EARLY_ACCESS_TAG, genreTagLabel } from "@/lib/genres";
@@ -198,18 +197,17 @@ export function GameCard({
   const showSaleEnd = variant !== "release" && hasDiscount && Boolean(best?.discountEndsAt);
 
   return (
-    // 미는 범위는 **카드 한 장 전체**다(2026-09-22, 사용자 지정) — 커버에만 걸면 제목이나 값 위에서
-    // 그림이 제자리로 돌아와 카드 안에서 커서를 옮길 때마다 붙었다 떨어졌다 한다.
-    // 링크 바깥에 두는 이유: 이 껍데기는 포인터만 듣고 아무것도 그리지 않으므로 누를 면(a)을 나누지 않는다
-    <PointerParallax className="block h-full">
+    // 손을 올려도 커버가 움직이지 않는다. 커서를 따라 밀리던 것(2026-09-22)과 살짝 자라던 것을 걷었다
+    // (2026-12-29 사용자 "게임 카드들 마우스 가져다 대면 이미지 움직이던 것도 없애자"). ui/pointer-parallax 와 CSS(.parallax, .cover-zoom)는 남아 있다
+    <div className="block h-full">
       {/* 카드 전체를 덮는 것은 **제목 링크의 ::after** 다(2026-09-30). 전에는 카드 통째가 <a> 였는데,
           배지 "+N" 더보기 버튼을 넣으면 링크 안의 버튼이 되어(누르면 상세로 넘어간다, 중첩 대화형 요소)
           카드는 div 로, 누를 면은 제목 링크가 늘어나 덮는 방식으로 바꿨다. 버튼만 z-10 으로 그 위에 뜬다.
           포커스 링도 ::after 에 그려 카드 모양 그대로 선다 */}
-      <div className={cn(GAME_CARD_SHELL, "cover-zoom group relative")}>
+      <div className={cn(GAME_CARD_SHELL, "group relative")}>
         {/* 판 안이라 그림자를 겹치지 않는다 — 가장자리를 긋는 링 한 줄이면 밝은 커버가 흰 판에 번지지 않는다 */}
         <span className={GAME_COVER_CLASS}>
-          <span className="cover-zoom-img absolute inset-0 block">
+          <span className="absolute inset-0 block">
             <CoverImage src={game.coverUrl} alt={`${title} 커버`} sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw" />
           </span>
         </span>
@@ -303,6 +301,6 @@ export function GameCard({
           </div>
         </div>
       </div>
-    </PointerParallax>
+    </div>
   );
 }
