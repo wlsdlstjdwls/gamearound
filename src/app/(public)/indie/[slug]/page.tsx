@@ -19,6 +19,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Comments } from "@/components/community/post-interactions";
+import { HashScroll } from "@/components/ui/hash-scroll";
 import { DeleteIndiePost } from "@/components/indie/delete-post";
 import { IndieOwnerBar } from "@/components/indie/owner-bar";
 import { HERO_PAD, IndieDetailHero } from "@/components/indie/detail-hero";
@@ -52,6 +53,8 @@ import { getCurrentUser } from "@/server/services/users";
 
 /** 본문 한 판 안의 마디 하나 — 판의 안쪽 여백을 마디가 맡는다(판은 p-0, 마디 사이는 가는 선) */
 const BODY_SEGMENT = cn("flex flex-col gap-3", HERO_PAD);
+/** #자리로 들어오면 한 번 더 내려 줄 곳 — 의견 제목(community/post-interactions). 홈 이야기 화면의 "한마디 남기기" 가 여기로 온다 */
+const JUMP_IDS = ["comments-heading"] as const;
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -254,6 +257,8 @@ export default async function IndieDetailPage({ params, searchParams }: Props) {
           {live && (
             <div className={BODY_SEGMENT}>
               <Comments postId={post.id} initial={comments} addAction={addIndieCommentAction} mine={{ edit: updateIndieCommentAction, remove: deleteIndieCommentAction }} />
+              {/* 스켈레톤이 먼저 서는 화면이라 라우터의 해시 스크롤이 의견 구역이 오기 전에 끝난다(2026-12-29 실측: 주소는 바뀌는데 맨 위에 머물렀다) */}
+              <HashScroll ids={JUMP_IDS} />
             </div>
           )}
       </IndieDetailHero>

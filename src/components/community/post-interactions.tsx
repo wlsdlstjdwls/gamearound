@@ -347,7 +347,7 @@ export function Comments({ postId, initial, addAction = addCommentAction, mine =
 
   return (
     <section aria-labelledby="comments-heading" className="flex flex-col gap-4">
-      <h2 id="comments-heading" className="text-[16px] font-bold text-ink">
+      <h2 id="comments-heading" className="scroll-mt-24 text-[16px] font-bold text-ink">
         {M.comments} <span className="text-acc">{shown}</span>
       </h2>
       {roots.length === 0 ? (
