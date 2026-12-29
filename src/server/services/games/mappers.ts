@@ -298,20 +298,35 @@ function applyGenres(items: GameSummary[], bySlug: Map<string, string[]>): GameS
 /** 검색 결과에 붙일 플랫폼 요약: 게임별 최저가 플랫폼 */
 export async function attachBestPrice(rows: GameRow[]): Promise<GameSummary[]> {
   if (rows.length === 0) return [];
-  const db = getDb();
-  const ids = rows.map((g) => g.id);
+  return toSummaries(rows, await fetchCardParts(rows.map((g) => g.id), rows.map((g) => g.slug)));
+}
+
+/** 카드에 붙는 것 — 게임별 스토어 행과 슬러그별 장르 */
+export type CardParts = { byGame: Map<string, PlatformRow[]>; genresBySlug: Map<string, string[]> };
+
+/**
+ * 카드에 붙일 가격, 장르만 읽는다. 게임 행 없이 id 와 슬러그만으로 읽을 수 있게 갈랐다 —
+ * 목록(services/games/list)이 게임 행 조회와 이 조회를 나란히 띄운다
+ */
+export async function fetchCardParts(ids: string[], slugs: string[]): Promise<CardParts> {
+  const byGame = new Map<string, PlatformRow[]>();
+  if (ids.length === 0) return { byGame, genresBySlug: new Map() };
   // 가격과 장르는 서로를 기다릴 이유가 없다. 직렬로 두면 왕복 한 번(200ms 대)이 그대로 목록 지연이 된다
   const [gps, genresBySlug] = await Promise.all([
-    db.select().from(gamePlatforms).where(and(inArray(gamePlatforms.gameId, ids), visiblePlatformsOnly())),
-    fetchGenresBySlug(rows.map((g) => g.slug)),
+    getDb().select().from(gamePlatforms).where(and(inArray(gamePlatforms.gameId, ids), visiblePlatformsOnly())),
+    fetchGenresBySlug(slugs),
   ]);
-  const byGame = new Map<string, PlatformRow[]>();
   for (const gp of gps) {
     const list = byGame.get(gp.gameId) ?? [];
     list.push(gp);
     byGame.set(gp.gameId, list);
   }
-  // 장르는 여기서 같이 채운다 — attachBestPrice 를 쓰는 화면(목록, 검색, 회사)은 전부 카드를 그린다
+  return { byGame, genresBySlug };
+}
+
+/** 게임 행에 가격, 장르를 얹어 카드 모양으로 만든다 — 게임별 최저가 플랫폼을 대표로 고른다 */
+export function toSummaries(rows: GameRow[], { byGame, genresBySlug }: CardParts): GameSummary[] {
+  // 장르는 여기서 같이 채운다 — 이 길을 쓰는 화면(목록, 검색, 회사)은 전부 카드를 그린다
   return applyGenres(rows.map((g) => {
     const list = byGame.get(g.id) ?? [];
     const best = cheapestOf(list) ?? list[0];

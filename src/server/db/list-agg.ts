@@ -71,6 +71,16 @@ export function listAggQuery(platforms: Platform[], onlyGames?: SQL) {
       minRank: sql<number | null>`min(${gamePlatforms.popularityRank}) filter (
         where ${gamePlatforms.popularityRankAt} >= now() - make_interval(days => ${POPULARITY_RANK_MAX_AGE_DAYS})
       )`.as("min_rank"),
+      /**
+       * 스팀 한국 행의 지금 할인이 끝나는 시각. "스팀 정기 세일" 거르기(services/games/list)가 이 값 하나로 견준다.
+       *
+       * 왜 미리 담나(2026-12-29 실측): 세일 거르기만 집계 밖에서 스토어 행을 다시 훑었다. 세일 중에는 3만 3천 행이 걸려
+       * 건수 질의가 0.38초였다(한국어 지원 0.16초). 한국어 지원처럼 열 하나 견주기로 바꾼다.
+       * 스팀 행은 게임마다 지역당 하나라(gp_game_platform_region_uq) max 는 그 행의 값 그대로다
+       */
+      steamSaleEndsAt: sql<string | null>`max(${gamePlatforms.discountEndsAt}) filter (
+        where ${gamePlatforms.platform} = 'steam' and ${gamePlatforms.discountPct} > 0
+      )`.as("steam_sale_ends_at"),
     })
     .from(gamePlatforms)
     // 목록의 최저가, 할인, 발매일은 기준 지역(한국) 행만 본다. 다른 나라 가격을 섞으면
@@ -83,5 +93,5 @@ export function listAggQuery(platforms: Platform[], onlyGames?: SQL) {
 /** game_list_stats 에 붓는 열 순서. listAggQuery 의 select 순서와 같아야 한다 */
 export const LIST_AGG_COLUMNS = [
   "game_id", "max_discount", "has_base_currency", "min_price", "max_release",
-  "max_reviews", "ko_text", "has_paid_price", "min_rank",
+  "max_reviews", "ko_text", "has_paid_price", "min_rank", "steam_sale_ends_at",
 ] as const;

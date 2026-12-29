@@ -11,7 +11,7 @@
 // 누가 채우나: sync/list-stats 가 수집 실행이 끝날 때 통째로 다시 쓴다. 집계식은 db/list-agg 하나뿐이라
 // 이 표와 그대로 집계하는 길이 서로 다른 답을 낼 수 없다. 인기 순번의 "낡은 순번 버리기"는 다시 쓴 시각 기준이다 —
 // 수집이 하루 여러 번 돌아 늦어도 몇 시간이다.
-import { boolean, date, integer, pgTable, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { auditColumns } from "./audit";
 import { games } from "./schema";
 
@@ -26,5 +26,7 @@ export const gameListStats = pgTable("game_list_stats", {
   // 기준 통화 행이 있어도 가격을 하나도 못 읽었으면 null 이다(bool_or 가 null 만 받는다). 목록 식은 null 을 거짓으로 읽는다
   hasPaidPrice: boolean("has_paid_price"),
   minRank: integer("min_rank"),
+  // 스팀 한국 행의 할인 종료 시각(할인 중일 때만). 정기 세일 거르기가 읽는다(db/list-agg 의 steamSaleEndsAt 주석)
+  steamSaleEndsAt: timestamp("steam_sale_ends_at", { withTimezone: true }),
   ...auditColumns(),
 });

@@ -904,6 +904,13 @@
       "when": 1797465600000,
       "tag": "0128_recent_views",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1798502400000,
+      "tag": "0129_list_stats_steam_sale",
+      "breakpoints": true
     }
   ]
 }
