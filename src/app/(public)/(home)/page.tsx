@@ -1,7 +1,9 @@
-// 홈(기획서 v2.0 S-01, 목업 v66) — 히어로, 오늘의 할인 4, 출시 예정 4, 그 아래 인디 줄 (풀 라우트 캐시 1h + 태그 home)
+// 2026-12-29 히어로를 이야기 화면(시안 2안, components/home/talk)과 기존 판 둘로 세우고 임시 단추로 고르게 했다(사용자: "버전을 나눠서 버튼으로").
+// 홈(기획서 v2.0 S-01, 목업 v66) — 히어로, 오늘의 할인 4, 출시 예정 4 (풀 라우트 캐시 1h + 태그 home)
+// 2026-12-29 맨 아래 인디 줄을 걷었다(사용자: "맨 밑 인디게임 영역은 없애줘") — 이야기 화면이 위에서 인디를 보여 준다.
+// 그 줄 첫 칸이던 인디 광고 자리도 홈에서 같이 빠졌다. listIndieForHome, homeIndieAd, ui/rail 은 남아 있다 — 되살리면 마디만 다시 얹는다.
 //
 // 2026-10-26 목업 순서로 다시 세웠다(사용자: "메인화면도 목업이랑 다르다", "모든 화면 최대한 동일하게").
-// 10-02 재구성의 인디 줄은 목업 마디 아래에 남긴다 — 기획서가 말하는 "인디 개발자 노출" 의 첫 입구라서다.
 // 스토어 차이 줄과 스팀 세일 배너도 10-27 에 걷었다(사용자). HomeData.storeDeals, getRunningSteamSale, home-sale-banner 는 남아 있다.
 // 2026-10-27 사용자 지시로 인기 게임 순위와 장르 바로가기, 곧 할인 마감, 뉴스 줄을 홈에서 걷었다("없애주라").
 // 인기 순위와 장르는 기획서 S-01 의 "인기 게임·장르" 항목이지만 사용자가 뺐다 — 다시 세우지 않는다.
@@ -14,8 +16,9 @@ import { EmptyNote, EmptyState } from "@/components/empty-state";
 import { CalendarIcon, TagIcon } from "@/components/ui/icons";
 import { DbUnavailable } from "@/components/db-unavailable";
 import { Page, SectionHead } from "@/components/ui/page";
-import { Rail } from "@/components/ui/rail";
-import { HomeHero } from "@/components/home/hero";
+import { HomeHero, HomeSearchForm } from "@/components/home/hero";
+import { HomeTalk } from "@/components/home/talk";
+import { HomeVersionView } from "@/components/home/version-switch";
 import { cn } from "@/lib/cn";
 import { HOME_FOUR_GRID_CLASS, HOME_FOUR_ITEM_CLASS } from "@/lib/games/grid";
 import { HOME_TOP_LIMIT } from "@/lib/home/rows";
@@ -25,13 +28,8 @@ import { homeDbFailure, type HomeDbFailure } from "@/lib/home/db-failure";
 import { stagger } from "@/lib/motion";
 import { ROUTES } from "@/lib/routes";
 import { getHomeData, getUpcomingSoon, type UpcomingEntry } from "@/server/services/games";
-import { IndieCard } from "@/components/indie/indie-card";
-import { INDIE_MESSAGES } from "@/lib/indie/messages";
-import type { IndieCardDto } from "@/lib/indie/dto";
-import { listIndieForHome } from "@/server/services/indie";
-import { homeIndieAd, withoutSlug, type IndieSpot } from "@/server/services/promotions";
-import { AdLabel } from "@/components/ui/ad-label";
-import { AdTrack } from "@/components/promo/ad-track";
+import { listHomeTalk } from "@/server/services/indie";
+import type { HomeTalkGame } from "@/lib/home/talk";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
 export const revalidate = 3600;
@@ -61,26 +59,13 @@ async function loadHomeData(): Promise<{ data: HomeData; dbFailure: HomeDbFailur
   }
 }
 
-/** 인디 줄도 덤이다 — 실패하면 줄이 안 설 뿐 홈은 선다. 이 페이지 ISR 에 얹혀 있어 쓰기 경로가 revalidatePath 로 민다 */
-async function loadIndie(): Promise<IndieCardDto[]> {
+/** 이야기 화면 히어로(시안 2안)의 게임 셋과 의견. 실패하거나 모자라면 빈 배열 — 그때는 기존 히어로만 선다 */
+async function loadTalk(): Promise<HomeTalkGame[]> {
   try {
-    return await listIndieForHome();
+    return await listHomeTalk();
   } catch (e) {
-    console.error("[home] 인디 줄 조회 실패:", e instanceof Error ? e.message : String(e));
+    console.error("[home] 이야기 화면 조회 실패:", e instanceof Error ? e.message : String(e));
     return [];
-  }
-}
-
-/**
- * 인디 줄 첫 칸 광고(services/promotions/indie-spots). 실패하면 광고 없이 선다. ISR 한 시간과 광고 차례 구간(lib/promo/boost)이 같아
- * 다시 그릴 때마다 다음 차례가 앞에 선다
- */
-async function loadIndieAd(): Promise<IndieSpot | null> {
-  try {
-    return await homeIndieAd();
-  } catch (e) {
-    console.error("[home] 인디 광고 칸 조회 실패:", e instanceof Error ? e.message : String(e));
-    return null;
   }
 }
 
@@ -96,7 +81,7 @@ async function loadUpcoming(): Promise<UpcomingEntry[]> {
 
 export default async function HomePage() {
   // 두 조회는 서로 기다릴 이유가 없다 — 줄 세우면 Neon 왕복이 둘이 된다
-  const [{ data, dbFailure }, indie, upcoming, indieAd] = await Promise.all([loadHomeData(), loadIndie(), loadUpcoming(), loadIndieAd()]);
+  const [{ data, dbFailure }, upcoming, talk] = await Promise.all([loadHomeData(), loadUpcoming(), loadTalk()]);
   const { discounts } = data;
 
   // DB 가 안 열린 날에는 줄을 하나도 세우지 않는다. 빈 줄은 "할인 마감이 없어요", "뉴스가 없어요" 처럼 사실이 아닌 말을 한다
@@ -110,7 +95,20 @@ export default async function HomePage() {
 
   return (
     <Page pad="home" gap={48}>
-      <HomeHero />
+      {/* 0 — 히어로. 견주는 동안만 버전 고르기를 둔다(탭은 머리띠에 선다, components/home/version-switch 머리말에 걷는 순서). 이야기 화면에 세울 게임이 모자라면 기존 히어로만 선다 */}
+      {talk.length > 0 ? (
+        <HomeVersionView
+          next={
+            <div className="flex flex-col gap-3">
+              {/* 흰 바탕 위 흰 칸이라 묻혔다(2026-12-29 사용자 "검색창이 눈에 잘 안 들어오네"). 아래 이야기 판과 같은 그림자로 띄우고
+                  돋보기와 안내 글을 한 단 진하게 한다. 먹색 테두리(2px)는 둘렀다가 걷었다(같은 날 "검은색 테두리 너무 별로") */}
+              <HomeSearchForm className="w-full bg-surface shadow-2 [&>svg]:text-ink-2 [&_input]:placeholder:text-mut" />
+              <HomeTalk games={talk} />
+            </div>
+          }
+          legacy={<HomeHero />}
+        />
+      ) : <HomeHero />}
 
       {/* 1 — 오늘의 할인 넷. 더보기는 할인 게임(S-04). 개인화한 사람에게는 마운트 뒤 취향 줄로 갈아 끼워진다(components/home-deals) */}
       <section aria-labelledby="discounts-heading" className="flex flex-col gap-4">
@@ -143,31 +141,6 @@ export default async function HomePage() {
           </ul>
         )}
       </section>
-
-      {/* 3 — 인디 개발자가 직접 올린 게임. 몇 장 안 되면 줄째 안 선다(lib/indie/constants 의 INDIE_HOME_MIN). 첫 칸은 광고 자리(기획서 4.2) */}
-      {indie.length > 0 && (
-        <section aria-labelledby="indie-heading" className="flex flex-col gap-3">
-          <SectionHead id="indie-heading" title={INDIE_MESSAGES.homeTitle} action={<SeeAll href={ROUTES.indie} />} />
-          <Rail
-            labels={INDIE_MESSAGES.rail}
-            items={[
-              ...(indieAd?.boostId
-                ? [
-                    {
-                      key: indieAd.item.slug,
-                      node: (
-                        <AdTrack boostId={indieAd.boostId} className="h-full">
-                          <IndieCard post={indieAd.item} badge={<AdLabel />} />
-                        </AdTrack>
-                      ),
-                    },
-                  ]
-                : []),
-              ...withoutSlug(indie, indieAd?.item.slug).map((p) => ({ key: p.slug, node: <IndieCard post={p} /> })),
-            ]}
-          />
-        </section>
-      )}
 
     </Page>
   );

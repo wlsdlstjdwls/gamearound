@@ -35,6 +35,20 @@ export const HOME_MESSAGES = {
   discountsEmptyTitle: "지금 할인 중인 게임이 없어요",
   discountsEmptyBody: "할인 중인 게임이 확인되면 이 자리에 표시돼요.",
   discountsEmptyAction: "전체 게임 목록 보기",
+  /** 이야기 화면 히어로(2026-12-29 시안 2안, components/home/talk) */
+  talkTitle: "인디 게임 이야기",
+  talkSeeAll: "전체 보기",
+  talkListLabel: "이야기를 볼 게임",
+  talkOpinions: "해 본 사람들의 의견",
+  talkAsk: (title: string) => `${title}, 해 보셨나요?`,
+  talkWrite: "한마디 남기기",
+  // 의견이 아직 없는 게임의 빈 대화 자리. 안내 문구라 합니다체로 쓴다
+  talkEmpty: "아직 의견이 없습니다.",
+  talkEmptyHint: "첫 한마디를 남겨 보세요.",
+  /** 버전 고르기 — 비교하는 동안만 두는 임시 단추다(components/home/version-switch) */
+  versionLabel: "홈 화면",
+  versionNew: "이야기 홈",
+  versionOld: "검색 홈",
   /** 개발 환경에서만 보인다(lib/home/db-failure) */
   devDbHint: "DB 에 연결하지 못했어요. .env.local 의 DATABASE_URL 을 확인하고 pnpm db:migrate 를 실행하세요.",
 } as const;

@@ -43,6 +43,36 @@ function Sparkle({ size, className, style }: { size: number; className?: string;
   );
 }
 
+/**
+ * 홈 검색칸. 기존 히어로와 이야기 화면(home/talk 위)이 같이 쓴다 — 홈에서는 머리띠 검색칸이 서지 않으므로(search-box 의 HIDDEN_ON)
+ * 어느 히어로든 이 칸을 들고 있어야 검색 입구가 남는다. 한 번에 하나만 선다(home/version-switch)
+ */
+export function HomeSearchForm({ className }: { className?: string }) {
+  return (
+    <>
+    {/* data-hero-search: 이 칸이 서 있는 동안 머리띠 검색칸을 걷는 표시다(globals.css, search-box 의 HIDDEN_ON 머리말) */}
+    <form data-hero-search action={ROUTES.search} role="search" className={cn("flex items-center gap-2 rounded-[var(--radius-sm)] bg-bg p-1.5 pl-4 shadow-hair focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)]", className)}>
+      <SearchIcon size={19} className="shrink-0 text-dim" />
+      <label htmlFor="home-hero-q" className="sr-only">
+        {M.heroSearchLabel}
+      </label>
+      {/* 16px: iOS 가 입력칸을 누를 때 화면을 확대하지 않는 최소 글자 크기 */}
+      <input
+        id="home-hero-q"
+        name="q"
+        type="search"
+        autoComplete="off"
+        placeholder={M.heroSearchPlaceholder}
+        className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-dim"
+      />
+      <button type="submit" className="press glint-sweep glint-sweep-loop relative h-11 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-acc px-5 text-[14.5px] font-semibold text-on-ink hover:bg-acc-hover">
+        {M.heroSearchCta}
+      </button>
+    </form>
+    </>
+  );
+}
+
 export function HomeHero() {
   return (
     <section
@@ -68,25 +98,7 @@ export function HomeHero() {
       </h1>
       <p className="mx-auto mt-2 max-w-[520px] break-keep text-balance text-[15px] leading-[1.6] text-mut sm:text-[17px]">{M.heroBody}</p>
 
-      {/* data-hero-search: 이 칸이 서 있는 동안 머리띠 검색칸을 걷는 표시다(globals.css, search-box 의 HIDDEN_ON 머리말) */}
-      <form data-hero-search action={ROUTES.search} role="search" className="mx-auto mt-5 flex max-w-[560px] items-center gap-2 rounded-2xl bg-bg p-1.5 pl-4 shadow-hair focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)]">
-        <SearchIcon size={19} className="shrink-0 text-dim" />
-        <label htmlFor="home-hero-q" className="sr-only">
-          {M.heroSearchLabel}
-        </label>
-        {/* 16px: iOS 가 입력칸을 누를 때 화면을 확대하지 않는 최소 글자 크기 */}
-        <input
-          id="home-hero-q"
-          name="q"
-          type="search"
-          autoComplete="off"
-          placeholder={M.heroSearchPlaceholder}
-          className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-dim"
-        />
-        <button type="submit" className="press glint-sweep glint-sweep-loop relative h-11 shrink-0 overflow-hidden rounded-xl bg-acc px-5 text-[14.5px] font-semibold text-on-ink hover:bg-acc-hover">
-          {M.heroSearchCta}
-        </button>
-      </form>
+      <HomeSearchForm className="mx-auto mt-5 max-w-[560px]" />
     </section>
   );
 }

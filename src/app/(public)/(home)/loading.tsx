@@ -1,4 +1,5 @@
-// 홈 스켈레톤 — 홈의 마디 순서를 그대로 세운다: 히어로 판, 오늘의 할인 넷, 출시 예정 넷, 인디 소개 줄.
+// 홈 스켈레톤 — 홈의 마디 순서를 그대로 세운다: 히어로 판, 오늘의 할인 넷, 출시 예정 넷.
+// 2026-12-29 맨 아래 인디 줄을 홈에서 걷으며(page.tsx) 그 뼈대도 같이 걷었다.
 // 2026-10-27 홈에서 인기 순위, 곧 할인 마감, 뉴스, 스토어 차이 줄을 걷으며(page.tsx) 뼈대도 같이 걷었다 —
 // 남겨 두면 불러오는 동안만 없는 마디가 서서, 본문이 오는 순간 화면이 반 넘게 줄어든다.
 //
@@ -10,11 +11,8 @@
 // 목록, 출시 예정처럼 제 뼈대가 있는 화면으로 넘어갈 때도 그 뼈대가 도착하기 전까지 홈 뼈대가 먼저 떴다(개발 서버는 미리 받기가 없어 늘,
 // 운영도 미리 받기 전에 누르면). 사용자 "페이지 이동할 때도 다르다". 이제 홈 뼈대는 "/" 에만 걸린다
 import { GameCardSkeleton } from "@/components/game-card-skeleton";
-import { IndieCardSkeleton } from "@/components/indie/indie-card";
 import { TextBone } from "@/components/skeleton-parts";
 import { Bone, SectionHeadSkeleton, SkeletonPage } from "@/components/ui/skeleton";
-import { cn } from "@/lib/cn";
-import { RAIL_ITEM_CLASS, RAIL_TRACK_CLASS } from "@/lib/rail";
 import { HOME_FOUR_GRID_CLASS, HOME_FOUR_ITEM_CLASS } from "@/lib/games/grid";
 
 /** 할인, 출시 예정 마디의 칸 수 — 실물(page.tsx)이 넷씩이다 */
@@ -56,18 +54,6 @@ export default function HomeLoading() {
         </section>
       ))}
 
-      <section className="flex flex-col gap-3">
-        <SectionHeadSkeleton width="w-52" action />
-        {/* 줄 모양은 ui/rail 과 같다(lib/rail 의 RAIL_TRACK_CLASS, RAIL_ITEM_CLASS) — 좁은 화면 80%(다음 칸이 비친다), sm 셋, lg 넷.
-            칸은 인디 카드 뼈대다(components/indie/indie-card) — 게임 카드 뼈대를 세웠더니 커버 아래 줄 모양이 실물(장르 알약, 소개, 만든 사람)과 달랐다 */}
-        <div className={cn(RAIL_TRACK_CLASS, "overflow-hidden sm:-mx-3 sm:-my-6 sm:px-3 sm:py-6")}>
-          {Array.from({ length: FOUR }).map((_, i) => (
-            <div key={i} className={cn(RAIL_ITEM_CLASS, "sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]")}>
-              <IndieCardSkeleton />
-            </div>
-          ))}
-        </div>
-      </section>
     </SkeletonPage>
   );
 }

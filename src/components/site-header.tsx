@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { HomeVersionTabs } from "@/components/home/version-switch";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 import { SITE } from "@/lib/site";
@@ -64,6 +65,8 @@ export function SiteHeader() {
               좁은 화면에서도 남긴다(2026-10-26) — 테마, 계정 단추와 함께 숨겼더니 휴대폰에서는 알림함에 갈 길이 없었다.
               목업 390 도 종을 머리띠에 둔다 */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            {/* 홈 버전 탭 — 견주는 동안만 두는 임시 장치다. 홈에서만 CSS 가 켠다(home/version-switch 머리말) */}
+            <HomeVersionTabs />
             {/* 찜 목록 하트(2026-10-28 사용자 지시). 종과 짝으로 선다 */}
             <HeaderWishLink />
             <NotificationBell />
