@@ -3,7 +3,7 @@
 // 겉모습과 키보드는 ./core 의 SelectCore 하나다.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SelectCore, type SelectChoice, type SelectOption, type SelectSize } from "./core";
+import { SelectCore, type SelectChoice, type SelectLook, type SelectOption, type SelectSize } from "./core";
 
 /** 고르면 그 값의 주소로 옮겨 가는 드롭다운(필터, 정렬) */
 export function Select({
@@ -15,7 +15,14 @@ export function Select({
   size = "sm",
   hideLabel = false,
   onNavigate,
+  look,
+  picked,
+  display,
 }: {
+  /** 겉모습, 고름 표시, 칸에 보일 글자(./core 의 같은 이름) */
+  look?: SelectLook;
+  picked?: boolean;
+  display?: string;
   label: string;
   /** 이름표를 밖에서 더 크게 그린 자리(목록 필터 무리)는 감춘다. 낭독기 이름으로는 남는다 */
   hideLabel?: boolean;
@@ -37,6 +44,9 @@ export function Select({
       options={options}
       className={className}
       size={size}
+      look={look}
+      picked={picked}
+      display={display}
       onPick={(v) => {
         const opt = options.find((o) => o.value === v);
         if (!opt || opt.value === value) return;

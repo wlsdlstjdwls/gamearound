@@ -23,7 +23,7 @@
 import { XIcon } from "@/components/ui/icons";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { isPlatformFamily, PLATFORM_FAMILY_LABEL, PLATFORM_VALUE_ORDER } from "@/lib/platform";
-import { gamesHref, joinPlatformValues, maxPriceLabel, parsePlatformValues, type GamesQuery } from "@/lib/games-query";
+import { gamesHref, joinPlatformValues, maxPriceLabel, parsePlatformValues, type GamesQuery, joinGenreValues, parseGenreValues } from "@/lib/games-query";
 import { ChipNavLink } from "@/components/ui/chip-nav";
 import { GAMES_FILTER_MESSAGES, RIG_FILTER_MESSAGES } from "@/lib/games/messages";
 import { STEAM_SALES } from "@/lib/sales/calendar";
@@ -72,7 +72,11 @@ export function activeFilters(filter: GamesQuery): ActiveFilter[] {
       href: href({ platform: joinPlatformValues(picked.filter((p) => p !== v), PLATFORM_VALUE_ORDER) }),
     });
   }
-  if (filter.genre) list.push({ key: "genre", label: filter.genre, href: href({ genre: undefined }) });
+  // 장르는 여러 개일 수 있다 — 칩 하나가 장르 하나를 푼다
+  const genreNames = parseGenreValues(filter.genre);
+  for (const g of genreNames) {
+    list.push({ key: `genre:${g}`, label: g, href: href({ genre: joinGenreValues(genreNames.filter((x) => x !== g)) }) });
+  }
   // "할인 중" 은 칩으로 세우지 않는다(2026-10-26). 주소의 onSale 은 이 화면이 할인 게임 목록(S-04)이라는 정체라
   // 거르는 조건이 아니다 — 칩으로 세우면 그걸 지운 순간 할인 조건이 풀려 전체 게임(S-02)이 됐다. 제목이 이미 "할인 게임" 이라고 말한다
   if (filter.minDiscount !== undefined) {
@@ -152,12 +156,12 @@ export type ActiveFiltersVariant = "column" | "strip";
 /**
  * 목록 막대(bar)가 이미 보여 주는 조건인가(2026-10-28 사용자 지적: "한국어 지원, 전부 풀기 공백도 많고 자리도 많이 차지").
  * 막대의 드롭다운과 켜진 토글이 같은 값을 말하는데 아래 띠가 한 번 더 세워 한 줄을 통째로 먹었다.
- * 띠에는 막대에 자리가 없는 조건(할인율, 가격, 구독, 기기, 회사, 여러 플랫폼)만 남긴다 — 주소로만 들어오는 값이라 여기서 못 풀면 풀 길이 없다.
+ * 띠에는 막대에 자리가 없는 조건(할인율, 가격, 구독, 기기, 회사)만 남긴다 — 주소로만 들어오는 값이라 여기서 못 풀면 풀 길이 없다.
  */
-function isShownInBar(key: string, filter: GamesQuery): boolean {
-  if (key === "genre" || key === "korean" || key === "event") return true;
-  // 드롭다운은 값 하나만 보여 준다. 둘 이상 걸렸으면 하나씩 풀 칸이 필요하다
-  return key.startsWith("platform:") && parsePlatformValues(filter.platform).length <= 1;
+export function isShownInBar(key: string): boolean {
+  // 플랫폼도 든다: 드롭다운이 여러 개를 줄마다 켜고 끄게 된 뒤로(2026-12-29) 여러 개를 골라도 막대에서 하나씩 풀 수 있다.
+  // 드롭다운에 줄이 없는 값(주소로만 오는 갈래 "콘솔" 등)도 걸려 있는 동안은 드롭다운이 한 줄 세워 준다(bar 의 platformOptions)
+  return key.startsWith("genre:") || key === "korean" || key === "event" || key.startsWith("platform:");
 }
 
 /**
@@ -177,7 +181,7 @@ export function ActiveFilters({
   shownElsewhere?: boolean;
 }) {
   const filter = useFilterQuery(serverFilter);
-  const list = shownElsewhere ? activeFilters(filter).filter((f) => !isShownInBar(f.key, filter)) : activeFilters(filter);
+  const list = shownElsewhere ? activeFilters(filter).filter((f) => !isShownInBar(f.key)) : activeFilters(filter);
   if (list.length === 0) return null;
 
   if (variant === "strip") {

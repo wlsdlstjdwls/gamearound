@@ -364,6 +364,9 @@ export const GAME_MESSAGES = {
    * 그 조건이 "역대" 를 말할 근거라 "기록 기준" 같은 단서는 달지 않는다(2026-11-11 사용자 지정)
    */
   historicLowLabel: "역대 최저가",
+  /** 카드에 올렸을 때 뜨는 말풍선의 줄 이름(components/game-card-tip). 카드에서 걷은 기기 표기와 출시일을 여기서 돌려준다 */
+  tipDevices: "기기",
+  tipRelease: "출시",
   /** 가격 비교 카드 이름 옆 곁말(platform-prices/tile 의 HeadMarks) */
   historicLowShort: "역대최저가",
   recordedLowNote: (gap: string, at: string) => `지금보다 ${gap} 쌌어요 | ${at}`,

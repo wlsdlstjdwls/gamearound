@@ -91,7 +91,7 @@ export function GameListCard({ game, variant = "discount", highlight }: { game: 
               {genres.map((g, i) => (
                 <Fragment key={g}>
                   {i > 0 ? ", " : null}
-                  <span className={g === highlight?.genre ? "font-semibold text-acc" : undefined}>{g}</span>
+                  <span className={highlight?.genres?.includes(g) ? "font-semibold text-acc" : undefined}>{g}</span>
                 </Fragment>
               ))}
             </Clamp>

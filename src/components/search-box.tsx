@@ -14,6 +14,7 @@
 //
 // 화면에 검색창은 이것 하나뿐이다. 결과 화면이 자기 검색창을 또 그리면 같은 자리에 입력칸이 둘로 보이고,
 // 둘 중 어느 쪽이 현재 질의인지 알 수 없다(2026-09-14 제보).
+import { SEARCH_FIELD_CLASS, SEARCH_INPUT_CLASS } from "@/components/ui/search-field";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SearchIcon, SpinnerIcon, XIcon } from "@/components/ui/icons";
@@ -78,13 +79,12 @@ function trimQuery(raw: string): string {
  * 포커스에서만 브랜드 테두리와 글로우를 켠다 — 평소에는 조용하고 손이 닿은 순간에만 말한다.
  * 모서리를 완전히 굴리는 이유: 이 화면에서 유일하게 "무엇이든 써도 되는" 칸이라 각진 카드, 칩과 달라야 한다.
  */
-const FIELD_CLASS =
-  "tap flex h-10 items-center gap-2.5 rounded-xl border border-line-strong bg-bg pl-3.5 pr-2 transition-[border-color,box-shadow,background-color] duration-base ease-standard focus-within:border-acc focus-within:bg-surface focus-within:shadow-[0_0_0_3px_var(--acc-glow)]";
+// 값은 ui/search-field 에 있다 — 목록 안 검색칸(game-filters/bar)이 같은 모양을 쓴다(2026-12-29 사용자 "통일 좀 해야")
+const FIELD_CLASS = SEARCH_FIELD_CLASS;
 /* 글자 16px — 규약 §6. 13.5px 이던 값을 올렸다(2026-09-22): iOS 사파리가 16px 미만 입력칸에
    포커스가 가면 화면을 확대하는데, 머리띠의 검색칸은 어느 화면에서나 손이 처음 닿는 칸이라
    그 확대가 서비스의 첫인상이 된다. 칸 높이는 40px 그대로라 머리띠 높이(--header-h)는 안 움직인다. */
-const INPUT_CLASS =
-  "min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:appearance-none";
+const INPUT_CLASS = SEARCH_INPUT_CLASS;
 /*
  * 헤더 안에서 이 칸이 차지하는 자리 — 로고와 메뉴 사이의 남는 폭을 전부 가져간다.
  * 최소 폭을 걸지 않는 이유: 320px 기기에서는 이 칸이 줄어들어야 로고와 햄버거가 한 줄에 남는다.

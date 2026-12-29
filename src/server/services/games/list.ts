@@ -9,11 +9,11 @@ import { visiblePlatformsOnly } from "@/server/db/visibility";
 import { listAggQuery } from "@/server/db/list-agg";
 import { normalizeForSearch } from "@/lib/slug";
 import { isGenreTag } from "@/lib/genres";
-import { defaultSortFor, parsePlatformValues, type GamesQuery } from "@/lib/games-query";
+import { defaultSortFor, parsePlatformValues, type GamesQuery, parseGenreValues } from "@/lib/games-query";
 import { expandPlatformValues } from "@/lib/platform";
 import { HLTB_RANK_OFFSET, HLTB_RANK_STEPS, REVIEW_RANK_STEPS } from "@/lib/games/popularity";
 import type { GameSummary } from "./dto";
-import { attachBestPrice, type GameRow } from "./mappers";
+import { fetchCardParts, toSummaries, type GameRow } from "./mappers";
 import { allOf, byCompanySlug, hasVisiblePlatform, inAnySubscription, inSteamSale, mainGamesOnly, runsOnRig } from "./filters";
 import { runningSaleEndsAt } from "@/lib/sales/detect";
 import { parseRig } from "@/lib/hardware/rig";
@@ -72,6 +72,7 @@ function platformAgg(platforms: Platform[]) {
       koText: sql<boolean | null>`${s.koText}`.as("ko_text"),
       hasPaidPrice: sql<boolean>`${s.hasPaidPrice}`.as("has_paid_price"),
       minRank: sql<number | null>`${s.minRank}`.as("min_rank"),
+      steamSaleEndsAt: sql<string | null>`${s.steamSaleEndsAt}`.as("steam_sale_ends_at"),
     })
     .from(s)
     .as("agg");
@@ -115,7 +116,9 @@ async function listGamesRaw(filter: GameListFilter): Promise<GameListResult> {
   else if (filter.onSale) conds.push(sql`${agg.maxDiscount} > 0`);
   // 세일이 끝났거나 모르는 키면 조건을 안 건다 — 지난 배너의 링크가 빈 목록으로 열리지 않게
   const saleEndsAt = filter.event ? runningSaleEndsAt(filter.event, new Date()) : null;
-  if (saleEndsAt) conds.push(inSteamSale(saleEndsAt));
+  // 플랫폼을 고르지 않은 목록은 미리 담아 둔 종료 시각 하나만 견준다(db/list-agg 의 steamSaleEndsAt 주석).
+  // 플랫폼을 고르면 집계가 그 기기 행만 봐서 스팀 행이 빠진다 — 그때는 예전처럼 스토어 행을 직접 본다
+  if (saleEndsAt) conds.push(picked.length > 0 ? inSteamSale(saleEndsAt) : sql`${agg.steamSaleEndsAt} = ${saleEndsAt.toISOString()}::timestamptz`);
   // 가격 상한은 기준 통화 가격이 있는 게임에만 뜻이 있다 — min_price 가 null 이면 조건이 자동으로 걸러 낸다
   if (filter.maxPrice !== undefined) conds.push(sql`${agg.minPrice} <= ${filter.maxPrice}`);
   if (filter.company) conds.push(byCompanySlug(filter.company));
@@ -128,10 +131,12 @@ async function listGamesRaw(filter: GameListFilter): Promise<GameListResult> {
   // 주소에 실린 기기. 모양이 어긋난 값은 parseRig 가 null 로 돌려줘 필터가 아예 안 걸린다
   const rig = parseRig(filter.rig);
   if (rig) conds.push(runsOnRig(rig));
-  if (filter.genre) {
+  // 장르는 여러 개를 받는다 — 고른 것 중 하나라도 붙은 게임(lib/games-query 의 parseGenreValues)
+  const genreNames = parseGenreValues(filter.genre);
+  if (genreNames.length > 0) {
     conds.push(
       sql`exists (select 1 from ${gameGenres} inner join ${genres} on ${genres.id} = ${gameGenres.genreId}
-                  where ${gameGenres.gameId} = ${games.id} and ${genres.name} = ${filter.genre})`,
+                  where ${gameGenres.gameId} = ${games.id} and ${inArray(genres.name, genreNames)})`,
     );
   }
   const term = filter.q ? normalizeForSearch(filter.q) : "";
@@ -212,7 +217,7 @@ async function listGamesRaw(filter: GameListFilter): Promise<GameListResult> {
   // 디스크로 쏟아진다(2026-11-02 실측 external merge 13MB). 고른 24개만 다시 읽는 왕복 하나가 그보다 싸다
   const [totalRows, pageRows] = await Promise.all([
     joinAgg(db.select({ total: sql<number>`count(*)::int` }).from(games).$dynamic()).where(where),
-    joinAgg(db.select({ id: games.id }).from(games).$dynamic())
+    joinAgg(db.select({ id: games.id, slug: games.slug }).from(games).$dynamic())
       .where(where)
       // 같은 정렬값이 많을 때 페이지 경계에서 중복/누락이 나지 않도록 마지막 키는 항상 고유값(slug)
       .orderBy(...orderBy, asc(games.slug))
@@ -220,13 +225,19 @@ async function listGamesRaw(filter: GameListFilter): Promise<GameListResult> {
       .offset((page - 1) * GAMES_PAGE_SIZE),
   ]);
   const total = (totalRows as Array<{ total: number }>)[0].total;
-  const ids = (pageRows as Array<{ id: string }>).map((r) => r.id);
-  const byId = new Map<string, GameRow>();
-  if (ids.length > 0) for (const g of await db.select().from(games).where(inArray(games.id, ids))) byId.set(g.id, g);
+  const picks = pageRows as Array<{ id: string; slug: string }>;
+  const ids = picks.map((r) => r.id);
+  // 게임 행과 카드에 붙일 가격, 장르는 서로를 기다릴 이유가 없다(2026-12-29). 차례로 읽으면 왕복 한 번(로컬 200ms 대)이 더 든다 —
+  // id 를 고를 때 슬러그를 같이 받아 두면 셋을 한꺼번에 띄울 수 있다
+  const [gameRows, parts] = await Promise.all([
+    ids.length > 0 ? db.select().from(games).where(inArray(games.id, ids)) : Promise.resolve([] as GameRow[]),
+    fetchCardParts(ids, picks.map((r) => r.slug)),
+  ]);
+  const byId = new Map<string, GameRow>(gameRows.map((g) => [g.id, g]));
   const rows = ids.flatMap((id) => byId.get(id) ?? []);
 
   return {
-    items: await attachBestPrice(rows),
+    items: toSummaries(rows, parts),
     total,
     page,
     pageSize: GAMES_PAGE_SIZE,

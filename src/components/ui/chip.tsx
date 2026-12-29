@@ -70,9 +70,17 @@ const IDLE_OUTLINE = "border border-line-strong bg-surface text-ink shadow-hair 
  * cn 은 클래스를 합치기만 하고 겹친 것을 지우지 않는다. IDLE 의 hover:bg-surface-2 와 덮어쓴
  * hover:bg-acc-hover 가 둘 다 남아 CSS 순서로 밝은 면이 이겼고, 그 위에 흰 글자가 섰다.
  */
-export function chipClass(opts: { active?: boolean; filled?: boolean; size?: ChipSize; className?: string; compact?: boolean; outline?: boolean; square?: boolean; ink?: boolean } = {}): string {
-  const { active = false, filled = false, size = "md", className, compact = true, outline = false, square = false, ink = false } = opts;
+/*
+ * plain: 면도 테두리도 없는 켜고 끄는 조건 — 체크 네모와 글자만 선다(2026-12-29 목록 막대 시안 J, 사용자 "색상만 빼면 좋겠다").
+ * 테두리 칸 안에 체크 네모가 또 든 모양(outline + toggle)이 상자 두 겹이라 막대에서 겉돌았다. 켠 조건은 파랑 대신 굵은 먹색 글자다.
+ * 높이는 옆 셀렉트와 같은 36px, 글자도 같은 13.5px 다. 크기(SIZE)와 면(ACTIVE, IDLE)을 통째로 건너뛴다 — cn 은 겹친 값을 못 거른다
+ */
+const PLAIN = "press tap-inset inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-xs)] text-[13.5px] transition-colors duration-base";
+
+export function chipClass(opts: { active?: boolean; filled?: boolean; size?: ChipSize; className?: string; compact?: boolean; outline?: boolean; square?: boolean; ink?: boolean; plain?: boolean } = {}): string {
+  const { active = false, filled = false, size = "md", className, compact = true, outline = false, square = false, ink = false, plain = false } = opts;
   const on = active || filled;
+  if (plain) return cn(PLAIN, on ? "font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink", className);
   return cn(
     // tap: 손가락 기기에서만 최소 높이를 44px 로 올린다(globals.css). 칩은 12~13px 글자라
     // 실제 높이가 30~33px 밖에 되지 않아 필터, 페이지 이동에서 옆 칩이 눌리는 자리였다.
@@ -102,7 +110,21 @@ export function chipClass(opts: { active?: boolean; filled?: boolean; size?: Chi
  * 색을 따로 정하지 않는다(border-current). 켠 칩은 보라 면 위 흰 글자, 끈 칩은 흰 면 위 잉크
  * 글자인데 둘 다 글자와 같은 색으로 서야 네모가 칩에 얹힌 딴 물건으로 보이지 않는다.
  */
-export function ChipCheck({ on }: { on: boolean }) {
+export function ChipCheck({ on, solid = false }: { on: boolean; solid?: boolean }) {
+  // solid: 면 없는 조건(chipClass 의 plain)의 네모. 칩 면이 상태를 말해 주지 않으니 네모가 혼자 말한다 — 켜면 먹색으로 채운다
+  if (solid) {
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          "mr-[7px] flex size-4 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] transition-colors duration-fast",
+          on ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-surface",
+        )}
+      >
+        <CheckIcon size={11} className={cn("transition-opacity duration-fast", on ? "opacity-100" : "opacity-0")} />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden

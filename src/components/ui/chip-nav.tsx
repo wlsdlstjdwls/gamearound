@@ -63,9 +63,11 @@ type ChipNavLinkProps = Omit<ComponentProps<typeof Link>, "className" | "prefetc
    * 로컬에선 몇 초 동안 눌렀는지조차 안 보였다. 화면은 먼저 바꾸고 목록은 뒤에서 따라온다.
    */
   toggle?: boolean;
+  /** 면, 테두리 없이 체크 네모와 글자만(chipClass 의 plain). toggle 과 같이 쓴다 */
+  plain?: boolean;
 };
 
-export function ChipNavLink({ active = false, filled = false, size, className, compact, outline, square, toggle = false, children, onClick, ...rest }: ChipNavLinkProps) {
+export function ChipNavLink({ active = false, filled = false, size, className, compact, outline, square, toggle = false, plain = false, children, onClick, ...rest }: ChipNavLinkProps) {
   const [warm, setWarm] = useState(false);
   const warmUp = () => setWarm(true);
   const [shown, setShown] = useOptimisticToggle(active);
@@ -84,10 +86,10 @@ export function ChipNavLink({ active = false, filled = false, size, className, c
       // compact(기본값)에서는 overflow-hidden 을 걷는다 — 그 모드의 탭 범위는 칩 **밖으로** 8px 넘긴
       // 덧면이라(globals.css 의 .tap-inset) 잘라 내면 손가락 목표가 도로 칩 크기가 된다.
       // 막(PendingVeil)이 튀어나올 걱정은 없다: .chip-pending 이 border-radius 를 물려받는다
-      className={chipClass({ active: shown, filled, size, compact, outline, square, className: `relative ${compact === false ? "overflow-hidden" : ""} ${className ?? ""}`.trim() })}
+      className={chipClass({ active: shown, filled, size, compact, outline, square, plain, className: `relative ${compact === false ? "overflow-hidden" : ""} ${className ?? ""}`.trim() })}
       {...rest}
     >
-      {toggle && <ChipCheck on={shown} />}
+      {toggle && <ChipCheck on={shown} solid={plain} />}
       {children}
       <PendingVeil />
     </Link>

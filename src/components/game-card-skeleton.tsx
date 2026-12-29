@@ -25,19 +25,21 @@ export function BoneLine({ box, bone, className }: { box: string; bone: string; 
   );
 }
 
-/** GameCard 한 장. 커버(460:215), 찜 하트, 제목 한 줄, 장르 한 줄, 배지 줄(비어도 자리), 값 줄 — 실물의 줄 순서와 높이 그대로다 */
+/** GameCard 한 장. 커버(460:215), 제목 한 줄(끝에 찜 하트), 장르 한 줄, 배지 줄(비어도 자리), 값 줄 — 실물의 줄 순서와 높이 그대로다 */
 export function GameCardSkeleton() {
   return (
     <div className={cn(GAME_CARD_SHELL, "relative")}>
       <span className={GAME_COVER_CLASS}>
         <Bone className="absolute inset-0 rounded-none" />
       </span>
-      {/* 하트 자리 — 실물처럼 커버 위 흰 동그라미다. 커버가 이미 반짝이니 여기는 멈춘 면으로 둔다 */}
-      <span aria-hidden className="absolute right-2 top-2 size-7 rounded-full bg-surface/90 shadow-1" />
 
       <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", GAME_CARD_BODY_X)}>
         {/* 제목: 16px x 1.35(넓은 화면 15px) */}
-        <BoneLine box="h-[22px] sm:h-5" bone="h-4 w-[70%] sm:h-[15px]" />
+        {/* 줄 오른쪽 끝은 찜 하트 자리다(실물은 20px 하트) — 제목 조각과 같은 높이의 작은 네모로 둔다 */}
+        <span aria-hidden className="flex min-w-0 items-center gap-1">
+          <BoneLine box="h-[22px] sm:h-5" bone="h-4 w-[70%] sm:h-[15px]" className="flex-1" />
+          <Bone className="size-4 shrink-0" />
+        </span>
         {/* 장르: 실물도 h-5 줄이다 */}
         <BoneLine box="h-5" bone="h-3 w-2/5" />
         {/* 배지 줄: 실물도 대개 비어 있다 — 자리만 잡는다 */}

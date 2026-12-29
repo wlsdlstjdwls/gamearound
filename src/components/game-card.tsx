@@ -2,7 +2,7 @@
 //
 // 리디자인(2026-09-21): 카드에서 테두리와 흰 판을 걷어냈다(판은 2026-09-22 에 카드에만 되돌렸다).
 // 커버가 카드의 주역이고, 글자는 그 아래 앉는다. 강조는 카드당 하나뿐이다 —
-// 값 앞에 서는 할인율 배지. 나머지는 전부 회색 글자다. 커버 위에는 아무것도 얹지 않는다.
+// 값 앞에 서는 할인율 배지. 나머지는 전부 회색 글자다. 커버 위에는 아무것도 얹지 않는다(찜 하트도 제목 줄 끝에 선다).
 import { Fragment } from "react";
 import { formatPrice } from "@/lib/currency";
 import Link from "next/link";
@@ -13,8 +13,8 @@ import { PreorderMark } from "@/components/ui/preorder-mark";
 import { ReleaseTodayMark } from "@/components/ui/release-today-mark";
 import { CARD_TEXT_MARK } from "@/components/ui/text-mark";
 import type { StoreSaving } from "@/lib/games/saving";
-import { parsePlatformValues } from "@/lib/games-query";
-import { expandPlatformValues } from "@/lib/platform";
+import { parseGenreValues, parsePlatformValues } from "@/lib/games-query";
+import { DEVICE_LABEL, devicesOf, expandPlatformValues } from "@/lib/platform";
 import { DiscountText } from "@/components/ui/discount";
 import { Tag } from "@/components/ui/tag";
 import type { Platform } from "@/server/db/schema";
@@ -27,6 +27,7 @@ import { cn } from "@/lib/cn";
 import { isOptimizableImage } from "@/lib/image-hosts";
 import { EARLY_ACCESS_TAG, genreTagLabel } from "@/lib/genres";
 import { WishHeart } from "@/components/wish-heart";
+import { GameCardTip, type GameCardTipRow } from "@/components/game-card-tip";
 
 /**
  * 커버 이미지. 부모가 relative + 크기를 정한다.
@@ -109,7 +110,7 @@ export function DiscountStamp({ pct, size = "md" }: { pct: number | null; size?:
  * 지금 걸어 둔 조건. 카드 안에서 그 값만 브랜드 색으로 올라온다(2026-09-21).
  * 홈처럼 거르지 않는 화면은 넘기지 않는다 — 아무것도 강조되지 않는다.
  */
-export type CardHighlight = { platforms?: Platform[]; genre?: string | null };
+export type CardHighlight = { platforms?: Platform[]; genres?: string[] };
 
 /**
  * 목록 조건 → 카드 강조값. 첫 장(games/page)과 스크롤로 이어 붙이는 장(games/actions)이
@@ -117,7 +118,7 @@ export type CardHighlight = { platforms?: Platform[]; genre?: string | null };
  * 갈래("PC")를 고르면 그 안의 스토어 배지가 전부 선다 — 조회가 거르는 범위와 같은 범위다.
  */
 export function highlightFromFilter(filter: { platform?: string; genre?: string }): CardHighlight {
-  return { platforms: expandPlatformValues(parsePlatformValues(filter.platform)), genre: filter.genre ?? null };
+  return { platforms: expandPlatformValues(parsePlatformValues(filter.platform)), genres: parseGenreValues(filter.genre) };
 }
 
 /**
@@ -196,10 +197,18 @@ export function GameCard({
   const showLow = priced && hasDiscount && Boolean(best?.historicLow);
   const showSaleEnd = variant !== "release" && hasDiscount && Boolean(best?.discountEndsAt);
 
+  // 올렸을 때 말풍선(components/game-card-tip): 전체 제목 아래 기기, 출시일. 줄이 하나도 없으면 말풍선을 세우지 않고
+  // 제목의 잘림 말풍선(Clamp)이 전처럼 혼자 일한다 — 제목만 든 말풍선을 안 잘린 카드에까지 띄울 이유가 없다
+  const devices = devicesOf(game.platforms ?? []).map((d) => DEVICE_LABEL[d]);
+  const tipRows: GameCardTipRow[] = [];
+  if (devices.length > 0) tipRows.push([GAME_MESSAGES.tipDevices, devices.join(", ")]);
+  if (best?.releaseDate) tipRows.push([GAME_MESSAGES.tipRelease, formatDate(best.releaseDate)]);
+  const hasTip = tipRows.length > 0;
+
   return (
     // 손을 올려도 커버가 움직이지 않는다. 커서를 따라 밀리던 것(2026-09-22)과 살짝 자라던 것을 걷었다
     // (2026-12-29 사용자 "게임 카드들 마우스 가져다 대면 이미지 움직이던 것도 없애자"). ui/pointer-parallax 와 CSS(.parallax, .cover-zoom)는 남아 있다
-    <div className="block h-full">
+    <GameCardTip title={title} rows={tipRows} className="block h-full">
       {/* 카드 전체를 덮는 것은 **제목 링크의 ::after** 다(2026-09-30). 전에는 카드 통째가 <a> 였는데,
           배지 "+N" 더보기 버튼을 넣으면 링크 안의 버튼이 되어(누르면 상세로 넘어간다, 중첩 대화형 요소)
           카드는 div 로, 누를 면은 제목 링크가 늘어나 덮는 방식으로 바꿨다. 버튼만 z-10 으로 그 위에 뜬다.
@@ -211,8 +220,6 @@ export function GameCard({
             <CoverImage src={game.coverUrl} alt={`${title} 커버`} sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw" />
           </span>
         </span>
-        {/* 찜 하트는 그림 오른쪽 위다(2026-11-16 사용자 "하트는 이미지에 두자, 공간 차지하네"). 제목 링크의 ::after 가 카드를 덮으므로 z-10 으로 그 위에 뜬다 */}
-        <WishHeart slug={game.slug} title={title} size="sm" className="absolute right-2 top-2 z-10" />
 
         <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", GAME_CARD_BODY_X)}>
           {/* 카드는 화면 어디서나 **같은 크기**다(2026-11-16 사용자 "카드 크기가 다른 게 보기 싫다").
@@ -220,14 +227,21 @@ export function GameCard({
               전에는 제목 한 줄/두 줄, 장르 유무, 배지 유무에 따라 카드 키가 달라 줄마다 격자 높이가 갈렸다.
 
               제목은 한 줄이고 넘치면 말줄임, 올리면 전체 제목을 말풍선으로 띄운다(2026-11-16 사용자 "제목은 1줄, 길면 생략, 툴팁으로", ui/tooltip 의 Clamp) */}
-          <Link
-            href={`/games/${game.slug}`}
-            className="outline-none after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:after:ring-2 focus-visible:after:ring-ink focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
-          >
-            <Clamp className="text-[16px] font-semibold leading-[1.35] tracking-[-0.015em] text-ink transition-colors duration-fast group-hover:text-acc sm:text-[15px]">
-              {title}
-            </Clamp>
-          </Link>
+          {/* 찜 하트는 제목 줄 오른쪽 끝이다(2026-12-29 사용자, 시안 D). 그림 위 흰 동그라미 판이 커버마다 흰 점으로 떠 있었다 —
+              그림 밖으로 내려 판을 걷었다. 줄을 따로 차지하지 않아 11-16 의 "공간 차지하네" 는 되풀이되지 않고, 제목이 하트 앞에서 말줄임 된다.
+              제목 링크의 ::after 가 카드를 덮으므로 하트는 z-10 으로 그 위에 뜬다. 하트 상자(28px)가 제목 줄보다 커서 -my-1 로 줄 높이를 지킨다 */}
+          <div className="flex min-w-0 items-center gap-1">
+            <Link
+              href={`/games/${game.slug}`}
+              className="min-w-0 flex-1 outline-none after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:after:ring-2 focus-visible:after:ring-ink focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
+            >
+              {/* 카드 말풍선이 전체 제목을 담을 때는 제목의 말풍선을 끈다 — 둘이 겹쳐 뜬다 */}
+              <Clamp quiet={hasTip} className="text-[16px] font-semibold leading-[1.35] tracking-[-0.015em] text-ink transition-colors duration-fast group-hover:text-acc sm:text-[15px]">
+                {title}
+              </Clamp>
+            </Link>
+            <WishHeart slug={game.slug} title={title} size="bare" className="relative z-10 -my-1 -mr-1 shrink-0" />
+          </div>
 
           {subtitle && (
             <span className="text-[12.5px] text-dim">
@@ -257,7 +271,7 @@ export function GameCard({
                     // 쉼표는 색을 입힌 조각 **밖에** 둔다 — 안에 넣으면 고른 장르 앞의 구분자까지 보라가 된다
                     <Fragment key={g}>
                       {i > 0 ? ", " : null}
-                      <span className={g === highlight?.genre ? "font-semibold text-acc" : undefined}>{g}</span>
+                      <span className={highlight?.genres?.includes(g) ? "font-semibold text-acc" : undefined}>{g}</span>
                     </Fragment>
                   ))}
                 </Clamp>
@@ -301,6 +315,6 @@ export function GameCard({
           </div>
         </div>
       </div>
-    </div>
+    </GameCardTip>
   );
 }

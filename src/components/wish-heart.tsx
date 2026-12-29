@@ -59,10 +59,18 @@ const RELEASE_SIZE = {
   sm: { box: "tap-inset h-8 gap-1 px-3 text-[12.5px]", icon: 13 },
 } as const;
 
+/**
+ * bare 는 그림 밖 흰 카드 위에 서는 하트다(2026-12-29 사용자 "흰색 배경이라 좀", 시안 D: 게임 카드 제목 줄 오른쪽 끝).
+ * 판(흰 동그라미, 그림자)이 없다 — 판은 그림 위에서 하트를 띄우려던 것이라 흰 카드 위에서는 할 일이 없다.
+ * 판이 없는 만큼 하트를 20px 로 키운다. 자리는 부르는 쪽이 흐름 안에 세우고(relative), 손가락 범위는 sm 과 같이 덧면이 준다
+ */
 const HEART_SIZE = {
-  md: { box: "tap size-9", icon: 17 },
-  sm: { box: "size-7 after:absolute after:-inset-2 after:content-['']", icon: 14 },
+  md: { box: "tap size-9", icon: 17, plate: true },
+  sm: { box: "size-7 after:absolute after:-inset-2 after:content-['']", icon: 14, plate: true },
+  bare: { box: "size-7 after:absolute after:-inset-2 after:content-['']", icon: 20, plate: false },
 } as const;
+/** 그림 위 하트의 판 — 어느 커버 위에서도 하트가 보이게 받치는 흰 면 */
+const HEART_PLATE = "rounded-full bg-surface/90 shadow-1 backdrop-blur-sm";
 
 export function WishHeart({
   slug,
@@ -114,6 +122,8 @@ export function WishHeart({
   }, Boolean(userId) && store.get(slug) !== undefined);
 
   if (variant === "release") {
+    // 출시 알림 단추에는 판 없는 크기(bare)가 없다 — 하트 전용 값이라 기본 크기로 받는다
+    const releaseSize = RELEASE_SIZE[size === "sm" ? "sm" : "md"];
     return (
       <button
         type="button"
@@ -122,7 +132,7 @@ export function WishHeart({
         onClick={() => gate(action, () => toggle(!wished))}
         className={cn(
           "press inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold transition-colors",
-          RELEASE_SIZE[size].box,
+          releaseSize.box,
           // 꺼진 단추도 옅은 파랑이다(2026-11-02) — 줄마다 채운 파랑이 서면 목록 전체가 단추로 읽힌다(nav-must-look-like-nav, 파랑 남발 금지).
           // 켜진 단추는 회색 바탕에 채운 종이라 "이미 받는 중" 이 색이 아니라 모양으로 갈린다
           // 2026-11-11 사용자 "출시 알림 버튼 강조 필요": 옅은 파랑 면이 옆의 "출시 예정" 딱지와 똑같아 단추로 안 읽혔다.
@@ -131,7 +141,7 @@ export function WishHeart({
           className,
         )}
       >
-        <BellIcon size={RELEASE_SIZE[size].icon} className={shown ? "fill-current" : undefined} />
+        <BellIcon size={releaseSize.icon} className={shown ? "fill-current" : undefined} />
         {/* 글자는 어디서나 선다(2026-10-26). 예전에는 좁은 화면에서 종만 남겼는데, 무엇을 하는 단추인지 말이 없어 목업(문구가 있는 넓은 단추)과 달랐다.
             제목이 잘리던 문제는 단추를 줄 아래로 내려 푼다(components/upcoming-row) */}
         <span aria-hidden>{shown ? M.releaseOn : M.releaseOff}</span>
@@ -146,7 +156,8 @@ export function WishHeart({
       aria-label={`${title} ${shown ? M.on : M.off}`}
       onClick={() => gate(action, () => toggle(!wished))}
       className={cn(
-        "press flex items-center justify-center rounded-full bg-surface/90 shadow-1 backdrop-blur-sm transition-colors",
+        "press flex items-center justify-center transition-colors",
+        HEART_SIZE[size].plate && HEART_PLATE,
         HEART_SIZE[size].box,
         // 찜하는 순간 한 번 톡 튄다 — 클래스가 붙는 순간에만 돌아서 풀 때는 조용하다
         // 하트는 늘 빨강이다 — 찜 전에는 빨간 테두리, 찜하면 채운다(2026-11-23 "하트 찜 표시도 빨간색으로", 2026-12-15 "찜하기 아이콘은 빨간색으로, 다른 화면도")

@@ -51,8 +51,15 @@ function place(trigger: DOMRect, tip: DOMRect): Pos {
  * enabled=false 면 아무 일도 하지 않는다 — 글자가 실제로 잘렸을 때만 켜기 위한 스위치.
  * content 를 주면 말풍선에 글자 대신 그것을 그린다(줄 맞춘 표처럼 글자로는 정렬이 안 되는 내용, wishlist/store-more).
  * 그때도 label 은 스크린리더용 같은 뜻의 글자로 넘긴다 — 말풍선은 aria-hidden 이다.
+ * focusWithin: 손잡이가 링크, 단추를 **품은** 상자일 때(게임 카드). 상자를 탭 정지점으로 만들지 않고, 안의 링크가 초점을 받을 때 띄운다.
  */
-export function useTooltip<T extends HTMLElement>(label: string, enabled: boolean, openBy: TooltipOpenBy = "press", content?: React.ReactNode) {
+export function useTooltip<T extends HTMLElement>(
+  label: string,
+  enabled: boolean,
+  openBy: TooltipOpenBy = "press",
+  content?: React.ReactNode,
+  focusWithin = false,
+) {
   const ref = useRef<T | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -127,6 +134,18 @@ export function useTooltip<T extends HTMLElement>(label: string, enabled: boolea
   useEffect(() => {
     const el = ref.current;
     if (!el || !enabled) return;
+    if (focusWithin) {
+      // 안의 단추(찜 하트)에 초점이 갈 때는 띄우지 않는다 — 말풍선은 카드(링크)의 설명이다
+      const showIn = (e: FocusEvent) => {
+        if ((e.target as HTMLElement).closest("a")) openAfter(0);
+      };
+      el.addEventListener("focusin", showIn);
+      el.addEventListener("focusout", close);
+      return () => {
+        el.removeEventListener("focusin", showIn);
+        el.removeEventListener("focusout", close);
+      };
+    }
     const host = el.closest<HTMLElement>("a, button, [tabindex]");
     const target = host ?? el;
     if (!host) el.tabIndex = 0;
@@ -138,7 +157,7 @@ export function useTooltip<T extends HTMLElement>(label: string, enabled: boolea
       target.removeEventListener("blur", close);
       if (!host) el.removeAttribute("tabindex");
     };
-  }, [enabled, openAfter, close]);
+  }, [enabled, openAfter, close, focusWithin]);
 
   const triggerProps = {
     ref,
@@ -213,6 +232,7 @@ export function Clamp({
   className,
   text,
   always = false,
+  quiet = false,
   children,
 }: {
   lines?: ClampLines;
@@ -224,11 +244,13 @@ export function Clamp({
   text?: string;
   /** 안 잘려도 말풍선을 띄운다 — 화면에는 줄인 모양(딱지)만 두고 전체 뜻은 말풍선으로 줄 때(관리자 그리드의 진행상태 칸) */
   always?: boolean;
+  /** 잘려도 말풍선을 띄우지 않는다 — 바깥 말풍선이 전체 문구를 이미 담을 때(게임 카드의 제목). 둘이 겹쳐 뜨면 안 된다 */
+  quiet?: boolean;
   children: React.ReactNode;
 }) {
   const [clipped, setClipped] = useState(false);
   const label = text ?? (typeof children === "string" ? children : "");
-  const { triggerProps, tooltip } = useTooltip<HTMLSpanElement>(label, (clipped || always) && label.length > 0);
+  const { triggerProps, tooltip } = useTooltip<HTMLSpanElement>(label, !quiet && (clipped || always) && label.length > 0);
   const { ref } = triggerProps;
 
   useEffect(() => {

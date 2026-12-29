@@ -87,10 +87,34 @@ export function joinPlatformValues(values: string[], order: readonly string[]): 
   return order.filter((v) => picked.includes(v)).join(PLATFORM_VALUE_SEP);
 }
 
+/**
+ * 장르도 쉼표로 여러 값을 싣는다(2026-12-29 사용자 "장르나 기기는 여러개 선택이 안되네"). 값 하나짜리 옛 주소는 그대로 읽힌다.
+ * 쉼표로 나눠도 되는 근거: 장르 이름 23개에 쉼표가 든 것이 없다(같은 날 getGameFacets 실측). 이름은 장르 표가 원천이라
+ * 여기서 아는 값인지 거르지 않는다 — 모르는 이름은 조회에서 0건이 될 뿐이다.
+ * 여러 개는 "하나라도 해당" 이다(플랫폼과 같다). 조건끼리(장르와 플랫폼)는 "모두 해당" 이다.
+ */
+export function parseGenreValues(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return [...new Set(raw.split(PLATFORM_VALUE_SEP).map((v) => v.trim()).filter(Boolean))];
+}
+
+/** 고른 장르 목록 → 주소에 실을 문자열. 가나다순으로 고정한다 — 고른 순서가 달라도 같은 주소, 같은 캐시 키가 된다 */
+export function joinGenreValues(values: readonly string[]): string | undefined {
+  const picked = [...new Set(values.map((v) => v.trim()).filter(Boolean))];
+  if (picked.length === 0) return undefined;
+  return picked.sort((a, b) => a.localeCompare(b, "ko")).join(PLATFORM_VALUE_SEP);
+}
+
+/** 목록에서 값 하나를 켜거나 끈다(여러 개 고르는 드롭다운의 한 줄) */
+export function toggleValue(values: readonly string[], value: string): string[] {
+  return values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+}
+
 /** 플랫폼 값은 DB enum 이 원천이라 여기서는 문자열로 두고, 페이지가 enum 으로 좁힌다 */
 export type GamesQuery = {
   q?: string;
   platform?: string;
+  /** 장르 이름. 여러 개면 쉼표로 잇는다(parseGenreValues) */
   genre?: string;
   onSale?: boolean;
   /**
@@ -163,7 +187,8 @@ export function parseGamesQuery(sp: Record<string, string | string[] | undefined
   return {
     q: firstParam(sp.q),
     platform: firstParam(sp.platform),
-    genre: firstParam(sp.genre),
+    // 순서를 고정해 읽는다 — 주소를 손으로 적어 순서가 달라도 같은 조건이 같은 캐시 칸을 쓴다
+    genre: joinGenreValues(parseGenreValues(firstParam(sp.genre))),
     onSale: firstParam(sp.sale) === "1",
     event: firstParam(sp.event),
     minDiscount: off,

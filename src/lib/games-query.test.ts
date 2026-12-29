@@ -4,10 +4,13 @@ import {
   defaultSortFor,
   gamesHref,
   isGameSort,
+  joinGenreValues,
   joinPlatformValues,
   maxPriceLabel,
   parseGamesQuery,
+  parseGenreValues,
   parsePlatformValues,
+  toggleValue,
 } from "./games-query";
 import { pageWindow } from "./pagination";
 import { ROUTES } from "./routes";
@@ -213,5 +216,39 @@ describe("defaultSortFor", () => {
     expect(gamesHref({ onSale: true, sort: "discount" })).toBe(`${ROUTES.game}?sale=1`);
     expect(gamesHref({ onSale: true, sort: "popular" })).toBe(`${ROUTES.game}?sale=1&sort=popular`);
     expect(gamesHref({ sort: "popular" })).toBe(ROUTES.game);
+  });
+});
+
+describe("장르 여러 값", () => {
+  it("값이 없으면 빈 목록", () => {
+    expect(parseGenreValues(undefined)).toEqual([]);
+    expect(parseGenreValues("")).toEqual([]);
+    expect(joinGenreValues([])).toBeUndefined();
+  });
+
+  it("값 하나짜리 옛 주소는 그대로 읽힌다", () => {
+    expect(parseGenreValues("액션")).toEqual(["액션"]);
+    expect(parseGamesQuery({ genre: "액션" }).genre).toBe("액션");
+  });
+
+  it("쉼표로 나누고 빈 칸, 겹친 값을 버린다", () => {
+    expect(parseGenreValues("액션, RPG,,액션")).toEqual(["액션", "RPG"]);
+  });
+
+  it("고른 순서가 달라도 같은 주소가 된다", () => {
+    expect(joinGenreValues(["액션", "RPG"])).toBe(joinGenreValues(["RPG", "액션"]));
+    expect(parseGamesQuery({ genre: "액션,RPG" }).genre).toBe(parseGamesQuery({ genre: "RPG,액션" }).genre);
+  });
+
+  it("주소에 실었다 읽으면 같은 값이 돌아온다", () => {
+    const genre = joinGenreValues(["대규모 멀티플레이어", "액션"]);
+    const sp = Object.fromEntries(new URL(gamesHref({ genre }), "http://x").searchParams);
+    expect(parseGenreValues(parseGamesQuery(sp).genre).sort()).toEqual(["대규모 멀티플레이어", "액션"].sort());
+  });
+
+  it("toggleValue 는 없으면 더하고 있으면 뺀다", () => {
+    expect(toggleValue(["액션"], "RPG")).toEqual(["액션", "RPG"]);
+    expect(toggleValue(["액션", "RPG"], "액션")).toEqual(["RPG"]);
+    expect(toggleValue([], "액션")).toEqual(["액션"]);
   });
 });

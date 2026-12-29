@@ -19,13 +19,12 @@ import { DbUnavailable } from "@/components/db-unavailable";
 import { nullIfDbUnavailable } from "@/lib/db-errors";
 import { type PersonalFilter } from "@/components/game-filters";
 import { GameFilterBar } from "@/components/game-filters/bar";
-import { ActiveFilters } from "@/components/game-filters/active";
 import { HOME_GRID_CLASS } from "@/lib/games/grid";
 import { FilterStateProvider, PendingResults } from "@/components/game-filters/optimistic";
 import { Pagination } from "@/components/pagination";
 import { NavPendingScope, PendingRegion } from "@/components/ui/nav-pending";
 import { Page, PageHead } from "@/components/ui/page";
-import { gamesHref, parsePlatformValues, type GamesQuery } from "@/lib/games-query";
+import { gamesHref, parseGenreValues, parsePlatformValues, type GamesQuery } from "@/lib/games-query";
 import { GAMES_FILTER_MESSAGES } from "@/lib/games/messages";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { isPlatformFamily, PLATFORM_FAMILY_LABEL, PLATFORM_ORDER } from "@/lib/platform";
@@ -35,9 +34,9 @@ import { withListRobots } from "@/lib/seo/constants";
 import { readGamesQuery } from "@/lib/games/read-query";
 import { hasExplicitListFilter } from "@/lib/onboarding/query";
 import { getMyListPreset } from "@/server/services/profiles";
-import { getGameFacets, getPopularGenres, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
+import { getGameFacets, listGames, type FacetScope, type GameFacets, type GameListFilter } from "@/server/services/games";
 import { getRunningSteamSale, type RunningSaleDto } from "@/server/services/sales";
-import { FilterBarHold, GamesResultsSkeleton } from "@/app/(public)/games/skeletons";
+import { FilterBarHold, GamesResultsSkeleton, ResultCountSkeleton } from "@/app/(public)/games/skeletons";
 import { GameGridSkeleton } from "@/components/game-card-skeleton";
 
 // Next 가 정적으로 읽는 값이라 리터럴이어야 한다 — 근거, 수치는 lib/cache 의 LIST_REVALIDATE_SECONDS 와 같게 유지
@@ -56,9 +55,6 @@ function platformFilterLabel(v: string): string {
  * 필터를 통째로 걷지 않는 이유(2026-10-13 사용자: "필터는 보여져야 되는 거 아님?"): 기둥이 사라지면 화면이 무너진 것으로 보이고,
  * 고른 조건이 그대로 보여야 다시 시도했을 때 무엇을 다시 묻는지 안다. 건수는 0 으로 두지만 기둥은 건수를 그리지 않는다.
  */
-/** "요즘 많이 찾는 장르" 칩 수(기획서 v2.0 S-02: 상위 4개) */
-const TOP_GENRE_COUNT = 4;
-
 const OUTAGE_FACETS: GameFacets = { platforms: PLATFORM_ORDER.map((platform) => ({ platform, count: 0 })), genres: [], total: 0 };
 
 /** 쿼리스트링 → 조회 필터. 읽는 규칙은 lib/games/read-query 한 곳이다 — 필터가 누른 순간 먼저 그릴 때도 같은 규칙으로 읽는다 */
@@ -70,7 +66,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const platforms = parsePlatformValues(f.platform).map(platformFilterLabel);
   const parts = [
     platforms.length > 0 ? platforms.join(", ") : null,
-    f.genre,
+    parseGenreValues(f.genre).join(", ") || null,
     f.minDiscount ? `${f.minDiscount}% 이상 할인` : f.onSale ? "할인 중" : null,
     f.maxPrice !== undefined ? (f.maxPrice === 0 ? "무료" : `${f.maxPrice.toLocaleString("ko-KR")}원 이하`) : null,
     f.subscription ? "구독 포함" : null,
@@ -104,15 +100,39 @@ function isFiltered(f: GameListFilter): boolean {
  * 조회 자체는 DB 에서 10~20ms 고 지연의 거의 전부가 Neon(us-east-1) 왕복이라,
  * 줄일 수 있는 것은 "기다리는 동안 보여 줄 것" 뿐이다. 껍데기는 즉시 내보내고 값이 필요한 자리만 감싼다.
  */
-async function FilterBar({ filter, personal }: { filter: GamesQuery; personal: PersonalFilter | null }) {
+/**
+ * 막대 안 결과 수(2026-12-29 시안 J: 결과 수는 정렬 옆, 조건 줄 오른쪽 끝). 전에는 결과 격자 위 제 줄이었다.
+ * 목록 조회를 한 번 더 부르지만 실제 질의는 한 번이다 — listGames 가 같은 조건을 요청 안에서 묶는다(services/games/list 의 cache).
+ * 그래서 Results 와 **같은 조건 객체**를 받는다. 건수가 제목(h2)인 이유는 아래 격자의 이름이 곧 "몇 개가 나왔나" 라서다.
+ * DB 가 내려가 있으면 아무것도 세우지 않는다(사유는 결과 자리가 말한다)
+ */
+async function ResultCount({ filter }: { filter: GameListFilter }) {
+  const result = await nullIfDbUnavailable(listGames(filter));
+  if (!result) return null;
+  return (
+    <>
+      <h2 className="whitespace-nowrap text-[15px] font-extrabold tabular-nums text-ink">{GAMES_FILTER_MESSAGES.resultCount(result.total)}</h2>
+      {/* 정렬과 가르는 줄. 건수와 한 몸이다 — 건수를 못 세웠을 때(DB 내려감) 줄만 혼자 서지 않게 여기서 그린다. 좁은 화면은 둘이 다른 줄이라 걷는다 */}
+      <span aria-hidden className="ml-3 hidden h-4 w-px bg-line-strong sm:block" />
+    </>
+  );
+}
+
+async function FilterBar({ filter, listFilter, personal }: { filter: GamesQuery; listFilter: GameListFilter; personal: PersonalFilter | null }) {
   // 세일 칩은 덤이다 — 판정이 실패해도 막대는 서야 해서 실패를 "세일 없음" 으로 접는다.
-  // 장르 드롭다운과 "요즘 많이 찾는 장르" 의 후보는 이 목록 기준으로 센다(기획서 v2.0 p8) — 할인 게임 목록이면 할인 중인 게임만
+  // 장르 드롭다운의 후보는 이 목록 기준으로 센다(기획서 v2.0 p8) — 할인 게임 목록이면 할인 중인 게임만
   const scope: FacetScope = filter.onSale || filter.minDiscount !== undefined ? "sale" : "all";
   const [facets, sale] = await Promise.all([nullIfDbUnavailable(getGameFacets(scope)), getRunningSteamSale().catch((): RunningSaleDto | null => null)]);
   const genres = (facets ?? OUTAGE_FACETS).genres.map((g) => g.name);
-  // "요즘 많이 찾는 장르" 는 최근 7일 조회 수 순서다(2026-10-28 사용자 결정). 조회가 모자라면 게임 수 순서로 채운다
-  const topGenres = await getPopularGenres(genres, TOP_GENRE_COUNT);
-  return <GameFilterBar filter={filter} genres={genres} topGenres={topGenres} sale={sale} personal={personal} />;
+  // "요즘 많이 찾는 장르" 칩은 걷었다(2026-12-29 사용자 "없애자") — 출시 예정(2026-10-27)에 이어 여기서도 뺀다. 장르 드롭다운이 같은 일을 한다.
+  // 되살리면 services/games 의 getPopularGenres(최근 7일 조회 순)로 넷을 뽑아 넘긴다
+  // 결과 수는 제 경계에서 기다린다 — 막대(장르 후보, 세일)가 목록 조회에 붙들리지 않게
+  const count = (
+    <Suspense fallback={<ResultCountSkeleton />}>
+      <ResultCount filter={listFilter} />
+    </Suspense>
+  );
+  return <GameFilterBar filter={filter} genres={genres} sale={sale} personal={personal} count={count} />;
 }
 
 async function Results({ filter }: { filter: GameListFilter }) {
@@ -139,11 +159,7 @@ async function Results({ filter }: { filter: GameListFilter }) {
 
   return (
     <>
-      {/* 결과 줄(목업 목록 머리): 왼쪽은 이 막대가 무엇을 거르는지, 오른쪽 끝은 건수(기획서 v2.0 S-02 "결과 수 표시").
-          건수가 제목(h2)인 이유는 이 줄 아래 격자의 이름이 곧 "몇 개가 나왔나" 라서다. 정렬 이름은 막대의 정렬 상자가 이미 말한다 */}
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="ml-auto text-[15px] font-extrabold tabular-nums text-ink sm:text-[17px]">{GAMES_FILTER_MESSAGES.resultCount(result.total)}</h2>
-      </div>
+      {/* 결과 수는 막대 안 정렬 옆에 선다(위 ResultCount, 2026-12-29 시안 J) — 여기 제 줄은 걷었다 */}
       {/* 쪽 번호는 누른 순간 켜지고 목록은 흐려진 채 기다린다(ui/nav-pending). 쪽을 바꾸면 맨 위로 간다(Pagination 의 scroll) */}
       <NavPendingScope>
         <PendingRegion className="flex flex-col gap-8" skeleton={<GameGridSkeleton />}>
@@ -170,9 +186,11 @@ export default async function GamesPage({ searchParams }: Props) {
    * 주소가 이긴다 — 공유받은 링크가 남의 취향으로 바뀌면 안 된다. 10-07 ~ 11-15 의 "내 취향" 토글(game-filters/personal-toggle)은 세우지 않는다.
    * 취향을 못 읽어도 목록은 서야 해서 실패는 "취향 없음" 으로 접는다.
    */
-  const preset = await getMyListPreset().catch(() => null);
+  // 주소에 조건이 있으면 취향을 아예 묻지 않는다(2026-12-29). 쓰지도 않을 값을 기다리느라 거르기를 누를 때마다 왕복 한 번(로컬 0.2초)이
+  // 목록 조회 앞에 줄을 섰다 — 로그인하지 않은 사람도 장르 이름표 조회를 기다렸다
+  const preset = hasExplicitListFilter(raw) ? null : await getMyListPreset().catch(() => null);
   const query: GamesQuery = raw;
-  const filter: GameListFilter = preset !== null && !hasExplicitListFilter(raw) ? { ...raw, prefer: preset.prefer } : raw;
+  const filter: GameListFilter = preset !== null ? { ...raw, prefer: preset.prefer } : raw;
   const personal: PersonalFilter | null = null;
 
   return (
@@ -184,9 +202,10 @@ export default async function GamesPage({ searchParams }: Props) {
       <FilterStateProvider filter={query}>
         {/* 막대에는 키를 주지 않는다 — 다시 세우면 고른 값이 뼈대로 한 번 사라졌다 돌아온다 */}
         <Suspense fallback={<FilterBarHold />}>
-          <FilterBar filter={query} personal={personal} />
+          <FilterBar filter={query} listFilter={filter} personal={personal} />
         </Suspense>
-        <ActiveFilters filter={query} variant="strip" shownElsewhere />
+        {/* 막대 아래 "걸린 조건" 줄은 걷었다(2026-12-29 사용자 "이건 왜 나옴", "이것도 안 나오게"). 막대에 제 칸이 없는 조건(할인율, 가격 상한, 구독 등)은
+            막대 안에 켜진 체크로 선다(game-filters/bar 의 extra) — 걸린 것이 보이고, 눌러서 풀 수 있어야 한다 */}
 
         <PendingResults className="flex min-w-0 flex-col gap-6" skeleton={<GamesResultsSkeleton />}>
           {/* 결과 자리에 따로 기다림 경계(Suspense)를 두지 않는다(2026-12-15 사용자 "로딩이 2번씩 나오는 것도 체크").

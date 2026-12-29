@@ -79,6 +79,19 @@ const FIELD_SIZE = {
 export type SelectSize = keyof typeof FIELD_SIZE;
 
 /**
+ * 칸의 겉모습(2026-12-29 목록 막대 시안 J).
+ * field: 테두리 칸(기본). card: 테두리 없이 흰 면과 헤어라인 — 판 없이 바탕 위에 바로 서는 고르는 칸(장르, 플랫폼).
+ * text: 면도 없는 글자 — 결과 수 옆 정렬처럼 줄 끝에 조용히 서는 자리.
+ * card, text 는 열렸을 때도 파랑을 쓰지 않는다(사용자 "색상만 빼면 좋겠다") — 먹색 테두리, 먹색 글자로 말한다
+ */
+export type SelectLook = "field" | "card" | "text";
+const LOOK: Record<SelectLook, { idle: string; open: string }> = {
+  field: { idle: "border-line-strong bg-surface text-ink-2 hover:border-acc hover:text-ink", open: "border-acc bg-surface text-ink shadow-[0_0_0_3px_var(--acc-glow)]" },
+  card: { idle: "border-transparent bg-surface text-ink-2 shadow-hair hover:text-ink", open: "border-ink bg-surface text-ink" },
+  text: { idle: "border-transparent text-ink hover:bg-surface-2", open: "border-transparent bg-surface-2 text-ink" },
+};
+
+/**
  * 겉모습과 키보드 동작. 고른 **뒤에** 무엇을 하는지(주소 이동 / 값 저장)만 밖에서 정한다.
  */
 export function SelectCore({
@@ -90,7 +103,16 @@ export function SelectCore({
   className,
   size = "sm",
   disabled = false,
+  look = "field",
+  picked = false,
+  display,
 }: {
+  /** 칸의 겉모습(SelectLook) */
+  look?: SelectLook;
+  /** 기본값이 아닌 값을 골랐다 — 칸 글자를 굵은 먹색으로 세운다. 색 없이 "걸려 있다" 를 말하는 자리(look card)용 */
+  picked?: boolean;
+  /** 칸에 보일 글자를 고른 항목 이름 대신 이것으로. 안 고른 칸이 "전체 장르" 대신 "장르" 로 서는 자리. 펼친 목록의 이름은 그대로다 */
+  display?: string;
   label: string;
   /** 칸 위 라벨을 이미 밖에서 그린 자리(폼의 Field)는 감춘다. 지우지는 않는다 — 낭독기가 읽을 이름이다 */
   hideLabel?: boolean;
@@ -292,19 +314,20 @@ export function SelectCore({
         }}
         onKeyDown={onKeyDown}
         className={cn(
-          "press flex w-full items-center gap-2 border bg-surface text-left transition-[border-color,color,box-shadow] duration-base",
+          "press flex w-full items-center gap-2 border text-left transition-[border-color,color,box-shadow,background-color] duration-base",
           box.shape,
           box.field,
-          open ? "border-acc text-ink shadow-[0_0_0_3px_var(--acc-glow)]" : "border-line-strong text-ink-2 hover:border-acc hover:text-ink",
+          open ? LOOK[look].open : LOOK[look].idle,
+          picked && "text-ink",
           disabled && "cursor-not-allowed opacity-50 hover:border-line-strong hover:text-ink-2",
         )}
       >
         {/* 고른 값이 칸보다 길어 잘리면 올렸을 때 전체를 말풍선으로(ui/tooltip 의 Clamp, 2026-10-30 사용자 "폼 필드들도 툴팁") */}
-        <span id={`${id}-value`} className="flex min-w-0 flex-1 font-medium">
-          <Clamp className="min-w-0">{options[selectedIdx]?.label ?? ""}</Clamp>
+        <span id={`${id}-value`} className={cn("flex min-w-0 flex-1", picked ? "font-bold" : look === "text" ? "font-semibold" : "font-medium")}>
+          <Clamp className="min-w-0">{display ?? options[selectedIdx]?.label ?? ""}</Clamp>
         </span>
         {/* 화살표 글자 대신 그림 — 문구에 ↓ 를 쓰지 않는다는 규약을 지키면서 펼침을 표시한다 */}
-        <svg aria-hidden viewBox="0 0 10 6" className={cn("w-2.5 shrink-0 transition-transform duration-base", open && "rotate-180 text-acc")}>
+        <svg aria-hidden viewBox="0 0 10 6" className={cn("w-2.5 shrink-0 transition-transform duration-base", open && "rotate-180", open && look === "field" && "text-acc", look !== "field" && !picked && "text-dim")}>
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
