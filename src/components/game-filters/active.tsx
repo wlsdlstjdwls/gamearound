@@ -77,8 +77,7 @@ export function activeFilters(filter: GamesQuery): ActiveFilter[] {
   for (const g of genreNames) {
     list.push({ key: `genre:${g}`, label: g, href: href({ genre: joinGenreValues(genreNames.filter((x) => x !== g)) }) });
   }
-  // "할인 중" 은 칩으로 세우지 않는다(2026-10-26). 주소의 onSale 은 이 화면이 할인 게임 목록(S-04)이라는 정체라
-  // 거르는 조건이 아니다 — 칩으로 세우면 그걸 지운 순간 할인 조건이 풀려 전체 게임(S-02)이 됐다. 제목이 이미 "할인 게임" 이라고 말한다
+  // "할인 중" 은 여기 세우지 않는다 — 막대에 제 체크가 있다(game-filters/bar, 2026-12-30 "할인 게임" 메뉴를 걷고 조건으로 옮겼다)
   if (filter.minDiscount !== undefined) {
     list.push({ key: "minDiscount", label: `${filter.minDiscount}% 이상 할인`, href: href({ minDiscount: undefined }) });
   }

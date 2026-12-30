@@ -149,10 +149,11 @@ export function GameFilterBar({
 
   // 초기화: 이 화면의 정체(할인 게임이면 할인 중)만 남기고 검색어, 장르, 플랫폼, 정렬, 조건을 푼다.
   // all=1 을 싣는 이유: 빈 주소에 닿으면 취향이 다시 걸린다(games-query 의 all 주석)
-  const resetHref = gamesHref({ onSale: filter.onSale, all: true });
+  // 초기화는 "할인 중" 도 푼다 — 메뉴였을 때는 화면의 정체라 지켰지만(2026-10-26) 이제 조건 하나다(2026-12-30)
+  const resetHref = gamesHref({ all: true });
   // 초기화가 풀 것이 있나 — 좁은 화면은 있을 때만 단추를 세운다(constants 의 FILTER_RESET_CLASS). 화면의 정체(onSale)와 쪽 번호는 셈에서 뺀다
   const anyActive = Boolean(
-    filter.q || filter.genre || filter.platform || filter.event || filter.minDiscount || filter.maxPrice || filter.company ||
+    filter.onSale || filter.q || filter.genre || filter.platform || filter.event || filter.minDiscount || filter.maxPrice || filter.company ||
       filter.subscription || filter.hideFree || filter.korean || filter.rig || (filter.sort && filter.sort !== defaultSortFor(filter)),
   );
 
@@ -208,6 +209,12 @@ export function GameFilterBar({
           {/* 한국어 지원은 좁은 화면에서 숨긴다(2026-11-20 사용자 "필터가 너무 많아 불편, 한국어 지원 필터는 숨길까"). 숨긴다 ≠ 지운다 —
               korean=1 주소는 계속 읽고, 걸려 있으면 걸린 조건 줄에서 풀린다. 되살리려면 감싼 span 을 걷는다.
               칩에 hidden 을 직접 주지 않는 이유: cn 은 겹친 display 를 지우지 않아 inline-flex 와 CSS 순서 싸움이 된다 */}
+          {/* 할인 중: "할인 게임" 메뉴를 걷고 여기로 옮겼다(2026-12-30 사용자 "할인 게임 메뉴는 없애고 전체 게임에 편입하자").
+              메뉴가 하던 일이라 좁은 화면에서도 선다. 켜면 정렬 기본값이 할인율순으로 바뀐다(games-query 의 defaultSortFor) */}
+          <ChipNavLink {...nav(href({ onSale: !filter.onSale, sort: undefined }))} plain active={Boolean(filter.onSale)} toggle className="order-5 shrink-0 sm:order-none">
+            {M.onSale}
+            <span className="sr-only">{filter.onSale ? M.toggleOn : M.toggleOff}</span>
+          </ChipNavLink>
           <span className="hidden sm:contents">
             <ChipNavLink {...nav(href({ korean: !filter.korean }))} plain active={Boolean(filter.korean)} toggle className="shrink-0">
               {M.korean}

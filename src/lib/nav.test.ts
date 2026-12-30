@@ -4,9 +4,9 @@ import { isInPlaceNav, isSubScreen, NAV_SECTIONS, resolveNav, trailKind } from "
 const q = (s = "") => new URLSearchParams(s);
 
 describe("resolveNav", () => {
-  it("목록은 전체 게임, sale=1 이면 할인 게임", () => {
+  it("목록은 전체 게임, sale=1 이어도 전체 게임(할인 게임 칸은 걷었다)", () => {
     expect(resolveNav("/games", q()).sub?.label).toBe("전체 게임");
-    expect(resolveNav("/games", q("sale=1&sort=price")).sub?.label).toBe("할인 게임");
+    expect(resolveNav("/games", q("sale=1&sort=price")).sub?.label).toBe("전체 게임");
   });
 
   it("게임 상세는 메뉴만 켜고 칸은 켜지 않는다", () => {

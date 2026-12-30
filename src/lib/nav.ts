@@ -6,7 +6,6 @@
 //
 // 이름, 순서는 기획서 표를 그대로 따르되 가운뎃점만 쉼표로 바꿨다. "질문/피드백" 은 사용자 지정(2026-10-28).
 // 아직 화면이 없는 칸(게시판, 라운지, 명예의 전당, 슈퍼루키)도 메뉴에는 선다 — 누르면 "준비 중" 화면이다.
-import { gamesHref } from "@/lib/games-query";
 import { INDIE_FROM, INDIE_FROM_PARAM } from "@/lib/indie/query";
 import { ROUTES } from "@/lib/routes";
 
@@ -68,9 +67,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: "게임 탐색",
     href: ROUTES.game,
     subs: [
+      // "할인 게임" 칸은 걷었다(2026-12-30 사용자 "할인 게임 메뉴는 없애고 전체 게임에 편입하자") — 전체 게임 막대의 "할인 중" 체크가 그 일을 한다.
+      // sale=1 주소는 그대로 읽히고 전체 게임 칸이 켜진다
       { label: "전체 게임", href: ROUTES.game },
       { label: "출시 예정", href: ROUTES.upcoming },
-      { label: "할인 게임", href: gamesHref({}, { onSale: true, sort: "discount" }), query: { sale: "1" } },
     ],
     also: [ROUTES.search, ROUTES.sales, ROUTES.news, "/companies"],
   },
