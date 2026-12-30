@@ -15,7 +15,7 @@ import { visiblePlatformsOnly } from "@/server/db/visibility";
 import { DTO_CACHE_VERSION, LIST_REVALIDATE_SECONDS } from "@/lib/cache";
 import { POPULARITY_RANK_MAX_AGE_DAYS } from "@/lib/games/popularity";
 import { hasUpcomingFilter, type UpcomingFilter } from "@/lib/games/upcoming";
-import { parsePlatformValues } from "@/lib/games-query";
+import { parseGenreValues, parsePlatformValues } from "@/lib/games-query";
 import { isGenreTag } from "@/lib/genres";
 import { expandPlatformValues } from "@/lib/platform";
 import type { GameSummary } from "./dto";
@@ -117,9 +117,11 @@ function earliestCte(filter: UpcomingFilter = {}) {
 function filterConds(filter: UpcomingFilter, picked: ReturnType<typeof expandPlatformValues>) {
   const conds = [];
   if (picked.length > 0) conds.push(hasVisiblePlatform(picked));
-  if (filter.genre) {
+  // 장르는 쉼표로 여러 개 온다(게임 목록과 같은 막대, 2026-12-30). 하나라도 해당하면 든다 — services/games/list 와 같은 뜻
+  const genreNames = parseGenreValues(filter.genre);
+  if (genreNames.length > 0) {
     conds.push(sql`exists (select 1 from ${gameGenres} inner join ${genres} on ${genres.id} = ${gameGenres.genreId}
-      where ${gameGenres.gameId} = ${games.id} and ${genres.name} = ${filter.genre})`);
+      where ${gameGenres.gameId} = ${games.id} and ${inArray(genres.name, genreNames)})`);
   }
   if (filter.q) conds.push(titleMatches(titleMatch(filter.q)));
   return conds.length > 0 ? sql`and ${sql.join(conds, sql` and `)}` : sql``;

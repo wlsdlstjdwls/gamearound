@@ -6,11 +6,12 @@
 import { Fragment } from "react";
 import { formatPrice } from "@/lib/currency";
 import Link from "next/link";
-import { formatDate, PLATFORM_LABEL } from "@/lib/format";
-import { GAME_MESSAGES, SAVING_MESSAGES } from "@/lib/games/messages";
+import { formatDate, kstDateKey, PLATFORM_LABEL } from "@/lib/format";
+import { GAME_MESSAGES, PREORDER_LABEL, SAVING_MESSAGES } from "@/lib/games/messages";
 import { isPreorder } from "@/lib/games/preorder";
 import { PreorderMark } from "@/components/ui/preorder-mark";
 import { ReleaseTodayMark } from "@/components/ui/release-today-mark";
+import { ReleaseLeft } from "@/components/ui/release-left";
 import { CARD_TEXT_MARK } from "@/components/ui/text-mark";
 import type { StoreSaving } from "@/lib/games/saving";
 import { parseGenreValues, parsePlatformValues } from "@/lib/games-query";
@@ -167,6 +168,7 @@ export function GameCard({
   variant = "discount",
   highlight,
   releaseText,
+  releaseDay,
   subtitle,
 }: {
   game: GameSummary;
@@ -178,6 +180,11 @@ export function GameCard({
    * (PlayStation 이 출시일을 주지 않아 게임 단위로 묶는다) best.releaseDate 와 다른 값이다.
    */
   releaseText?: string;
+  /**
+   * 출시일 열쇠("YYYY-MM-DD"). 넘기면 출시 갈래 카드가 남은 날을 큰 글자로 세운다("5일 뒤", 2026-12-30 사용자가 고른 시안 C5 + Q6 + F1).
+   * releaseText 와 같은 날을 가리킨다 — 글자는 옆의 작은 날짜, 이 값은 남은 날 셈에 쓴다
+   */
+  releaseDay?: string;
   /** 제목 아래 회색 한 줄. 출시예정의 추가 콘텐츠 카드가 본편 이름을 적는다 — DLC 제목만으로는 무엇에 붙는지 모를 때가 많다 */
   subtitle?: string;
 }) {
@@ -204,6 +211,8 @@ export function GameCard({
   if (devices.length > 0) tipRows.push([GAME_MESSAGES.tipDevices, devices.join(", ")]);
   if (best?.releaseDate) tipRows.push([GAME_MESSAGES.tipRelease, formatDate(best.releaseDate)]);
   const hasTip = tipRows.length > 0;
+  // 출시 갈래 + 날짜 열쇠: 아래 두 줄을 "남은 날과 값 / 기기" 로 바꿔 세운다(아래 ReleaseRows)
+  const releaseRows = variant === "release" && Boolean(releaseDay);
 
   return (
     // 손을 올려도 커버가 움직이지 않는다. 커서를 따라 밀리던 것(2026-09-22)과 살짝 자라던 것을 걷었다
@@ -282,6 +291,37 @@ export function GameCard({
           {/* 기기 배지 줄과 "~에서 더 싸요" 판정 줄은 걷었다(2026-11-16 사용자 "목록 카드 플랫폼 뱃지 제거, ~가 더 싸요 문구 제거").
               배지 줄: 왼쪽 사전 예약, 역대 최저가 / 오른쪽 남은 할인 기간(출시 갈래는 출시일). 늘 자리를 잡는다 —
               배지가 값 줄에 섞여 값 줄이 두 줄로 접히던 것을 이 줄이 막는다(2026-11-16 사용자 "오와 열이 안 맞는다") */}
+          {releaseRows && releaseDay && (
+            <>
+              {/* 출시 예정 카드의 아래 두 줄(2026-12-30). 전에는 값이 없으면(출시 예정의 넷 중 셋) 배지 줄과 값 줄이 통째로 비었고,
+                  이 화면의 답인 날짜가 가장 작은 회색 글자였다(사용자 "너무 심심해 보임, 가격도 없는 것도 많고").
+                  첫 줄: 남은 날을 큰 글자로, 날짜는 옆에 작게. 값은 그 줄 오른쪽에 작게 선다 — 판매 화면이 아니라 값이 주인공이 아니다.
+                  사전예약은 값 위의 청록 윗말이다 — 먹색 면 딱지와 테두리, 면, 글자 딱지 일곱 가지를 모두 거절한 뒤 고른 모양("색상을 다르게 줘야 되나").
+                  값 묶음이 줄어들 몫을 진다: 할인 값이 길면 줄 그은 정가가 잘리고 날짜는 온전히 남는다.
+                  둘째 줄: 기기. 값과 한 줄에 두면 "PC, PlayStation, Nintendo Switch" 가 잘려서 한 줄을 통째로 준다(사용자 "기종이 잘리는 건 문제") */}
+              <div className="mt-auto flex h-9 min-w-0 items-end gap-2">
+                <span className="flex shrink-0 items-baseline gap-2">
+                  <ReleaseLeft day={releaseDay} serverToday={kstDateKey(new Date())} className="text-[20px] font-extrabold tracking-[-0.03em] text-ink tabular-nums" />
+                  {releaseLabel && <span className="text-[12.5px] text-dim">{releaseLabel}</span>}
+                </span>
+                {best && best.currentPrice !== null && (
+                  <span className="ml-auto flex min-w-0 flex-col items-end leading-none">
+                    {showPreorder && <span className="mb-1 text-[11px] font-bold text-ok">{PREORDER_LABEL}</span>}
+                    <span className="flex max-w-full min-w-0 items-center gap-x-1.5">
+                      {hasDiscount && <DiscountStamp pct={best.discountPct} size="sm" />}
+                      <span className="shrink-0 text-[14px] font-bold tracking-[-0.02em] text-ink">{formatPrice(best.currentPrice, best.currency)}</span>
+                      {hasDiscount && best.listPrice !== null && <span className="min-w-0 truncate text-[12.5px] text-dim-2 line-through">{formatPrice(best.listPrice, best.currency)}</span>}
+                    </span>
+                  </span>
+                )}
+              </div>
+              <span className="flex h-5 min-w-0 items-center text-[12.5px] text-mut">
+                <Clamp text={devices.join(", ")}>{devices.join(", ")}</Clamp>
+              </span>
+            </>
+          )}
+          {!releaseRows && (
+          <>
           <div className="mt-auto flex h-5 min-w-0 items-center gap-1.5 pt-1">
             {/* 값 앞에 선다 — 값을 읽기 전에 "지금 사면 출시 날 받는 값" 이라는 걸 먼저 알아야 한다 */}
             {/* 출시 당일이면 맨 앞(2026-11-19 사용자). 오늘인지는 브라우저가 정한다 — 캐시된 카드라 서버 판정은 자정을 넘겨 남는다(ui/release-today-mark) */}
@@ -313,6 +353,8 @@ export function GameCard({
               </>
             )}
           </div>
+          </>
+          )}
         </div>
       </div>
     </GameCardTip>

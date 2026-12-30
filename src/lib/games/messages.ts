@@ -70,6 +70,15 @@ export const KOREAN_SUPPORT_LABEL = {
  * 말풍선 문구는 배지가 무엇을 근거로 섰는지 말한다 — 우리 판정이 아니라 스토어가 출시 전에 값을 붙였다는 사실이다.
  */
 export const PREORDER_LABEL = "사전예약";
+
+/** 출시까지 남은 날(lib/games/release-left). 출시 예정 카드의 큰 글자다 — 사실만 적는다("곧 나와요" 같은 말을 붙이지 않는다) */
+export const UPCOMING_LEFT_MESSAGES = {
+  today: "오늘 출시",
+  tomorrow: "내일",
+  days: (n: number) => `${n}일 뒤`,
+  weeks: (n: number) => `${n}주 뒤`,
+  months: (n: number) => `약 ${n}개월 뒤`,
+} as const;
 /** 출시 당일 표지(ui/release-today-mark). 날짜 글자만으로는 "오늘" 인지 셈해야 알았다(2026-11-19 사용자) */
 export const RELEASE_TODAY_LABEL = "오늘 출시";
 /** 가격 그래프의 출시일 세로선 이름표(price-chart). 그 앞 구간은 PREORDER_LABEL 로 덮는다 */
@@ -454,8 +463,11 @@ export const UPCOMING_MESSAGES = {
   /** 목록 안 조건(검색, 장르, 플랫폼)에 맞는 게임이 없을 때 */
   emptyFiltered: "조건에 맞는 출시 예정 게임이 없어요. 필터를 바꿔 보세요.",
   /** 달 머리 아래 첫 줄(2026-10-07, 사용자: "그 달에 GTA 같은 인기 유망주가 상단에") */
-  picksTitle: "이달의 기대작",
-  picksNote: "스토어 인기 순위가 높은 게임이에요",
+  /**
+   * 달 이름을 적는다("1월의 기대작"). "이달의 기대작" 이었는데, 이달에 남은 출시작이 없으면 가장 가까운 달로 넘어가
+   * 12월 말에 1월 게임이 "이달" 아래 섰다(2026-12-30 사용자 "지금 12월인데 1월 게 나오네?"). key 는 "2027-01"
+   */
+  picksTitle: (key: string) => `${Number(key.slice(5, 7))}월의 기대작`,
   /** 기대작 아래, 나머지 전부 */
   restTitle: "날짜순 전체",
   /** 달 탭과 따로 서는 DLC 줄(2026-10-12, 사용자: "기다리는 DLC도 좋다") */

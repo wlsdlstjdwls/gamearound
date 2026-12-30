@@ -1,44 +1,35 @@
 "use client";
-// 출시 예정 목록 위 가로 필터 막대(기획서 v2.0 S-03 공통 동작, 목업 출시 예정의 검색 막대와 "요즘 많이 찾는 장르").
-//
-// 목록(/games)의 game-filters/bar 와 생김새를 맞추되 따로 둔 이유: 그 막대는 GamesQuery 와 gamesHref 에 묶여 있고
-// (무료 제외, 한국어, 취향, 세일 칩까지 딸려 있다), 출시 예정은 주소 모양이 다르다(달, 보기 방식, 가까운 날짜부터 정렬).
-// 한 막대에 두 주소 규칙을 실으면 분기가 막대 곳곳에 흩어진다.
-//
-// 누른 순간 먼저 바뀐다(AGENTS 6장): 드롭다운과 칩은 고른 값을 제 상태로 먼저 그리고, 이동은 화면의 NavPendingScope 에 맡겨
-// 결과 자리(PendingRegion)가 흐려진다. 서버가 새 값으로 다시 그리면 그 값을 따른다.
-import { cn } from "@/lib/cn";
+// 출시 예정 화면의 필터 막대. 전체 게임 화면의 막대(game-filters/bar)와 같은 모양, 같은 부품이다
+// (2026-12-30 사용자 "검색창이랑 필터는 전체 게임 화면이랑 동일하게"): 검색 한 줄, 그 아래 장르와 플랫폼(여러 개 고르기), 결과 수, 글자형 정렬.
+// 그 막대를 그대로 쓰지 않는 이유: 조건의 모양이 다르다(GamesQuery 가 아니라 UpcomingFilter, 주소도 /upcoming). 겉모습을 정하는 부품
+// (ui/search-field, MultiSelect, Select look="text")만 같이 쓴다.
+// 좁은 화면에서 목록 안 검색칸을 걷는 것, 고른 값을 먼저 그리는 것도 그 막대와 같은 판단이다.
 import { useEffect, useRef, useState } from "react";
 import { SearchIcon } from "@/components/ui/icons";
-import { NavChip, useNavPendingGo } from "@/components/ui/nav-pending";
-import { Select, type SelectOption } from "@/components/ui/select";
-import {
-  FILTER_CHIP_ROW_CLASS,
-  FILTER_PANEL_CLASS,
-  FILTER_RESET_CLASS,
-  FILTER_RESET_IDLE,
-  FILTER_SELECT_CLASS,
-  LIST_PLATFORM_CHOICES,
-  LIST_SEARCH_DEBOUNCE_MS,
-} from "@/components/game-filters/constants";
-import { joinPlatformValues, parsePlatformValues } from "@/lib/games-query";
+import { useNavPendingGo } from "@/components/ui/nav-pending";
+import { SEARCH_FIELD_CLASS, SEARCH_ICON_SIZE, SEARCH_INPUT_CLASS } from "@/components/ui/search-field";
+import { MultiSelect, Select, type MultiSelectOption, type SelectOption } from "@/components/ui/select";
+import { FILTER_RESET_CLASS, LIST_PLATFORM_CHOICES, LIST_SEARCH_DEBOUNCE_MS } from "@/components/game-filters/constants";
+import { joinGenreValues, joinPlatformValues, parseGenreValues, parsePlatformValues, toggleValue } from "@/lib/games-query";
 import { GAMES_FILTER_MESSAGES as M } from "@/lib/games/messages";
-import { hasUpcomingFilter, upcomingHref, UPCOMING_SORT_LABEL, UPCOMING_SORTS, type UpcomingFilter, type UpcomingPlace } from "@/lib/games/upcoming";
+import { hasUpcomingFilter, upcomingHref, UPCOMING_SORT_LABEL, UPCOMING_SORTS, type UpcomingFilter } from "@/lib/games/upcoming";
 import { PLATFORM_VALUE_ORDER } from "@/lib/platform";
 
-const ALL = "__all__";
+/** 고르는 칸(장르, 플랫폼)의 폭 — 게임 목록 막대의 PICK_CLASS 와 같은 값 */
+const PICK_CLASS = "min-w-0 max-w-[38%] sm:max-w-[260px]";
+/** 주소에서 다시 읽는 조건 칸들 */
+const KEYS = ["q", "genre", "platform", "sort"] as const;
 
 export function UpcomingFilterBar({
   filter: serverFilter,
-  place,
   genres,
-  topGenres,
+  count = null,
 }: {
   filter: UpcomingFilter;
-  /** 조건을 바꿔도 지키는 자리(보기 방식, 달). 쪽은 첫 쪽으로 돌아간다 — 조건이 바뀌면 옛 쪽 번호는 뜻이 없다 */
-  place: UpcomingPlace;
+  /** 장르 선택지(게임 많은 순) */
   genres: string[];
-  topGenres: string[];
+  /** 결과 수 */
+  count?: React.ReactNode;
 }) {
   const scopeGo = useNavPendingGo();
   // 고른 값을 먼저 그린다. 서버가 다른 값을 주면(뒤로 가기, 초기화) 그쪽을 따른다 — effect 가 아니라 렌더에서 맞춘다
@@ -48,23 +39,30 @@ export function UpcomingFilterBar({
     setSynced(serverFilter);
     setFilter(serverFilter);
   }
-  const keep: UpcomingPlace = { all: place.all, month: place.month };
-  const href = (patch: Partial<UpcomingFilter>) => upcomingHref(keep, { ...filter, ...patch });
+  // 조건이 바뀌면 첫 쪽으로 돌아간다 — 옛 쪽 번호는 뜻이 없다
+  const href = (patch: Partial<UpcomingFilter>) => upcomingHref({}, { ...filter, ...patch });
   const go = (patch: Partial<UpcomingFilter>) => {
     const next = { ...filter, ...patch };
     setFilter(next);
-    const h = upcomingHref(keep, next);
+    const h = upcomingHref({}, next);
     if (scopeGo) scopeGo(h);
     else window.location.assign(h);
   };
+  /** 셀렉트가 넘기는 주소에서 조건을 다시 읽어 간다 — 줄마다 주소를 쥔 부품이라 주소가 곧 고른 값이다 */
+  const goHref = (h: string) => {
+    const sp = new URL(h, window.location.origin).searchParams;
+    const next: Partial<UpcomingFilter> = {};
+    for (const k of KEYS) (next as Record<string, string | undefined>)[k] = sp.get(k) ?? undefined;
+    go(next);
+  };
 
-  // 목록 안 검색 — 칠 때마다 가지 않고 잠깐 멈추면 간다(game-filters/bar 와 같은 이유). 한글 조합 중에는 가지 않는다
   const [text, setText] = useState(filter.q ?? "");
   const [syncedQ, setSyncedQ] = useState(serverFilter.q ?? "");
   if ((serverFilter.q ?? "") !== syncedQ) {
     setSyncedQ(serverFilter.q ?? "");
     setText(serverFilter.q ?? "");
   }
+  // 한글 조합 중에는 보내지 않는다 — 자모가 붙는 동안 주소가 바뀌면 조합이 끊긴다
   const composing = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const submit = (v: string) => {
@@ -83,63 +81,60 @@ export function UpcomingFilterBar({
     timer.current = setTimeout(() => submit(v), LIST_SEARCH_DEBOUNCE_MS);
   };
 
-  // 드롭다운은 값만 넘긴다 — 이동은 go 가 맡아 막대가 먼저 바뀐다
-  const pick = (key: keyof UpcomingFilter) => (h: string) => {
-    const v = new URL(h, window.location.origin).searchParams.get(key) ?? undefined;
-    go({ [key]: v });
-  };
+  const genreNow = parseGenreValues(filter.genre);
+  const genreOptions: MultiSelectOption[] = [...new Set([...genres, ...genreNow])].map((g) => ({
+    value: g,
+    label: g,
+    checked: genreNow.includes(g),
+    href: href({ genre: joinGenreValues(toggleValue(genreNow, g)) }),
+  }));
 
-  const genreOptions: SelectOption[] = [
-    { value: ALL, label: M.allGenres, href: href({ genre: undefined }) },
-    ...genres.map((g) => ({ value: g, label: g, href: href({ genre: g }) })),
-  ];
-  const platformNow = joinPlatformValues(parsePlatformValues(filter.platform), PLATFORM_VALUE_ORDER) ?? "";
-  const platformOptions: SelectOption[] = [
-    { value: ALL, label: M.allPlatforms, href: href({ platform: undefined }) },
-    ...LIST_PLATFORM_CHOICES.map((c) => {
-      const value = joinPlatformValues([...c.values], PLATFORM_VALUE_ORDER) ?? "";
-      return { value, label: c.label, href: href({ platform: value }) };
-    }),
-  ];
+  const platformPicked = parsePlatformValues(filter.platform);
+  const withPlatform = (values: readonly string[], on: boolean) =>
+    joinPlatformValues(on ? platformPicked.filter((v) => !values.includes(v)) : [...platformPicked, ...values], PLATFORM_VALUE_ORDER);
+  const platformOptions: MultiSelectOption[] = LIST_PLATFORM_CHOICES.map((c) => {
+    const on = c.values.every((v) => platformPicked.includes(v));
+    return { value: c.values.join(","), label: c.label, checked: on, href: href({ platform: withPlatform(c.values, on) }) };
+  });
+  const platformLabels = platformOptions.filter((o) => o.checked).map((o) => o.label);
+  // 칸 글자: 안 고름은 칸 이름, 고르면 고른 이름을 쉼표로 다 적는다(게임 목록 막대와 같다)
+  const summary = (labels: string[], empty: string) => (labels.length === 0 ? empty : labels.join(", "));
+
   const sortNow = filter.sort ?? UPCOMING_SORTS[0];
   const sortOptions: SelectOption[] = UPCOMING_SORTS.map((s) => ({ value: s, label: UPCOMING_SORT_LABEL[s], href: href({ sort: s }) }));
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* 막대 모양은 전체 게임과 같다(game-filters/constants 의 FILTER_*). 좁은 화면에서 목록 안 검색칸을 걷는 것도 같은 판단이다(2026-11-20) —
-          그 폭에는 머리띠 검색칸이 서 있고, 칸 둘이 위아래로 붙어 같은 일로 읽혔다. 걸린 검색어는 초기화로 풀린다 */}
-      <div role="search" className={FILTER_PANEL_CLASS}>
-        <label className="hidden h-9 min-w-0 flex-[1_1_100%] items-center sm:flex gap-2 rounded-[var(--radius-sm)] bg-bg px-2.5 focus-within:shadow-[0_0_0_1px_var(--acc),0_0_0_4px_var(--acc-glow)] lg:flex-[1_1_260px]">
-          <SearchIcon size={16} className="shrink-0 text-dim" />
-          <span className="sr-only">{M.listSearchLabel}</span>
-          <input
-            type="search"
-            value={text}
-            placeholder={M.listSearchPlaceholder}
-            autoComplete="off"
-            onChange={(e) => onType(e.target.value)}
-            onCompositionStart={() => {
-              composing.current = true;
-            }}
-            onCompositionEnd={(e) => {
-              composing.current = false;
-              onType(e.currentTarget.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !composing.current) submit(text);
-            }}
-            className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-dim"
-          />
-        </label>
-        <Select hideLabel label={M.genreLabel} value={filter.genre ?? ALL} options={genreOptions} scroll={false} onNavigate={pick("genre")} size="bar" className={`${FILTER_SELECT_CLASS} lg:w-[180px]`} />
-        <Select hideLabel label={M.platformLabel} value={platformNow || ALL} options={platformOptions} scroll={false} onNavigate={pick("platform")} size="bar" className={`${FILTER_SELECT_CLASS} lg:w-[180px]`} />
-        {/* 정렬은 좁은 화면에서 숨긴다(2026-11-20 사용자 "선택할 게 많고 복잡해") — 출시일순이 기본이고 그 폭의 필터는 장르, 플랫폼 둘이다.
-            주소에 정렬이 걸려 있으면 그대로 세워 걸린 조건으로 보이게 둔다(초기화도 그때 선다) */}
-        <Select hideLabel label={M.sortLabel} value={sortNow} options={sortOptions} scroll={false} onNavigate={pick("sort")} size="bar" className={cn(FILTER_SELECT_CLASS, "lg:w-[150px]", !filter.sort && "max-sm:hidden")} />
-        <span className={hasUpcomingFilter(filter) ? "contents" : FILTER_RESET_IDLE} aria-hidden={hasUpcomingFilter(filter) ? undefined : true}>
+    <div role="search" className="flex flex-col gap-3">
+      <label className={`${SEARCH_FIELD_CLASS} max-sm:hidden`}>
+        <SearchIcon size={SEARCH_ICON_SIZE} className="shrink-0 text-dim" />
+        <span className="sr-only">{M.listSearchLabel}</span>
+        <input
+          type="search"
+          value={text}
+          placeholder={M.listSearchPlaceholder}
+          autoComplete="off"
+          onChange={(e) => onType(e.target.value)}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
+          onCompositionEnd={(e) => {
+            composing.current = false;
+            onType(e.currentTarget.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !composing.current) submit(text);
+          }}
+          className={`h-full ${SEARCH_INPUT_CLASS}`}
+        />
+      </label>
+
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <MultiSelect label={M.genreLabel} display={summary(genreNow, M.genreLabel)} picked={genreNow.length > 0} options={genreOptions} clear={{ label: M.allGenres, href: href({ genre: undefined }) }} onNavigate={goHref} className={PICK_CLASS} />
+        <MultiSelect label={M.platformLabel} display={summary(platformLabels, M.platformLabel)} picked={platformLabels.length > 0} options={platformOptions} clear={{ label: M.allPlatforms, href: href({ platform: undefined }) }} onNavigate={goHref} className={PICK_CLASS} />
+        {/* 초기화는 풀 것이 있을 때만 선다 — 오른쪽 묶음이 ml-auto 라 서도 아무것도 밀리지 않는다 */}
+        {hasUpcomingFilter(filter) && (
           <button
             type="button"
-            tabIndex={hasUpcomingFilter(filter) ? undefined : -1}
             onClick={() => {
               setText("");
               go({ q: undefined, genre: undefined, platform: undefined, sort: undefined });
@@ -148,20 +143,12 @@ export function UpcomingFilterBar({
           >
             {M.reset}
           </button>
+        )}
+        <span className="ml-auto flex items-center gap-3">
+          <span className="flex h-9 items-center">{count}</span>
+          <Select hideLabel label={M.sortLabel} value={sortNow} options={sortOptions} scroll={false} onNavigate={goHref} size="bar" look="text" className="shrink-0" />
         </span>
       </div>
-
-      {/* 좁은 화면에서는 숨긴다(2026-11-20 사용자 "모바일에서는 요즘 많이 찾는 장르는 숨기자"). 장르 드롭다운이 같은 일을 한다 */}
-      {topGenres.length > 0 && (
-        <div className={cn(FILTER_CHIP_ROW_CLASS, "max-sm:hidden")}>
-          <span className="mr-1 whitespace-nowrap text-[13px] text-dim">{M.topGenres}</span>
-          {topGenres.map((g) => (
-            <NavChip key={g} group="upcoming-genre" href={href({ genre: filter.genre === g ? undefined : g })} active={filter.genre === g} outline compact>
-              {g}
-            </NavChip>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
