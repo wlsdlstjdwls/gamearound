@@ -49,6 +49,9 @@ export const ROBOTS_DISALLOW: readonly string[] = [
   `${ROUTES.lounge}/write`,
   `${ROUTES.lounge}/mine`,
   `${ROUTES.lounge}/comments`,
+  // 이미지 변환 주소(2026-12-30). 수집 봇이 srcset 의 폭을 다 받아 가면 그림 한 장이 변환 열 건이 된다(무료 한도 월 5,000건).
+  // 화면에 실린 그림 원본은 스토어 서버에 있어 막아도 그림 색인에서 빠지는 것은 우리가 올린 그림뿐이다
+  "/_next/image",
   // 검색 결과는 사람마다 다른 낱말이 만든 얇은 화면이다 — 색인되면 검색 결과 안의 검색 결과가 된다
   ROUTES.search,
   // 거르기, 정렬, 쪽 번호가 붙은 목록(2026-11-02). 조합이 장르 × 기기 × 정렬 × 쪽으로 불어나고, 조합마다 캐시가 따로라

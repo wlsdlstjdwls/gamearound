@@ -26,6 +26,8 @@ import { ImageFallback } from "@/components/ui/image-fallback";
 import { Clamp } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { isOptimizableImage } from "@/lib/image-hosts";
+import { isSteamImage, steamCover2x } from "@/lib/cover-src";
+import { SteamCoverImage } from "@/components/ui/steam-cover-image";
 import { EARLY_ACCESS_TAG, genreTagLabel } from "@/lib/genres";
 import { WishHeart } from "@/components/wish-heart";
 import { GameCardTip, type GameCardTipRow } from "@/components/game-card-tip";
@@ -49,6 +51,8 @@ export function CoverImage({
   const fallback = <ImageFallback label={`${alt} (이미지 없음)`} />;
   if (!src) return fallback;
   // alt 을 spread 에 섞지 않는다 — jsx-a11y 가 정적으로 못 읽어 경고를 낸다
+  // 스팀 그림은 변환을 거치지 않고 스팀 서버에서 바로 받는다(lib/cover-src 머리 주석). 나머지 스토어는 전과 같다
+  const steam = isSteamImage(src);
   const props = { src, fill: true as const, sizes, unoptimized: !isOptimizableImage(src), className: "object-cover" };
   // 그림이 오는 동안에도 빈 회색 면 대신 로고가 밑에 깔린다 — 그림은 그 위로 페이드인한다(2026-11-11 사용자, 출시 예정 목록의 회색 상자).
   // 밑판은 장식이라 낭독기에서 숨긴다(이름은 그림의 alt 가 말한다)
@@ -57,7 +61,11 @@ export function CoverImage({
       <span aria-hidden className="absolute inset-0">
         <ImageFallback label="" />
       </span>
-      <FadeImage {...props} alt={alt} priority={priority} fallback={fallback} />
+      {steam ? (
+        <SteamCoverImage src={src} src2x={steamCover2x(src)} alt={alt} sizes={sizes} priority={priority} fallback={fallback} />
+      ) : (
+        <FadeImage {...props} alt={alt} priority={priority} fallback={fallback} />
+      )}
     </>
   );
 }

@@ -4,6 +4,7 @@
 // 연한 회색 판으로 묶어도 "눈에 안 띈다" 였다. 판이나 색을 더하는 대신 크기와 배치를 달리해 영역을 가른다.
 // 서버 컴포넌트다. 남은 날만 브라우저가 센다(ui/release-left).
 import Link from "next/link";
+import { largeCoverSrc } from "@/lib/cover-src";
 import { CoverImage, DiscountStamp } from "@/components/game-card";
 import { SectionHead } from "@/components/ui/page";
 import { ReleaseLeft } from "@/components/ui/release-left";
@@ -75,7 +76,8 @@ function BigPick({ entry, today }: { entry: UpcomingEntry; today: string }) {
     <div className={`${PANEL} flex h-full flex-col`}>
       <span className="relative block aspect-[460/215] w-full overflow-hidden bg-surface-3">
         <span className="absolute inset-0 block">
-          <CoverImage src={g.coverUrl} alt={`${titleOf(g)} 커버`} sizes="(max-width: 1024px) 100vw, 50vw" />
+          {/* 폭이 600px 을 넘는 자리라 PlayStation 그림은 큰 판을 받는다(스팀은 srcset 이 두 배 판을 고른다) */}
+          <CoverImage src={largeCoverSrc(g.coverUrl)} alt={`${titleOf(g)} 커버`} sizes="(max-width: 1024px) 100vw, 50vw" />
         </span>
       </span>
       <div className="flex min-w-0 flex-1 items-center p-4">

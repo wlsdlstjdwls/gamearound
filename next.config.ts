@@ -3,9 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "cdn.akamai.steamstatic.com" },
-      { protocol: "https", hostname: "shared.akamai.steamstatic.com" },
-      { protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" },
+      // 스팀 호스트는 뺐다(2026-12-30) — 스팀 그림은 변환 없이 바로 받는다(lib/cover-src, lib/image-hosts 와 같은 목록).
+      // 빼 두면 봇이 옛 변환 주소를 다시 불러도 변환이 일어나지 않는다
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
     ],
   },
