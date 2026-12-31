@@ -11,14 +11,19 @@
 import Image, { type ImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { isOptimizableImage } from "@/lib/image-hosts";
 
 type Props = ImageProps & {
   /** 불러오기에 실패했을 때 이미지 대신 놓을 것. 없으면 alt 만 남는다(예전 동작) */
   fallback?: React.ReactNode;
 };
 
-export function FadeImage({ className, onLoad, onError, fallback, priority, ...rest }: Props) {
+export function FadeImage({ className, onLoad, onError, fallback, priority, unoptimized, ...rest }: Props) {
   const ref = useRef<HTMLImageElement>(null);
+  // 등록 안 된 호스트의 그림은 여기서 원본으로 돌린다. 부르는 쪽마다 unoptimized 를 챙기게 두면 한 곳만 빠져도
+  // next/image 가 던지는 오류가 화면을 통째로 무너뜨린다(2026-12-30 스팀 호스트를 뺀 뒤 명예의 전당 지난달, 역대 선정작이 오류 화면이 됐다).
+  // 우리 서버의 그림(/로 시작)과 가져온 정적 그림(객체)은 그대로 변환을 탄다
+  const raw = unoptimized ?? (typeof rest.src === "string" && /^https?:/.test(rest.src) && !isOptimizableImage(rest.src));
   const [pending, setPending] = useState(false);
   // 실패 여부를 boolean 이 아니라 "실패한 주소" 로 들고 있는다.
   // 목록이 다시 그려지며 같은 자리에 다른 주소가 들어올 때, 옛 실패가 새 이미지를 가리면 안 된다.
@@ -36,6 +41,7 @@ export function FadeImage({ className, onLoad, onError, fallback, priority, ...r
     <Image
       ref={ref}
       priority={priority}
+      unoptimized={raw}
       // priority 이미지(상세 헤더)는 페이드하지 않는다 — 감싼 영역이 이미 페이드하는데 안쪽 이미지가
       // 한 박자 늦게 또 뜨면 같은 자리가 두 번 켜져 깜빡인다. LCP 를 opacity:0 으로 숨기는 비용도 없앤다.
       className={cn("img-fade", className)}
