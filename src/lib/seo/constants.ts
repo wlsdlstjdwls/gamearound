@@ -17,7 +17,6 @@ export const SITEMAP_STATIC_PATHS: readonly string[] = [
   ROUTES.company,
   ROUTES.indie,
   ROUTES.hallOfFame,
-  ROUTES.rookies,
   ROUTES.playtests,
   ROUTES.board,
   ROUTES.lounge,

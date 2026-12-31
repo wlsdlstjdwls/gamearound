@@ -77,17 +77,17 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "indie",
     label: "인디 게임",
-    // 메뉴를 누르면 허브가 먼저 열린다(2026-11-30 라운지 고도화 기획안 v0.3 화면 6). 전에는 명예의 전당이 첫 칸이라
-    // 단계가 섞여 보였다 — 허브가 네 단계를 한 화면에 요약하고, 칸 순서는 높은 단계부터다
-    href: ROUTES.indieHub,
+    // 네 칸(인디게임 허브, 명예의 전당, 슈퍼루키, 모든 인디 게임)을 두 칸으로 줄였다(2026-12-30 사용자 "화면이 4개로 나눠져 있는데 개선").
+    // 허브는 다른 세 화면의 요약이었고 슈퍼루키는 목록에 "등록 30일 안" 조건 하나를 건 결과라, 순위와 신작이 비는 달에는 세 화면이 같은 카드를 보여 줬다.
+    // 이번 달 1위와 새로 나온 게임은 인디 게임 화면 맨 위 한 줄로 옮겼다. 달마다 확정되는 기록인 명예의 전당만 따로 선다
+    href: ROUTES.indie,
     subs: [
-      { label: "인디게임 허브", href: ROUTES.indieHub },
+      // 첫 칸이라 상세(/indie/<slug>)에서는 메뉴만 켜지고 칸은 켜지지 않는다(resolveNav 의 첫 칸 규칙, 게임 상세와 같다).
+      // 슈퍼루키에서 연 상세(?from=rookies, 옛 링크)도 같다
+      // 칸 이름은 "둘러보기" 다(2026-12-31 사용자가 후보에서 고름). "인디 게임" 은 메뉴 이름과 같아 "인디 게임 > 인디 게임" 이 됐고,
+      // "모든 인디 게임" 도 위 이름을 되풀이해 거절됐다. 메뉴 이름을 되풀이하지 않는 짧은 말이다
+      { label: "둘러보기", href: ROUTES.indie },
       { label: "명예의 전당", href: ROUTES.hallOfFame, childQueries: [{ parent: ROUTES.indie, query: { [INDIE_FROM_PARAM]: INDIE_FROM.hallOfFame } }] },
-      { label: "슈퍼루키", href: ROUTES.rookies, childQueries: [{ parent: ROUTES.indie, query: { [INDIE_FROM_PARAM]: INDIE_FROM.rookies } }] },
-      // 공개된 인디 게임 전체(/indie). 라운지에 "내가 만든 게임" 으로 서 있었지만 남의 게임도 들어 있는 목록이라
-      // 인디 게임 메뉴와 겹쳤다 — 한 칸으로 합쳐 여기 둔다(2026-10-28 메뉴 정리, 사용자: "중복되는 것들 통폐합")
-      // 이름은 "모든 인디 게임"(2026-11-16 사용자 "메뉴명 변경 필요"). "전체 인디 게임" 은 "전체 게임" 과 붙어 읽혀 게임 탐색의 하위처럼 보였다
-      { label: "모든 인디 게임", href: ROUTES.indie },
     ],
   },
   // 게임 게시판은 메뉴에서 걷었다(2026-11-16 사용자 "게임 게시판 메뉴 삭제", "홍보 게시판은 삭제"). 화면과 글은 남는다 —
@@ -97,7 +97,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: "개발자 라운지",
     href: ROUTES.lounge,
     subs: [
-      { label: "라운지 홈", href: ROUTES.lounge, aliases: [ROUTES.loungeAll] },
+      // 성장 사다리(/lounge/ladder)도 라운지 홈의 별칭이다(2026-12-29). 띠에서 칸을 걷은 뒤에도 그 화면에 띠가 서서 돌아갈 길이 남는다
+      { label: "라운지 홈", href: ROUTES.lounge, aliases: [ROUTES.loungeAll, ROUTES.loungeLadder] },
       // 개발일지, 질문/피드백을 띠에 다시 세웠다(2026-11-16 사용자 "개발일지, 질문/피드백 메뉴 생성, 게시판 둘러보기 영역은 제거").
       // 10-28 에는 라운지 홈의 게시판 고르기 카드가 같은 길을 내서 띠에서 뺐는데, 그 카드를 걷었으니 띠가 유일한 길이다
       { label: "개발일지", href: ROUTES.loungeDevlogs },
@@ -106,7 +107,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       // 플레이테스트를 되살리고 성장 사다리를 더했다(2026-11-30 라운지 고도화 기획안 v0.3 화면 2, 3, 사용자 "기획서대로").
       // 11-16 에는 메뉴에서 걷었었다. 인원 모집, 개발 팁은 기획안 메뉴에 없어 그대로 숨긴다
       { label: "플레이테스트", href: ROUTES.playtests },
-      { label: "성장 사다리", href: ROUTES.loungeLadder },
+      // 성장 사다리 칸은 띠에서 걷었다(2026-12-29 사용자, 메뉴 정리). 라운지 홈 한 화면에 사다리로 가는 길이 넷이었다 —
+      // 띠 칸, 머리 판 단추, 사다리 구역, "자세히 보기". 구역과 그 링크만 남긴다. 화면은 그대로 있다
       // 등록현황(/indie/mine)과 내 게임 통계(/indie/mine/stats)는 한 칸이다(2026-10-28 메뉴 정리). 둘 다 내 게임을 돌보는 화면이라
       // 띠에 따로 서면 같은 일이 두 칸이었다. 두 화면 사이는 머리의 탭(components/indie/mine-tabs)으로 오간다.
       // 통계, 플레이테스트 관리, 광고 걸기, 요금, 결제는 모두 /indie/mine 아래라 가장 긴 경로 규칙으로 이 칸이 켜진다

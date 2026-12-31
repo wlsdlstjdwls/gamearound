@@ -13,6 +13,7 @@ import {
   INDIE_LINK_KINDS,
   INDIE_LINK_MAX,
   INDIE_PLATFORMS,
+  INDIE_PRICE_AMOUNT_MAX,
   INDIE_PRICE_MODELS,
   INDIE_RELEASE_NOTE_MAX,
   INDIE_REPORT_REASON_MAX,
@@ -89,6 +90,15 @@ export const indiePostSchema = z.object({
     .union([z.enum(INDIE_PRICE_MODELS), z.literal("")])
     .optional()
     .transform((v) => v || null),
+  /** 금액(원). 폼은 쉼표 찍힌 글자("12,000")로 보낸다 — 숫자만 읽는다. 빈칸은 null(선택 칸). 방식이 유료가 아니면 저장할 때 버린다(indiePriceAmountFor) */
+  priceAmount: z
+    .string()
+    .optional()
+    .transform((s) => {
+      const digits = (s ?? "").replace(/[^0-9]/g, "");
+      return digits ? Number(digits) : null;
+    })
+    .refine((n) => n === null || n <= INDIE_PRICE_AMOUNT_MAX, M.priceAmountTooBig(INDIE_PRICE_AMOUNT_MAX)),
   /** 빈칸이면 영상 없음. 적었는데 못 읽으면 막는다 — 조용히 버리면 "왜 영상이 안 뜨지" 가 된다 */
   youtube: z
     .string()

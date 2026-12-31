@@ -40,8 +40,9 @@ describe("pickMyStanding", () => {
     expect(pickMyStanding(ranking, [{ id: "r1", title: "가", slug: "a", score: 100, likes: 9 }])?.gapUp).toBeNull();
   });
   it("순위 밖이면 찜 문턱과 10위까지 점수", () => {
-    const s = pickMyStanding(ranking, [{ id: "x", title: "가", slug: "a", score: 20, likes: 2 }]);
-    expect(s).toMatchObject({ rank: null, needLikes: HOF_MIN_LIKES - 2, gapUp: 36 });
+    // 찜이 하나도 없는 게임 — 문턱(HOF_MIN_LIKES)만큼이 통째로 모자란다
+    const s = pickMyStanding(ranking, [{ id: "x", title: "가", slug: "a", score: 20, likes: 0 }]);
+    expect(s).toMatchObject({ rank: null, needLikes: HOF_MIN_LIKES, gapUp: 36 });
   });
   it("10위가 비어 있으면 점수 차이를 말하지 않는다", () => {
     expect(pickMyStanding(ranking.slice(0, 3), [{ id: "x", title: "가", slug: "a", score: 1, likes: 9 }])).toMatchObject({ gapUp: null, needLikes: 0 });

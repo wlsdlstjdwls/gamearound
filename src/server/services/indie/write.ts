@@ -21,6 +21,7 @@ import {
   INDIE_REPORT_HIDE_THRESHOLD,
   INDIE_SLUG_SUFFIX_LENGTH,
 } from "@/lib/indie/constants";
+import { indiePriceAmountFor } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M, INDIE_REPORT_MESSAGES as R } from "@/lib/indie/messages";
 import type { IndieImageRegisterInput, IndiePostInput } from "@/lib/indie/schemas";
 
@@ -72,6 +73,7 @@ export async function createIndiePost(userId: string, input: IndiePostInput, own
       genres: input.genres,
       releaseNote: input.releaseNote,
       priceModel: input.priceModel,
+      priceAmount: indiePriceAmountFor(input.priceModel, input.priceAmount),
       links: linksOf(input),
       youtubeId: input.youtube,
       ...createdBy("user", userId),
@@ -101,6 +103,7 @@ export async function updateIndiePost(postId: string, actor: IndieActor, input: 
       genres: input.genres,
       releaseNote: input.releaseNote,
       priceModel: input.priceModel,
+      priceAmount: indiePriceAmountFor(input.priceModel, input.priceAmount),
       links: linksOf(input),
       youtubeId: input.youtube,
       // 반려된 글을 고쳐 내면 재신청이다 — 다시 승인 대기로 돌아가고 옛 사유는 지운다(기획서 7.1, 2026-10-26 사용자 결정)

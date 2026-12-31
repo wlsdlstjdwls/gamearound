@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { storeLinkKind, storeLinkPlatform } from "./constants";
 import { indieImagePrefix, indiePostSchema, isHttpsUrl, isOwnIndieImagePath, parseYoutubeId } from "./schemas";
+import { indiePriceAmountFor } from "@/lib/indie/constants";
 
 const POST = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const OTHER = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
@@ -71,6 +72,20 @@ describe("indiePostSchema", () => {
     expect(indiePostSchema.parse({ ...base, priceModel: "" }).priceModel).toBeNull();
     expect(indiePostSchema.parse({ ...base, priceModel: "paid_demo" }).priceModel).toBe("paid_demo");
     expect(indiePostSchema.safeParse({ ...base, priceModel: "subscription" }).success).toBe(false);
+  });
+  it("금액은 쉼표 찍힌 글자에서 숫자만 읽고, 빈칸은 null, 상한을 넘으면 막는다", () => {
+    expect(indiePostSchema.parse(base).priceAmount).toBeNull();
+    expect(indiePostSchema.parse({ ...base, priceAmount: "" }).priceAmount).toBeNull();
+    expect(indiePostSchema.parse({ ...base, priceAmount: "12,000" }).priceAmount).toBe(12000);
+    expect(indiePostSchema.safeParse({ ...base, priceAmount: "10,000,000" }).success).toBe(false);
+  });
+  it("저장할 금액은 유료 계열에서만 남는다", () => {
+    expect(indiePriceAmountFor("paid", 12000)).toBe(12000);
+    expect(indiePriceAmountFor("paid_demo", 12000)).toBe(12000);
+    expect(indiePriceAmountFor("free", 12000)).toBeNull();
+    expect(indiePriceAmountFor(null, 12000)).toBeNull();
+    expect(indiePriceAmountFor("paid", 0)).toBeNull();
+    expect(indiePriceAmountFor("paid", null)).toBeNull();
   });
 
   it("유튜브 주소는 ID 로 바꾸고, 못 읽으면 막는다", () => {

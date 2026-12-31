@@ -20,6 +20,9 @@ export type IndieCardDto = {
   /** 카드 아래 줄의 "찜 N", "등록 날짜"(기획서 S-18 카드: 장르, 플랫폼, 찜 수, 등록일) */
   likeCount: number;
   viewCount: number;
+  /** 카드 값 줄(INDIE_PRICE_MODELS, 금액은 유료 계열에서만). 둘 다 선택 칸이라 null 이면 값 줄이 빈다 */
+  priceModel: IndiePriceModel | null;
+  priceAmount: number | null;
   registeredAt: string;
   cover: IndieImageDto;
   /** 개발자가 메이커 멤버십 회원인지(메이커 꼬리표) */
@@ -42,6 +45,7 @@ export type IndieDetailDto = {
   genres: string[];
   releaseNote: string | null;
   priceModel: IndiePriceModel | null;
+  priceAmount: number | null;
   links: IndieLink[];
   youtubeId: string | null;
   images: IndieImageDto[];

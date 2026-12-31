@@ -1,6 +1,6 @@
 // 명예의 전당, 슈퍼루키 상수와 순수 도우미(기획서 v2.0 5.1 S-08, S-09, 7장). 점수 식은 2026-10-26 사용자가 확정한 제안이다.
 //   슈퍼루키: (찜 x 3 + 댓글 x 2 + 조회 / 50) x (1 - 경과일 / 30), 승인 뒤 30일 미만, 상위 12
-//   명예의 전당: 그 달의 찜 증가 x 3 + 그 달 댓글 x 2 + 그 달 조회 / 20, 그 달 찜 5개 이상만, TOP 10. 월말에 확정하고 이번 달은 실시간 잠정 순위
+//   명예의 전당: 그 달의 찜 증가 x 3 + 그 달 댓글 x 2 + 그 달 조회 / 20, 그 달 찜 1개 이상만, TOP 10. 월말에 확정하고 이번 달은 실시간 잠정 순위
 // 댓글 항목은 2026-10-27 인디 글 댓글이 생기며 되살렸다. 댓글은 "글쓴이가 아닌 서로 다른 사람 수" 로 센다 — 줄 수로 세면
 // 개발자가 답글을 달수록, 한 사람이 댓글을 여러 번 달수록 점수가 오른다. 찜(한 사람 한 번, 3점)보다 가볍게 둔 이유: 댓글은 찜보다 쉽게 쌓인다.
 
@@ -16,8 +16,12 @@ export const HOF_PODIUM = 3;
 export const HOF_LIKE_WEIGHT = 3;
 export const HOF_VIEWS_PER_POINT = 20;
 export const HOF_COMMENT_WEIGHT = 2;
-/** 그 달 찜이 이만큼은 있어야 순위에 선다 — 혼자 새로고침해 조회만 올린 글이 1위에 서지 않게 */
-export const HOF_MIN_LIKES = 5;
+/**
+ * 그 달 찜이 이만큼은 있어야 순위에 선다 — 혼자 새로고침해 조회만 올린 글이 1위에 서지 않게.
+ * 5에서 1로 낮췄다(2026-12-31 사용자 "찜 1개 이상부터 순위 매기면 안되나") — 게임이 적은 지금은 5개를 넘는 게임이 없는 달에 순위표가 통째로 비었다.
+ * 찜은 로그인한 사람이 한 번씩만 누를 수 있어 1개여도 조회만 올린 글은 여전히 걸러진다. 확정된 지난 달 기록은 바뀌지 않는다
+ */
+export const HOF_MIN_LIKES = 1;
 
 /** 한국 달 열쇠 "2026-10". 달 경계는 한국 자정이다 */
 export function kstYm(d: Date): string {
@@ -119,18 +123,12 @@ export const FAME_MESSAGES = {
   /** 머리 판의 작은 이름표(2026-10-27) */
   hofEyebrow: "매달 뽑는 인디 게임",
   hofLead: "개발자가 손전등에 등록한 인디 게임 중 반응이 좋은 작품을 매달 소개해요.",
-  tabMonth: "이번 달 주목작",
-  tabHistory: "역대 선정작",
   monthPick: "월 선택",
+  /** 달 줄의 이번 달 칸 아래 글 — 지금 1위가 없을 때만 선다. 있으면 그 게임 이름이 선다(components/indie/fame-months) */
+  nowNoTop: "아직 1위 없음",
   provisional: "잠정",
-  empty: "아직 이 달에 순위에 든 게임이 없어요",
-  emptyLead: "찜이 5개 이상 모인 게임부터 순위에 올라요.",
-  historyEmpty: "아직 확정된 달이 없어요",
-  historyLead: "달이 끝나면 그 달 1위가 여기에 쌓여요.",
-  /** 역대 선정작에서 달을 눌렀을 때의 머리(목업 hofPage "X월 주목작 순위 TOP 10") */
-  top10: (label: string) => `${label} 주목작 순위 TOP 10`,
-  backToHistory: "역대 선정작으로",
-  top10Footnote: "그 달의 찜, 조회, 유효 댓글을 기준으로 한 순위예요.",
+  /** 안내 문구라 합니다체다. 아래 설명 줄("찜이 N개 이상...")은 걷었다(2026-12-31 사용자) */
+  empty: "아직 이 달에 순위에 든 게임이 없습니다.",
   score: (n: number) => `${n.toLocaleString("ko-KR")}점`,
   rookieTitle: "슈퍼루키",
   rookieLead: "등록된 지 한 달이 안 된 인디 신작 중 반응이 좋은 게임이에요.",
@@ -168,11 +166,7 @@ export const FAME_MESSAGES = {
   monthFirst: "월간 1위",
   seeRanking: "순위표 보기",
   /** 2026-10-28 사용자 지정 문구를 "-해요" 체로. "유효 댓글" 은 글쓴이가 아닌 서로 다른 사람의 공개 댓글이다(머리 주석) */
-  monthFootnote: "월간 순위는 그 달의 찜, 조회, 유효 댓글을 기준으로 정해요. 달이 끝나면 순위가 확정돼요.",
   hofHeadLead: "매달 플레이어 반응이 가장 뜨거웠던 인디 게임을 소개해요.",
-  monthPrev: "이전 달",
-  monthNext: "다음 달",
-  backToNow: "이번 달로",
   nowTag: "이번 달",
   /** 4~10위 줄의 한 계단 위까지 점수 — 순위 밖 게임에 "조금만 더" 를 보여 준다 */
   gapToAbove: (rank: number, gap: number) => `${rank}위까지 ${gap.toLocaleString("ko-KR")}점`,
@@ -207,7 +201,6 @@ export const FAME_MESSAGES = {
   myTargetRank: (rank: number) => `${rank}위`,
   myTargetTop: "TOP 10",
   myWriteLog: "개발일지로 소식 알리기",
-  historyFootnote: "달을 누르면 그 달의 TOP 10 순위표를 볼 수 있어요.",
   wish: "찜하기",
   wished: "찜했어요",
   wishAdded: "찜 목록에 담았어요",

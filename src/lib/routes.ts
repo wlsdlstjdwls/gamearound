@@ -87,11 +87,7 @@ export const ROUTES = {
   shopsAdmin: "/shops/admin",
   /** 인디 홍보 — 개발자가 직접 쓰는 소개 글. 공개 목록과 상세는 누구나, 쓰기와 내 글은 로그인 */
   indie: "/indie",
-  /**
-   * 인디게임 허브(2026-11-30 라운지 고도화 기획안 v0.3 화면 6). 인디 게임 메뉴의 첫 화면이다.
-   * /indie/<slug> 와 겹치지 않는 이유: 인디 글 slug 는 늘 무작위 꼬리(INDIE_SLUG_SUFFIX_LENGTH)가 붙어 "hub" 한 낱말이 될 수 없다
-   */
-  indieHub: "/indie/hub",
+  // 인디게임 허브(/indie/hub)와 슈퍼루키(/rookies)는 이 화면으로 합쳤다(2026-12-30 메뉴 정리). 옛 주소는 next.config 의 redirects 가 여기로 넘긴다
   indieNew: "/indie/new",
   indieMine: "/indie/mine",
   /** 내 게임 통계(2026-10-27). /indie/mine/[id] 는 uuid 라 낱말 "stats" 와 부딪히지 않는다 */
@@ -111,10 +107,9 @@ export const ROUTES = {
   playtests: "/lounge/playtests",
   /**
    * 기획서 v2.0 의 새 갈래(2026-10-26). 화면이 생기기 전까지는 "준비 중" 화면이 선다(components/coming-soon).
-   * 명예의 전당, 슈퍼루키를 /indie 아래에 두지 않은 이유: /indie/<slug> 가 인디 글 주소라 글 주소와 부딪힌다
+   * 명예의 전당을 /indie 아래에 두지 않은 이유: /indie/<slug> 가 인디 글 주소라 글 주소와 부딪힌다
    */
   hallOfFame: "/hall-of-fame",
-  rookies: "/rookies",
   board: "/board",
   boardReviews: "/board/reviews",
   boardGuides: "/board/guides",
@@ -238,13 +233,12 @@ export function safeNextPath(raw: string | null | undefined): string {
   return raw;
 }
 
-/** 명예의 전당 갈래와 달. 명예의 전당 화면의 칩과 인디 상세의 지난 순위 딱지가 같은 주소를 쓴다 */
-export function hallOfFamePath(tab: "month" | "history", ym?: string): string {
-  const p = new URLSearchParams();
-  if (tab === "history") p.set("tab", "history");
-  if (ym) p.set("ym", ym);
-  const qs = p.toString();
-  return qs ? `${ROUTES.hallOfFame}?${qs}` : ROUTES.hallOfFame;
+/**
+ * 명예의 전당의 달. 이번 달은 값을 싣지 않는다 — 같은 화면이 같은 주소가 되게.
+ * 화면의 달 줄과 인디 상세의 지난 순위 딱지가 같은 주소를 쓴다. 탭(?tab=history)은 2026-12-30 걷었다 — 옛 주소의 tab 은 화면이 무시한다
+ */
+export function hallOfFamePath(ym?: string): string {
+  return ym ? `${ROUTES.hallOfFame}?${new URLSearchParams({ ym })}` : ROUTES.hallOfFame;
 }
 
 export function gamePath(slug: string): string {

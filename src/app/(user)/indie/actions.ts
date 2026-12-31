@@ -83,6 +83,7 @@ function readForm(formData: FormData) {
     storeLinks,
     releaseNote: text("releaseNote"),
     priceModel: text("priceModel"),
+    priceAmount: text("priceAmount"),
     youtube: text("youtube"),
     links,
     gameId: text("gameId") || null,

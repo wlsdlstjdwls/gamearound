@@ -41,7 +41,7 @@ export const LADDER_MESSAGES = {
   stripFamed: { label: "역대 선정작", value: (k: number) => n(k), unit: "개" },
   /** 낭독기용 — 숫자와 단위를 한 문장으로 */
   stripCountLabel: (label: string, value: string, unit: string) => `${label} ${value}${unit}`,
-  stripMore: "승급 조건 자세히 보기",
+  stripMore: "자세히 보기",
   myPosition: "내 게임 위치",
 
   // 내 게임 현황(라운지 홈)
@@ -114,69 +114,11 @@ export const LADDER_MESSAGES = {
   heroTitle: "내 게임, 손전등에서\n명예의 전당까지",
   heroLead: "운영진 승인을 받으면 인디 게임으로 노출되고, 찜, 댓글, 조회가 쌓이면 슈퍼루키와 명예의 전당에 오릅니다. 지금 내 게임의 위치를 확인해 보세요.",
   heroRegister: "내 게임 등록하기",
-  heroLadder: "성장 사다리 보기",
   heroRankTitle: (month: number) => `${month}월 주목작 마감까지`,
   heroRankEmpty: `찜이 ${HOF_MIN_LIKES}개 이상 모인 게임부터 순위에 올라요.`,
   heroRankNote: `월 TOP ${HOF_TOP} 순위, 1위는 역대 선정작에 올라요.`,
   dDay: (d: number) => `D-${d}`,
   dDayLabel: (d: number) => `순위 확정까지 ${d}일`,
-
-  // 인디게임 허브(/indie/hub)
-  hubTitle: "이번 달 인디 게임 현황",
-  hubLead: "명예의 전당, 슈퍼루키, 도전 중인 게임을 한 화면에서 확인하세요.",
-  hubEyebrow: "인디게임 허브",
-  hubRegister: "내 게임 올리기",
-  /**
-   * 허브 맨 위 현황 숫자 넷. 2026-12-15 사용자 "이 영역은 가독성도 별로": "12자리 중 0", "0개 찜 5개 문턱 직전" 처럼
-   * 숫자와 말이 한 덩어리로 붙어 무엇을 센 숫자인지 읽히지 않았다. 숫자는 숫자만(단위는 작게), 그 숫자가 무엇인지는 밑 한 줄 문장으로 푼다
-   */
-  statConfirm: "순위 확정까지",
-  statConfirmNote: "매월 1일에 이번 달 순위가 확정돼요",
-  statRookie: "슈퍼루키",
-  statRookieNote: `승인 후 ${ROOKIE_WINDOW_DAYS}일 안 신작, 최대 ${ROOKIE_LIMIT}개`,
-  statChallenge: "명예의 전당 도전 중",
-  statChallengeNote: `찜 ${HOF_MIN_LIKES}개 문턱을 향해 가는 게임`,
-  statTotal: "전체 인디 게임",
-  statTotalNote: (k: number) => `이번 주 새로 등록 ${n(k)}개`,
-  statUnit: "개",
-  fameTitle: "이번 달 명예의 전당",
-  fameNote: `월 점수 TOP ${HOF_TOP} 중 상위 5개`,
-  fameAll: "전체 보기",
-  fameEmpty: "아직 이번 달 순위에 든 게임이 없어요.",
-  fameEmptyLead: `찜이 ${HOF_MIN_LIKES}개 이상 모인 게임부터 순위에 올라요.`,
-  rookieTitle: "슈퍼루키",
-  rookieNote: `승인 후 ${ROOKIE_WINDOW_DAYS}일 안의 신작 중 점수 상위 ${ROOKIE_LIMIT}개`,
-  rookieAll: "전체 보기",
-  rookieEmpty: "아직 슈퍼루키가 없어요.",
-  rookieEmptyLead: `승인되면 ${ROOKIE_WINDOW_DAYS}일 동안 후보가 돼요.`,
-  rookieBadge: (days: string) => `슈퍼루키 | ${days}`,
-  rookieStats: (score: number, views: number) => `점수 ${n(score)} | 조회 ${n(views)}`,
-  monthRank: (r: number) => `이번 달 ${r}위`,
-  rookieRankLabel: (r: number) => `슈퍼루키 ${r}위`,
-  fameScore: (score: number) => `점수 ${n(score)}`,
-  rankUp: (k: number) => `${k}계단 올랐어요`,
-  rankDown: (k: number) => `${k}계단 내려갔어요`,
-  rankNew: "NEW",
-  challengeTitle: "명예의 전당 도전 중",
-  challengeNote: `찜 ${HOF_MIN_LIKES}개 문턱까지`,
-  challengeEmpty: "지금 문턱 앞에 선 게임이 없어요.",
-  challengeEmptyLead: "이번 달 찜을 받기 시작한 게임이 여기 올라와요.",
-  challengeLeft: (k: number) => `문턱까지 ${n(k)}개`,
-  challengeLikes: (k: number) => `찜 ${n(k)}/${HOF_MIN_LIKES}`,
-  challengePct: (pct: number) => `${pct}%`,
-  // "새로 올라온" 은 걷었다(2026-12-15 사용자 "43~62일 전 등록작이라 문구랑 안 맞아") — 기간을 자르지 않고 최근 순 몇 개라 그 사실대로 쓴다
-  recentTitle: "최근 등록된 인디 게임",
-  recentAll: "모든 인디 게임",
-  ctaHubBody: "슈퍼루키와 명예의 전당은 돈으로 살 수 없고, 반응으로만 올라가요. 출시 전 게임도 올릴 수 있어요.",
-  recentEmpty: "아직 공개된 인디 게임이 없어요.",
-  /**
-   * 명예의 전당, 슈퍼루키, 도전 중이 모두 빈 달(2026-12-15 사용자 "빈 섹션 3개가 화면 대부분이라 비어 보인다").
-   * 빈 판 셋을 세우지 않고 한 판에서 어떻게 오르는지만 말한다
-   */
-  emptyBoardsTitle: "이번 달 순위는 아직 비어 있어요",
-  emptyBoardsLead: `찜이 ${HOF_MIN_LIKES}개 모이면 명예의 전당 순위에 오르고, 승인 후 ${ROOKIE_WINDOW_DAYS}일 안의 신작은 슈퍼루키 후보가 돼요.`,
-  daysAgo: (d: number) => (d <= 0 ? "오늘" : `${n(d)}일 전`),
-  ctaEyebrow: "개발자이신가요?",
 
   // 게임 등록 화면 오른쪽 "등록하면 받는 것"(기획안 v0.3 화면 4)
   regHeadline: "출시 전 게임도, 출시한 게임도 올려요",
@@ -186,13 +128,11 @@ export const LADDER_MESSAGES = {
 } as const;
 
 /**
- * 인디 게임 메뉴 화면 머리(허브와 같은 꼴: 이름표, 큰 제목, 설명, 오른쪽 "내 게임 올리기"). 2026-11-30 사용자 "상단에 이 구조로 다른 화면들도"
+ * 인디 게임 메뉴 화면 머리(이름표, 큰 제목). 설명 줄은 걷었다(2026-12-31 사용자 "문구 제거"). 2026-11-30 사용자 "상단에 이 구조로 다른 화면들도".
+ * 오른쪽 "내 게임 올리기" 단추는 걷었다(2026-12-30) — 화면 아래 권유 판과 겹쳤다. 슈퍼루키 화면은 같은 날 인디 게임 화면으로 합쳤고, 인디 게임 목록 화면의 머리는 2026-12-31 걷었다(사용자 "제거")
  */
 export const INDIE_SCREEN_INTROS = {
-  hallOfFame: { eyebrow: "명예의 전당", headline: "플레이어 반응으로 뽑은 이번 달 주목작", lead: "매달 플레이어 반응이 가장 뜨거웠던 인디 게임을 소개해요. 1위는 역대 선정작에 올라요." },
-  rookies: { eyebrow: "슈퍼루키", headline: `승인 ${ROOKIE_WINDOW_DAYS}일 안의 신작 중 반응 좋은 ${ROOKIE_LIMIT}개`, lead: "찜, 댓글, 조회 반응으로 5분마다 다시 골라요. 슈퍼루키 자리는 돈으로 살 수 없어요." },
-  all: { eyebrow: "모든 인디 게임", headline: "손전등에 등록된 모든 인디 게임", lead: "개발자가 직접 올리고 운영진이 확인한 인디 게임이에요. 출시 전 게임도 함께 있어요." },
-  action: "내 게임 올리기",
+  hallOfFame: { eyebrow: "명예의 전당", headline: "플레이어 반응으로 뽑은 이번 달 주목작" },
 } as const;
 
 /** 내 게임 관리 "다음에 할 일"(components/indie/ladder/next-actions) */

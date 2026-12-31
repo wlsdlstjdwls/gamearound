@@ -15,15 +15,16 @@ describe("resolveNav", () => {
     expect(r.sub).toBeNull();
   });
 
-  it("라운지 고도화 칸: 허브, 플레이테스트, 성장 사다리(2026-11-30)", () => {
-    expect([resolveNav("/indie/hub", q()).section?.key, resolveNav("/indie/hub", q()).sub?.label]).toEqual(["indie", "인디게임 허브"]);
+  it("라운지 고도화 칸: 플레이테스트, 성장 사다리(2026-11-30)", () => {
     expect([resolveNav("/lounge/playtests", q()).section?.key, resolveNav("/lounge/playtests", q()).sub?.label]).toEqual(["lounge", "플레이테스트"]);
-    expect(resolveNav("/lounge/ladder", q()).sub?.label).toBe("성장 사다리");
+    // 성장 사다리는 띠에 칸이 없다(2026-12-29) — 라운지 홈의 별칭으로 띠가 선다
+    expect(resolveNav("/lounge/ladder", q()).sub?.label).toBe("라운지 홈");
   });
 
   it("긴 경로가 이긴다: /indie/mine 은 내 게임 관리", () => {
     expect(resolveNav("/indie/mine", q()).sub?.label).toBe("내 게임 관리");
-    expect(resolveNav("/indie/some-game", q()).sub?.label).toBe("모든 인디 게임");
+    // 인디 게임이 첫 칸이 되어(2026-12-30) 상세에서는 메뉴만 켜고 칸은 켜지 않는다 — 게임 상세와 같은 규칙
+    expect([resolveNav("/indie/some-game", q()).section?.key, resolveNav("/indie/some-game", q()).sub]).toEqual(["indie", null]);
   });
 
   it("통계, 플레이테스트 관리, 광고 걸기와 결제 화면은 모두 내 게임 관리를 켠다", () => {
@@ -74,23 +75,31 @@ describe("개발자 라운지 칸", () => {
   });
   it("인원 모집, 개발 팁은 띠에 서지 않는다(2026-11-30 기획안대로)", () => {
     const lounge = NAV_SECTIONS.find((s) => s.key === "lounge");
-    expect(lounge?.subs.map((s) => s.label)).toEqual(["라운지 홈", "개발일지", "질문/피드백", "플레이테스트", "성장 사다리", "내 게임 관리"]);
+    expect(lounge?.subs.map((s) => s.label)).toEqual(["라운지 홈", "개발일지", "질문/피드백", "플레이테스트", "내 게임 관리"]);
+  });
+});
+
+describe("인디 게임 메뉴", () => {
+  it("두 칸이다: 둘러보기, 명예의 전당(2026-12-30 네 칸에서 줄임)", () => {
+    const indie = NAV_SECTIONS.find((s) => s.key === "indie");
+    expect(indie?.subs.map((s) => s.label)).toEqual(["둘러보기", "명예의 전당"]);
+    expect(indie?.href).toBe("/indie");
   });
 });
 
 describe("인디 상세의 출처(?from=)", () => {
-  it("명예의 전당, 슈퍼루키에서 오면 인디 게임 메뉴의 그 칸을 켠다", () => {
+  it("명예의 전당에서 오면 그 칸을 켠다. 슈퍼루키 칸은 걷어서(2026-12-30) 옛 출처는 메뉴만 켠다", () => {
     const hof = resolveNav("/indie/some-game", q("from=hof"));
     expect([hof.section?.key, hof.sub?.label]).toEqual(["indie", "명예의 전당"]);
     const rookies = resolveNav("/indie/some-game", q("from=rookies"));
-    expect([rookies.section?.key, rookies.sub?.label]).toEqual(["indie", "슈퍼루키"]);
+    expect([rookies.section?.key, rookies.sub]).toEqual(["indie", null]);
   });
-  it("등록현황에서 오면 내 게임 관리, 출처가 없거나 모르는 값이면 모든 인디 게임", () => {
+  it("등록현황에서 오면 내 게임 관리, 출처가 없거나 모르는 값이면 메뉴만", () => {
     expect(resolveNav("/indie/some-game", q("from=mine")).sub?.label).toBe("내 게임 관리");
-    expect(resolveNav("/indie/some-game", q("from=zzz")).sub?.label).toBe("모든 인디 게임");
+    expect(resolveNav("/indie/some-game", q("from=zzz")).sub).toBeNull();
   });
   it("출처는 상세 한 칸에만 먹는다 — 목록, 고치기 화면은 그대로", () => {
-    expect(resolveNav("/indie", q("from=hof")).sub?.label).toBe("모든 인디 게임");
+    expect(resolveNav("/indie", q("from=hof")).sub?.label).toBe("둘러보기");
     expect(resolveNav("/indie/mine/abc", q("from=hof")).sub?.label).toBe("내 게임 관리");
   });
 });

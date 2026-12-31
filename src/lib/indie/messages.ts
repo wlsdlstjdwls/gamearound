@@ -1,7 +1,9 @@
 // 인디 홍보 축의 사용자 문구 한 곳 — AGENTS §2. 문체는 "-해요"(AGENTS §6).
 import type { IndieStage } from "@/server/db/schema";
-import { storeLinkPlatform, type IndieGenre, type IndieLinkKind, type IndiePlatform, type IndiePriceModel } from "./constants";
+import { formatPrice } from "@/lib/currency";
+import { isPaidPriceModel, storeLinkPlatform, type IndieGenre, type IndieLinkKind, type IndiePlatform, type IndiePriceModel } from "./constants";
 import type { IndieSearchScope } from "./query";
+import { ROOKIE_WINDOW_DAYS } from "./fame";
 
 /**
  * 개발 단계를 고를 때 한 줄 설명(2026-10-28). 고르는 사람이 헷갈리지 않게 업계에서 쓰는 뜻을 적는다: 데모는 일부를 무료로 맛보는 판.
@@ -40,6 +42,29 @@ export const INDIE_PRICE_LABEL: Record<IndiePriceModel, string> = {
   paid_demo: "유료(무료 체험판 있음)",
   demo_only: "체험판만 공개(무료)",
 };
+
+/**
+ * 카드 값 줄(2026-12-31 사용자 "인디 게임도 가격이 있어야 되지 않나"). main 은 굵은 값, note 는 옆의 작은 회색 글자다.
+ * 유료 계열에 금액을 적었으면 금액("12,000원", 게임 카드와 같은 formatPrice), 안 적었으면 "유료" 다 — 0원이나 어림값을 지어 적지 않는다.
+ * 방식을 적지 않은 글은 null 이라 값 줄이 빈다
+ */
+const PRICE_CARD: Record<IndiePriceModel, { main: string; note: string | null }> = {
+  free: { main: "무료", note: null },
+  free_iap: { main: "무료", note: "인앱 결제 있음" },
+  paid: { main: "유료", note: null },
+  paid_demo: { main: "유료", note: "체험판 있음" },
+  demo_only: { main: "체험판", note: "본편 미정" },
+};
+export function indiePriceLine(model: IndiePriceModel | null, amount: number | null): { main: string; note: string | null } | null {
+  if (!model) return null;
+  const base = PRICE_CARD[model];
+  return isPaidPriceModel(model) && amount ? { main: formatPrice(amount), note: base.note } : base;
+}
+/** 상세 정보 줄의 가격 한 줄. 금액이 있으면 "유료" 자리에 금액이 선다: "12,000원(무료 체험판 있음)" */
+export function indiePriceText(model: IndiePriceModel | null, amount: number | null): string | null {
+  if (!model) return null;
+  return isPaidPriceModel(model) && amount ? INDIE_PRICE_LABEL[model].replace("유료", formatPrice(amount)) : INDIE_PRICE_LABEL[model];
+}
 
 export const INDIE_GENRE_LABEL: Record<IndieGenre, string> = {
   action: "액션",
@@ -90,12 +115,21 @@ export const INDIE_MESSAGES = {
   /** 2026-10-07 "인디" 에서 늘렸다 — 낱말 하나로는 장르 필터처럼 읽혀 화면 이름(title)과 같은 말로 맞췄다 */
   navLabel: "인디 게임",
   title: "인디 게임",
-  /** /indie 화면 머리(기획서 S-18). 메뉴의 "모든 인디 게임" 과 같은 말이다 — 앞 이름 "내가 만든 게임" 은 남의 게임도 든 목록과 맞지 않았다(2026-10-28) */
-  listTitle: "모든 인디 게임",
+  /** /indie 화면 이름(브라우저 탭, 낭독기용 h1). 메뉴 칸은 "둘러보기" 지만 탭 제목은 메뉴 밖에서도 읽혀 무엇의 목록인지 말한다 */
+  listTitle: "인디 게임",
   lead: "인디 개발자가 직접 등록한 개성 있는 게임을 둘러보세요.",
-  hofBannerTitle: "명예의 전당에 올라보세요",
-  hofBannerLead: "찜, 조회, 댓글이 많이 모인 게임을 매달 뽑아 소개해요. 순위 밖이어도 내 게임 자리를 바로 볼 수 있어요.",
+  // 화면 맨 위 한 줄(components/indie/spotlight) — 이번 달 1위 판과 새로 나온 게임
+  topTitle: "이번 달 1위",
   hofBannerCta: "명예의 전당 보기",
+  freshTitle: "새로 나온 게임",
+  freshNote: `등록 ${ROOKIE_WINDOW_DAYS}일 안`,
+  /** 신작이 없는 달에 같은 자리를 채우는 줄. 기간을 자르지 않은 최근 순이라 "새로" 라고 쓰지 않는다(2026-12-15 사용자) */
+  recentTitle: "최근 등록",
+  /** 정렬 이름(lib/indie/query 의 INDIE_SORTS) */
+  sortLabel: { new: "최신순", likes: "찜 많은 순", views: "조회 많은 순" },
+  /** 조건을 걸었는데 맞는 게임이 없을 때. 안내 문구라 합니다체다 */
+  emptyFilter: "조건에 맞는 게임이 없습니다.",
+  emptyFilterLead: "장르나 플랫폼을 줄이거나 다른 검색어로 찾아보세요.",
   register: "내 게임 등록",
   searchLabel: "인디 게임 검색",
   searchScopeLabel: "검색 범위",
@@ -182,7 +216,7 @@ export const INDIE_FORM_MESSAGES = {
   requiredMark: "필수",
   newTitle: "내 게임 등록",
   newLead: "내가 만든 게임을 직접 올려 보세요.",
-  approvalNotice: "등록한 게임은 운영진의 승인 후 최종 등록돼요. 승인 전에는 승인 대기로 표시되고, 승인되면 모든 인디 게임 목록에 정식으로 올라가요.",
+  approvalNotice: "등록한 게임은 운영진의 승인 후 최종 등록돼요. 승인 전에는 승인 대기로 표시되고, 승인되면 인디 게임 목록에 정식으로 올라가요.",
   mineAside: "내가 올린 게임",
   mineAsideEmpty: "올린 게임이 없어요",
   mineAsideEmptyLead: "등록하면 이곳에서 내가 올린 게임을 볼 수 있어요.",
@@ -204,6 +238,11 @@ export const INDIE_FORM_MESSAGES = {
   priceHint: "선택",
   /** 가격 칩의 "고르지 않음" — 적지 않으면 상세에 가격 줄이 서지 않는다 */
   priceNone: "적지 않음",
+  /** 금액 칸 — 유료 계열을 골랐을 때만 선다. 선택 칸이라 비우면 카드와 상세에 "유료" 로만 보인다 */
+  priceAmountLabel: "금액(원)",
+  priceAmountPlaceholder: "예: 12,000",
+  priceAmountHint: "정가를 적어 주세요. 비우면 유료로만 표시돼요.",
+  priceAmountTooBig: (max: number) => `금액은 ${max.toLocaleString("ko-KR")}원까지 적을 수 있어요.`,
   releaseNotePlaceholder: "예: 2027년 상반기",
   bodyLabel: "소개",
   bodyPlaceholder: "어떤 게임인지, 무엇이 재미있는지, 지금 어디까지 만들었는지 적어 주세요.",
@@ -367,7 +406,7 @@ export const INDIE_REVIEW_MESSAGES = {
   fameLabel: "명예의 전당",
   views: "조회",
   likes: "찜",
-  pendingNotice: "운영진이 확인하고 있어요. 승인되면 모든 인디 게임, 명예의 전당, 슈퍼루키에 올라가요.",
+  pendingNotice: "운영진이 확인하고 있어요. 승인되면 인디 게임 목록과 명예의 전당에 올라가요.",
   /** 줄바꿈을 품는다 — 그리는 쪽은 whitespace-pre-line 이다(2026-12-04 사용자 문구) */
   rejectedNotice: "등록이 반려되었습니다.\n사유를 확인하고 수정해서 다시 신청해 주세요.",
   reason: "반려 사유",
@@ -416,7 +455,6 @@ export const INVITE_MESSAGES = {
   fame: { title: "다음 달 명예의 전당 주인공이 되어 보세요", body: "게임을 등록하면 찜, 조회, 댓글이 쌓일 때마다 순위가 올라가요. 순위는 매달 새로 시작해요.", action: "내 게임 등록하기" },
   // 슈퍼루키 본문은 "한 달 동안 받은 반응으로 겨룬다" 를 뺐다 — 바로 위 각주, 화면 설명과 같은 말이었다(2026-11-20 점검).
   // 같은 날 사용자 "문구도 변경" — 설명하는 말("갓 나온 게임은 30일 동안 서요")을 권유하는 말로 바꾸고 30일은 본문으로 내린다
-  rookies: { title: "내 신작을 슈퍼루키에 올려 보세요", body: "등록하고 30일 동안 여기서 첫 플레이어를 만나요.", action: "내 게임 등록하기" },
-  indie: { title: "만든 게임을 소개해 보세요", body: "운영진 확인을 거쳐 이 목록과 명예의 전당, 슈퍼루키에 올라가요. 등록은 무료예요.", action: "내 게임 등록하기" },
+  indie: { title: "만든 게임을 소개해 보세요", body: "운영진 확인을 거쳐 이 목록과 명예의 전당에 올라가요. 등록은 무료예요.", action: "내 게임 등록하기" },
   playtests: { title: "출시 전에 플레이어 의견을 받아 보세요", body: "등록한 게임으로 테스트를 열면 신청한 회원에게 바로 연락할 수 있어요. 테스터로 참여하려면 가입만 하면 돼요.", action: "테스트 열기" },
 } as const;

@@ -1,5 +1,6 @@
-// 라운지 홈 머리 판(기획안 v0.3 화면 1 의 1번) — 왼쪽은 "명예의 전당까지" 한 줄과 등록, 사다리 단추, 오른쪽은 이번 달 주목작 윗자리와 확정까지 D-n.
+// 라운지 홈 머리 판(기획안 v0.3 화면 1 의 1번) — 왼쪽은 "명예의 전당까지" 한 줄과 등록 단추, 오른쪽은 이번 달 주목작 윗자리와 확정까지 D-n.
 // 기획안 목업은 진한 파랑 띠지만 우리 화면 문법으로 옮겼다: 흰 판 한 장, 파랑은 단추와 D-n 숫자만(사용자 "파랑 남발", "띠 UI 금지").
+// 사다리 단추는 걷었다(2026-12-29 사용자, 메뉴 정리) — 바로 아래 사다리 구역과 그 "자세히 보기" 가 같은 길이다.
 // 설명 문단은 목업 문장 그대로 둔다(2026-11-30 사용자 "히어로 설명 문구가 누락됨"). 위 머리(PageHead)의 라운지 설명과 단추는 그날 걷었다.
 import Link from "next/link";
 import { NEWS_BOX } from "@/components/community/news-blocks";
@@ -25,14 +26,9 @@ export function LoungeHero({ ranking, daysToConfirm, month }: { ranking: RankedI
           </h2>
           <p className="max-w-[560px] break-keep text-[14px] leading-[1.65] text-mut">{M.heroLead}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={ROUTES.indieNew} className={buttonClass({ size: "sm" })}>
-            {M.heroRegister}
-          </Link>
-          <Link href={ROUTES.loungeLadder} className={buttonClass({ variant: "secondary", size: "sm" })}>
-            {M.heroLadder}
-          </Link>
-        </div>
+        <Link href={ROUTES.indieNew} className={buttonClass({ size: "sm" })}>
+          {M.heroRegister}
+        </Link>
       </div>
       {/* 주목작 판은 흰 판 위 회색 면 한 겹이다. 처음엔 bg-surface-4(거의 흰색)라 바탕과 구분이 안 됐다(2026-11-30 사용자) */}
       <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] bg-surface-2/70 p-4">

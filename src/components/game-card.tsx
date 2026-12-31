@@ -163,7 +163,7 @@ export const COVER_CLASS =
 /**
  * 게임 카드 껍데기와 커버(2026-11-16 사용자 "이미지는 위 영역 꽉 차게", "모서리 덜 둥글게").
  * 그림이 판 안쪽 여백 없이 위와 양옆에 붙고, 모서리는 판(18px) 대신 카드 반경(12px)이다. 판이 overflow-hidden 이라 그림 위 모서리도 같이 깎인다.
- * 인디 카드는 아직 위 CARD_SHELL, COVER_CLASS 를 쓴다 — 바꾸라는 말은 게임 카드에 대한 것이었다
+ * 인디 카드도 이 값들을 쓴다(2026-12-31 사용자 "전체 게임 화면 참고해서 수정"). 위 CARD_SHELL, COVER_CLASS 는 쓰는 곳이 없어졌다
  */
 export const GAME_CARD_SHELL = "card-panel flex h-full flex-col gap-2.5 overflow-hidden !rounded-[var(--radius-card)] pb-3";
 

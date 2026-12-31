@@ -100,7 +100,7 @@ export function IndieDetailHero({
           <ul aria-label={FM.pastBadges} className="flex flex-wrap gap-1.5">
             {fameHistory.map((h) => (
               <li key={h.ym}>
-                <Link href={hallOfFamePath("history", h.ym)} className={cn(PILL, "press tap gap-1.5 py-1 pl-1.5 hover:bg-surface-2")}>
+                <Link href={hallOfFamePath(h.ym)} className={cn(PILL, "press tap gap-1.5 py-1 pl-1.5 hover:bg-surface-2")}>
                   <TrophyIcon size={13} strokeWidth={2.4} aria-hidden />
                   {FM.pastBadge(ymLabel(h.ym), h.rank)}
                 </Link>

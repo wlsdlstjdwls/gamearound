@@ -1,11 +1,9 @@
-// 인디게임 허브, 성장 사다리 뼈대(2026-11-30). 각 폴더의 loading.tsx 가 경로를 보고 고른다 —
-// 허브는 /indie 의 loading 경계 안이라, 고르지 않으면 모든 인디 게임 목록의 카드 격자가 대신 떴다(뼈대는 실물과 같게).
+// 성장 사다리 뼈대(2026-11-30). 인디게임 허브 뼈대는 그 화면과 함께 걷었다(2026-12-30, 인디 게임 화면으로 합침).
 // 높이는 실물 마디의 줄 높이와 같은 상수(LADDER 의 조건, 혜택 줄 수, 허브 줄 수)를 따른다.
 import { cn } from "@/lib/cn";
 import { LADDER, LADDER_SCORE_ROWS } from "@/lib/indie/ladder";
 import { LADDER_MESSAGES } from "@/lib/indie/ladder-messages";
 import { NEWS_BOX } from "@/components/community/news-blocks/parts";
-import { IndieCardSkeleton } from "@/components/indie/indie-card";
 import { Bone, repeat, SkeletonPage } from "@/components/ui/skeleton";
 import { NewsHeadSkeleton } from "@/components/community/home-skeleton";
 import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
@@ -13,114 +11,8 @@ import { ScreenIntroSkeleton } from "@/components/ui/screen-intro";
 /** 사다리 칸 수 — 입장, 인디 게임, 슈퍼루키, 명예의 전당(lib/indie/ladder 의 LADDER) */
 const LADDER_CELLS = LADDER.length;
 
-// 허브 마디 줄 수 — services/indie/hub 의 HUB_FAME_ROWS(5), HUB_ROOKIE_CARDS(3), HUB_CHALLENGER_ROWS(4), HUB_RECENT_ROWS(6).
-// 이 파일은 클라이언트 loading 이 읽어 서버 서비스 모듈을 import 하지 못한다 — 값이 바뀌면 같이 바꾼다.
-const HUB_STATS = 4;
 /** 승급 흐름 칸 수(LADDER_MESSAGES.flow) */
 const LADDER_FLOW_STEPS = LADDER_MESSAGES.flow.length;
-const HUB_FAME = 5;
-const HUB_ROOKIES = 3;
-const HUB_CHALLENGERS = 4;
-const HUB_RECENT = 6;
-
-/** 허브 줄(hub-blocks 의 ROW): 그림(88, 460:215 비율) + 제목, 개발사 두 줄 */
-const HUB_ROW = "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5";
-function HubThumb() {
-  return <Bone className="aspect-[460/215] w-[88px] shrink-0 rounded-[var(--radius-cover)]" />;
-}
-function HubTitleLines({ gap = "gap-1" }: { gap?: string }) {
-  return (
-    <span className={cn("flex min-w-0 flex-1 flex-col", gap)}>
-      <Bone className="my-[3px] h-[15px] w-3/5" />
-      <Bone className="my-[3px] h-3 w-2/5" />
-    </span>
-  );
-}
-
-/** 허브 흰 판(NEWS_BOX) 안 이름표 칸 — 이름표, 큰 숫자(26), 설명 한 줄 */
-function HubStatTileSkeleton() {
-  return (
-    <li className="flex flex-col gap-1.5 px-4 py-4 sm:px-5">
-      <Bone className="my-[3px] h-[13px] w-20" />
-      <Bone className="h-[26px] w-14" />
-      <Bone className="my-[3px] h-3 w-4/5" />
-    </li>
-  );
-}
-
-/**
- * 허브 뼈대 — 실물(indie/hub/page)의 순위가 찬 경우를 그린다: 머리, 숫자 칸 넷(흰 판 하나, 2열에서 4열),
- * 명예의 전당 TOP 5 줄 판, 슈퍼루키 카드 셋, 도전 중 | 최근 등록 두 판, 등록 권유 판. 2026-12-17 회색 덩어리에서 실물 조각으로 바꿨다
- */
-export function IndieHubSkeleton() {
-  return (
-    <SkeletonPage gap={26}>
-      <ScreenIntroSkeleton />
-      <ul aria-hidden className={cn(NEWS_BOX, "grid grid-cols-2 overflow-hidden lg:grid-cols-4 lg:divide-x lg:divide-line-soft max-lg:[&>li:nth-child(n+3)]:border-t max-lg:[&>li:nth-child(n+3)]:border-line-soft [&>li:nth-child(even)]:border-l [&>li:nth-child(even)]:border-line-soft")}>
-        {repeat(HUB_STATS, (i) => <HubStatTileSkeleton key={i} />)}
-      </ul>
-      <section className="flex flex-col gap-2.5">
-        <NewsHeadSkeleton title="w-44" narrowNote={2} link />
-        <ol aria-hidden className={cn(NEWS_BOX, "divide-y divide-line-soft")}>
-          {repeat(HUB_FAME, (i) => (
-            <li key={i} className={HUB_ROW}>
-              <Bone className="mx-1 h-5 w-4 shrink-0" />
-              <HubThumb />
-              <HubTitleLines gap="gap-0.5" />
-              <Bone className="h-3.5 w-12 shrink-0" />
-              <Bone className="ml-auto h-3 w-6 shrink-0" />
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="flex flex-col gap-2.5">
-        <NewsHeadSkeleton title="w-24" narrowNote={2} link />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {repeat(HUB_ROOKIES, (i) => <IndieCardSkeleton key={i} />)}
-        </div>
-      </section>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="flex min-w-0 flex-col gap-2.5">
-          <NewsHeadSkeleton title="w-40" narrowNote={2} />
-          <ul aria-hidden className={cn(NEWS_BOX, "flex-1 divide-y divide-line-soft")}>
-            {repeat(HUB_CHALLENGERS, (i) => (
-              <li key={i} className={HUB_ROW}>
-                <HubThumb />
-                <HubTitleLines />
-                {/* 오른쪽 기둥(92): 백분율 + 짧은 진행 막대(실물 progressbar 와 같은 폭) */}
-                <span className="flex w-[92px] shrink-0 flex-col items-end gap-1.5">
-                  <Bone className="my-[3px] h-3 w-10" />
-                  <Bone className="h-1.5 w-full rounded-full" />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="flex min-w-0 flex-col gap-2.5">
-          <NewsHeadSkeleton title="w-40" link />
-          <ul aria-hidden className={cn(NEWS_BOX, "flex-1 divide-y divide-line-soft")}>
-            {repeat(HUB_RECENT, (i) => (
-              <li key={i} className={HUB_ROW}>
-                <HubThumb />
-                <HubTitleLines />
-                <span className="flex shrink-0 flex-col items-end gap-1.5">
-                  <Bone className="h-5 w-12 rounded-full" />
-                  <Bone className="my-[3px] h-3 w-10" />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <InvitePanelSkeleton />
-    </SkeletonPage>
-  );
-}
-
-/**
- * 등록 권유 판(ui/invite-panel): 옅은 판 안 흰 그림 칸, 제목과 설명, 오른쪽 단추 하나.
- * 사다리 화면의 채운 파랑 판(solid)도 기다리는 동안은 옅은 판으로 둔다 — 진한 파랑 덩어리가 먼저 뜨면 내용보다 눈에 띈다
- */
 function InvitePanelSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-4 rounded-[var(--radius-panel)] bg-acc-soft px-4 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-7 sm:py-6">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indieDetailHref, parseIndieFrom, parseIndieSearchScope } from "@/lib/indie/query";
+import { hasIndieListFilter, indieDetailHref, indieListHref, parseIndieFrom, parseIndieSearchScope, readIndieListFilter } from "@/lib/indie/query";
 
 describe("parseIndieFrom", () => {
   it("아는 값만 받는다", () => {
@@ -26,4 +26,32 @@ describe("parseIndieSearchScope", () => {
     expect(parseIndieSearchScope("author")).toBe("all");
     expect(parseIndieSearchScope(undefined)).toBe("all");
   });
+});
+
+describe("목록 조건(readIndieListFilter, indieListHref)", () => {
+  it("빈 주소는 기본 조건이고 주소에 아무것도 싣지 않는다", () => {
+    const f = readIndieListFilter({});
+    expect(f).toEqual({ q: "", genres: [], platforms: [], sort: "new" });
+    expect(hasIndieListFilter(f)).toBe(false);
+    expect(indieListHref(f)).toBe("/indie");
+  });
+  it("모르는 장르, 플랫폼, 정렬은 버린다", () => {
+    expect(readIndieListFilter({ genre: "puzzle,zzz", platform: "pc,ps9", sort: "price" })).toEqual({ q: "", genres: ["puzzle"], platforms: ["pc"], sort: "new" });
+  });
+  it("고른 순서가 달라도 같은 주소가 된다", () => {
+    const a = indieListHref(readIndieListFilter({ genre: "rpg,action", platform: "switch,pc" }));
+    const b = indieListHref(readIndieListFilter({ genre: "action,rpg", platform: "pc,switch" }));
+    expect(a).toBe(b);
+    expect(a).toBe("/indie?genre=action%2Crpg&platform=pc%2Cswitch");
+  });
+  it("검색어, 정렬, 쪽 번호를 함께 싣고 다시 읽으면 같다", () => {
+    const f = readIndieListFilter({ q: "  숲 ", sort: "likes", genre: "puzzle" });
+    expect(f.q).toBe("숲");
+    expect(hasIndieListFilter(f)).toBe(true);
+    const href = indieListHref(f, 2);
+    const sp = new URL(href, "http://x").searchParams;
+    expect(sp.get("page")).toBe("2");
+    expect(readIndieListFilter({ q: sp.get("q"), genre: sp.get("genre"), platform: sp.get("platform"), sort: sp.get("sort") })).toEqual(f);
+  });
+  it("정렬만 바꾼 것은 거른 것이 아니다", () => expect(hasIndieListFilter(readIndieListFilter({ sort: "views" }))).toBe(false));
 });

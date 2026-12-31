@@ -35,11 +35,13 @@ import {
   INDIE_STAGES,
   INDIE_TAGLINE_MAX,
   INDIE_TITLE_MAX,
+  isPaidPriceModel,
   type IndiePlatform,
   type IndiePriceModel,
 } from "@/lib/indie/constants";
 import { INDIE_FORM_MESSAGES as M, INDIE_GENRE_LABEL, INDIE_PLATFORM_LABEL, INDIE_PRICE_LABEL } from "@/lib/indie/messages";
 import { MultiSelect } from "@/components/ui/multi-select";
+import { NumberField } from "@/components/ui/number-field";
 import { FormSelect } from "@/components/ui/select";
 import type { IndieDetailDto } from "@/lib/indie/dto";
 import { FormChipRow } from "@/components/indie/form-chip-row";
@@ -100,6 +102,8 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
   const currentStage = outer?.stage ?? stage;
   // 가격 방식(선택). 빈 값이 "적지 않음" 이다 — 상세에 가격 줄이 서지 않는다
   const [price, setPrice] = useState<IndiePriceModel | "">(post?.priceModel ?? "");
+  // 금액(선택). 유료 계열을 골랐을 때만 칸이 선다. 0 은 빈칸이다
+  const [amount, setAmount] = useState(post?.priceAmount ?? 0);
   const [genres, setGenres] = useState<Set<string>>(new Set(post?.genres ?? []));
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState<string | null>(null);
@@ -230,6 +234,20 @@ export function IndiePostForm({ post, outer }: { post?: IndieDetailDto; outer?: 
         )}
         <FormChipRow label={M.priceLabel} note={M.priceHint}>
           <FormSelect name="priceModel" label={M.priceLabel} hideLabel options={PRICE_OPTIONS} value={price} onChange={(v) => setPrice(v as IndiePriceModel | "")} className="w-full sm:max-w-[360px]" />
+          {/* 금액은 돈을 내는 방식에서만 묻는다(2026-12-31 사용자 "금액 입력이 없나"). 방식을 무료로 바꾸면 칸이 사라지고 저장할 때 금액도 버린다(indiePriceAmountFor) */}
+          {isPaidPriceModel(price) && (
+            <NumberField
+              name="priceAmount"
+              label={M.priceAmountLabel}
+              hideLabel
+              placeholder={M.priceAmountPlaceholder}
+              hint={M.priceAmountHint}
+              value={amount}
+              onValue={setAmount}
+              maxLength={9}
+              wrapperClassName="w-full sm:max-w-[360px]"
+            />
+          )}
         </FormChipRow>
       </FormStep>
 

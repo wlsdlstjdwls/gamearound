@@ -8,14 +8,14 @@
 import "server-only";
 import { cache } from "react";
 import { makerActiveSql } from "@/server/services/membership/read";
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, arrayOverlaps, asc, count, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { containsPattern } from "@/lib/like-pattern";
 import { games, indiePostImages, indiePosts, type IndieStage } from "@/server/db/schema";
 import { displayTitle } from "@/server/services/games";
 import { asIndiePriceModel, INDIE_HOME_LIMIT, INDIE_HOME_MIN, INDIE_PAGE_SIZE, type IndiePlatform } from "@/lib/indie/constants";
 import type { IndieCardDto, IndieDetailDto, IndieGameSectionDto, IndieImageDto, IndieMineRowDto } from "@/lib/indie/dto";
-import type { IndieSearchScope } from "@/lib/indie/query";
+import type { IndieSearchScope, IndieSort } from "@/lib/indie/query";
 
 /** 그 글의 그림이 한 장이라도 있다 — 공개 목록의 문턱. 첫 장이 곧 커버라 "있다" 만 보면 된다 */
 const hasCover = sql<boolean>`exists (select 1 from ${indiePostImages} where ${indiePostImages.postId} = ${indiePosts.id})`;
@@ -57,6 +57,8 @@ export const cardColumns = {
   genres: indiePosts.genres,
   likeCount: indiePosts.likeCount,
   viewCount: indiePosts.viewCount,
+  priceModel: indiePosts.priceModel,
+  priceAmount: indiePosts.priceAmount,
   // 공개 카드의 "등록일" 은 승인된 날이다 — 승인 전에는 어디에도 안 섰으니 신청한 날을 적으면 "오래된 게임" 으로 읽힌다
   registeredAt: sql<Date>`coalesce(${indiePosts.reviewedAt}, ${indiePosts.createdAt})`,
   // 메이커 꼬리표(services/membership 의 makerActiveSql). 줄마다 exists 한 번이라 왕복이 늘지 않는다
@@ -74,17 +76,19 @@ export type CardRow = {
   genres: string[];
   likeCount: number;
   viewCount: number;
+  priceModel: string | null;
+  priceAmount: number | null;
   registeredAt: Date | string;
   authorIsMaker: boolean;
 };
 
 export async function toCards(rows: CardRow[]): Promise<IndieCardDto[]> {
   const images = await imagesFor(rows.map((r) => r.id));
-  return rows.flatMap(({ id, platforms, registeredAt, ...r }) => {
+  return rows.flatMap(({ id, platforms, registeredAt, priceModel, ...r }) => {
     const cover = images.get(id)?.[0];
     // 질의가 커버 있는 글만 골랐지만, 사이에 그림이 지워졌을 수 있다.
     // registeredAt 은 sql 식이라 드라이버가 문자열로 줄 수 있다 — Date 로 한 번 펴서 ISO 로 적는다
-    return cover ? [{ ...r, platforms: platforms as IndiePlatform[], registeredAt: new Date(registeredAt).toISOString(), cover }] : [];
+    return cover ? [{ ...r, priceModel: asIndiePriceModel(priceModel), platforms: platforms as IndiePlatform[], registeredAt: new Date(registeredAt).toISOString(), cover }] : [];
   });
 }
 
@@ -101,18 +105,38 @@ const SEARCH_COLUMNS = {
 /**
  * 공개 목록. q 는 고른 범위(scope) 칸들의 부분 일치다(목업 "게임 이름, 소개 검색" 과 범위 드롭다운).
  */
-export async function listIndiePosts(stage: IndieStage | undefined, page: number, q = "", scope: IndieSearchScope = "all"): Promise<IndieListResult> {
+/** 정렬마다 세우는 순서. 값이 같으면 최신순이다 — 순서가 흔들리면 쪽을 넘길 때 같은 카드가 두 번 나온다 */
+const LIST_ORDER = {
+  new: [desc(indiePosts.createdAt)],
+  likes: [desc(indiePosts.likeCount), desc(indiePosts.createdAt)],
+  views: [desc(indiePosts.viewCount), desc(indiePosts.createdAt)],
+} as const satisfies Record<IndieSort, readonly unknown[]>;
+
+/** pick: 장르, 플랫폼(여러 개면 하나라도 맞는 글), 정렬(lib/indie/query 의 IndieListFilter). 2026-12-31 목록 필터 막대 */
+export async function listIndiePosts(
+  stage: IndieStage | undefined,
+  page: number,
+  q = "",
+  scope: IndieSearchScope = "all",
+  pick: { genres?: readonly string[]; platforms?: readonly string[]; sort?: IndieSort } = {},
+): Promise<IndieListResult> {
   const db = getDb();
   const term = q.trim();
   const like = containsPattern(term);
   const search = term ? or(...SEARCH_COLUMNS[scope].map((c) => ilike(c, like))) : undefined;
-  const where = and(isPublic, stage ? eq(indiePosts.stage, stage) : undefined, search);
+  const where = and(
+    isPublic,
+    stage ? eq(indiePosts.stage, stage) : undefined,
+    search,
+    pick.genres?.length ? arrayOverlaps(indiePosts.genres, [...pick.genres]) : undefined,
+    pick.platforms?.length ? arrayOverlaps(indiePosts.platforms, [...pick.platforms]) : undefined,
+  );
   const [rows, [{ n }]] = await Promise.all([
     db
       .select(cardColumns)
       .from(indiePosts)
       .where(where)
-      .orderBy(desc(indiePosts.createdAt))
+      .orderBy(...LIST_ORDER[pick.sort ?? "new"])
       .limit(INDIE_PAGE_SIZE)
       .offset((page - 1) * INDIE_PAGE_SIZE),
     db.select({ n: count() }).from(indiePosts).where(where),
@@ -182,6 +206,7 @@ export const getIndiePostBySlug = cache(async (slug: string): Promise<IndieDetai
     genres: p.genres,
     releaseNote: p.releaseNote,
     priceModel: asIndiePriceModel(p.priceModel),
+    priceAmount: p.priceAmount,
     links: p.links,
     youtubeId: p.youtubeId,
     images,

@@ -1,4 +1,4 @@
-// 성장 사다리 읽기 — 인디게임 허브(/indie/hub), 라운지 홈의 승급 소식과 내 게임 현황(2026-11-30 라운지 고도화 기획안 v0.3).
+// 성장 사다리 읽기 — 인디 게임 화면(/indie) 맨 위 줄, 라운지 홈의 승급 소식과 내 게임 현황(2026-11-30 라운지 고도화 기획안 v0.3).
 // 새 점수를 세지 않는다. 순위는 fame.ts 의 getMonthRanking, listRookies 를 그대로 다시 쓴다 — 식이 두 벌이면 화면마다 순위가 달라진다.
 //
 // "승급 소식" 은 따로 쌓아 둔 사건 기록이 없다. 지금 상태에서 사실만 뽑는다:
@@ -6,71 +6,31 @@
 //   최근 7일에 처음 개발일지를 쓴 개발자(첫 개발일지 작성, 목업 01).
 // 언제 슈퍼루키에 들었는지는 기록이 없어 "N일 전 진입" 처럼 적지 않는다 — 승인된 날만 적는다.
 import "server-only";
-import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
-import { hallOfFameMonths, indiePostLikes, indiePosts, posts, users } from "@/server/db/schema";
+import { hallOfFameMonths, indiePosts, posts, users } from "@/server/db/schema";
 import { postPath } from "@/lib/community/constants";
 import { indiePath } from "@/lib/routes";
 import { authorNameSql } from "@/server/services/community/columns";
-import { HOF_MIN_LIKES, HOF_PODIUM, kstYm, prevYm } from "@/lib/indie/fame";
-import { daysToMonthConfirm, ladderStepOf, rookieDaysLeft, type LadderStep } from "@/lib/indie/ladder";
+import { HOF_MIN_LIKES, HOF_PODIUM, kstYm } from "@/lib/indie/fame";
+import { ladderStepOf, rookieDaysLeft, type LadderStep } from "@/lib/indie/ladder";
 import type { IndieCardDto } from "@/lib/indie/dto";
-import { cardColumns, isPublic, listRecentIndie, toCards } from "./read";
+import { isPublic, listRecentIndie } from "./read";
 import { getMonthRanking, getMyFameStanding, listRookies, type RankedIndie, type RookieIndie } from "./fame";
 
-/** 허브의 명예의 전당 줄 수(기획안 화면 6 "TOP 10 중 상위 5개") */
-export const HUB_FAME_ROWS = 5;
-/** 허브의 슈퍼루키 카드 수(기획안 화면 6 목업 세 장) */
-export const HUB_ROOKIE_CARDS = 3;
-/** 허브의 "명예의 전당 도전 중" 줄 수 */
-export const HUB_CHALLENGER_ROWS = 4;
-/** 허브의 "최근 등록된 인디 게임" 수. 순위 판이 다 빈 달에는 세 칸 카드 격자로 서서(indie/hub 화면) 3의 배수인 6이다 */
-export const HUB_RECENT_ROWS = 6;
+/** 인디 게임 화면 맨 위 "새로 나온 게임" 줄 수. 1위 판 옆에 서는 줄이라 판 높이(커버 한 장)에 맞춘 셋이다 */
+export const SPOTLIGHT_ROWS = 3;
 /** "이번 주" 의 길이(허브 전체 인디 칸의 신규 수, 승급 소식) */
 const WEEK_DAYS = 7;
 /** 승급 소식 줄 수(라운지 홈 오른쪽 칸) */
 const NEWS_LIMIT = 5;
 
-/** 찜 문턱(HOF_MIN_LIKES) 아래에서 이번 달 찜이 모이는 중인 게임 */
-export type ChallengerIndie = { card: IndieCardDto; monthLikes: number };
-
-export type IndieHub = {
-  ym: string;
-  daysToConfirm: number;
-  ranking: RankedIndie[];
-  /** 지난달 순위(slug -> 1부터). 목업 "▲ 2, NEW" 의 재료 — 없으면 새로 진입 */
-  prevRanks: Record<string, number>;
-  rookies: RookieIndie[];
-  challengers: ChallengerIndie[];
-  challengerCount: number;
-  recent: IndieCardDto[];
-  total: number;
-  newThisWeek: number;
-};
-
-/** 이번 달 찜이 1개 이상, 문턱 미만인 공개 게임. limit 을 안 주면 수만 센다 */
-function monthLikesQuery(ym: string) {
-  const start = sql`(${`${ym}-01`}::date at time zone 'Asia/Seoul')`;
-  const end = sql`((${`${ym}-01`}::date + interval '1 month') at time zone 'Asia/Seoul')`;
-  return getDb()
-    .select({ postId: indiePostLikes.postId, n: sql<number>`count(*)::int`.as("n") })
-    .from(indiePostLikes)
-    .where(and(gte(indiePostLikes.createdAt, start), lt(indiePostLikes.createdAt, end)))
-    .groupBy(indiePostLikes.postId)
-    .as("month_likes");
-}
-
-async function listChallengers(ym: string): Promise<{ items: ChallengerIndie[]; count: number }> {
-  const likes = monthLikesQuery(ym);
-  const where = and(isPublic, lt(likes.n, HOF_MIN_LIKES));
-  const db = getDb();
-  const [rows, [{ n }]] = await Promise.all([
-    db.select({ ...cardColumns, monthLikes: likes.n }).from(indiePosts).innerJoin(likes, eq(likes.postId, indiePosts.id)).where(where).orderBy(desc(likes.n), desc(indiePosts.viewCount)).limit(HUB_CHALLENGER_ROWS),
-    db.select({ n: count() }).from(indiePosts).innerJoin(likes, eq(likes.postId, indiePosts.id)).where(where),
-  ]);
-  const cards = new Map((await toCards(rows)).map((c) => [c.slug, c]));
-  return { items: rows.flatMap((r) => (cards.has(r.slug) ? [{ card: cards.get(r.slug)!, monthLikes: r.monthLikes }] : [])), count: n };
-}
+/**
+ * 인디 게임 화면(/indie) 맨 위 한 줄의 재료(2026-12-30 메뉴 정리: 허브, 슈퍼루키, 모든 인디 게임을 한 화면으로).
+ * top: 이번 달 1위(순위가 비면 null). rookies: 승인 30일 안 신작(주목도 순). recent: 신작이 없는 달에 그 자리를 채울 최근 등록작.
+ * "명예의 전당 도전 중"(찜 문턱 아래 게임)은 허브와 함께 걷었다 — 쓰는 화면이 없는 질의는 DB 만 깨운다
+ */
+export type IndieSpotlight = { top: RankedIndie | null; rookies: RookieIndie[]; recent: IndieCardDto[] };
 
 async function countIndie(): Promise<{ total: number; newThisWeek: number }> {
   const [row] = await getDb()
@@ -83,29 +43,10 @@ async function countIndie(): Promise<{ total: number; newThisWeek: number }> {
   return { total: row?.total ?? 0, newThisWeek: row?.week ?? 0 };
 }
 
-/** 인디게임 허브 한 화면. 질의는 서로 기다릴 일이 없어 한꺼번에 띄운다 */
-export async function getIndieHub(): Promise<IndieHub> {
-  const ym = kstYm(new Date());
-  const [now, last, rookies, challengers, recent, counts] = await Promise.all([
-    getMonthRanking(ym),
-    getMonthRanking(prevYm(ym)),
-    listRookies(),
-    listChallengers(ym),
-    listRecentIndie(HUB_RECENT_ROWS),
-    countIndie(),
-  ]);
-  return {
-    ym,
-    daysToConfirm: daysToMonthConfirm(new Date()),
-    ranking: now.items,
-    prevRanks: Object.fromEntries(last.items.map((r, i) => [r.card.slug, i + 1])),
-    rookies,
-    challengers: challengers.items,
-    challengerCount: challengers.count,
-    recent,
-    total: counts.total,
-    newThisWeek: counts.newThisWeek,
-  };
+/** 질의는 서로 기다릴 일이 없어 한꺼번에 띄운다. 순위는 명예의 전당 화면과 같은 함수라 두 화면의 1위가 어긋나지 않는다 */
+export async function getIndieSpotlight(): Promise<IndieSpotlight> {
+  const [now, rookies, recent] = await Promise.all([getMonthRanking(kstYm(new Date())), listRookies(), listRecentIndie(SPOTLIGHT_ROWS)]);
+  return { top: now.items[0] ?? null, rookies: rookies.slice(0, SPOTLIGHT_ROWS), recent };
 }
 
 export type LadderNewsItem = { kind: "fame" | "rookie" | "indie" | "log"; key: string; href: string; title: string; rank: number | null; at: string | null };

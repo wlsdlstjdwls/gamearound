@@ -911,6 +911,13 @@
       "when": 1798502400000,
       "tag": "0129_list_stats_steam_sale",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1798675200000,
+      "tag": "0130_indie_price_amount",
+      "breakpoints": true
     }
   ]
 }

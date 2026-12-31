@@ -40,7 +40,6 @@ const PATH_SOURCE: Record<string, TrafficSource> = {
   [firstSeg(ROUTES.home)]: "home",
   [firstSeg(ROUTES.indie)]: "indie_list",
   [firstSeg(ROUTES.hallOfFame)]: "hall_of_fame",
-  [firstSeg(ROUTES.rookies)]: "rookies",
   [firstSeg(ROUTES.board)]: "board",
   [firstSeg(ROUTES.lounge)]: "board",
   [firstSeg(ROUTES.game)]: "game",
